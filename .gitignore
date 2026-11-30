@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Evidencia efímera de corridas locales (las evidencias citadas viven en evidence/)
+/tmp/
+
+# opencode settings
+.opencode/opencode.json

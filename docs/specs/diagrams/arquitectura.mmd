@@ -1,0 +1,37 @@
+%% FinancIA — Arquitectura propuesta · vista de contenedores
+%% El agente nunca escribe en la base de datos: toda acción de negocio
+%% pasa por una herramienta MCP, que llama a la API y hereda sus
+%% permisos e invariantes.
+flowchart TB
+    usuario["Usuario ESAL<br/>(tesorero / representante legal)"]
+
+    subgraph cliente["Cliente web"]
+        frontend["Frontend React<br/>tablero de convenios y gastos,<br/>carga de soportes y chat del asistente"]
+    end
+
+    subgraph servidor["Lado del servidor"]
+        api["API FastAPI<br/>casos de uso por bounded context,<br/>autenticación y auditoría"]
+        agente["Agente orquestador LangGraph<br/>leer soporte → extraer →<br/>proponer imputación → verificar saldo →<br/>pedir confirmación humana"]
+        mcp["Servidor MCP financia-mcp<br/>registrar_gasto · consultar_saldo_rubro ·<br/>listar_gastos · generar_informe · buscar_normativa"]
+        rag["RAG PostgreSQL + pgvector<br/>corpus curado con citas por fragmento"]
+        adaptador["Adaptador LLM<br/>(capa anticorrupción)"]
+    end
+
+    subgraph externo["Proveedores externos"]
+        llm["LLM multimodal"]
+        almacen["Almacenamiento de objetos<br/>soportes PDF/JPG/PNG"]
+        otel["OpenTelemetry<br/>trazas y métricas de latencia"]
+    end
+
+    usuario -->|HTTPS| frontend
+    frontend -->|casos de uso| api
+    frontend -->|chat del asistente| agente
+    agente -->|"solo herramientas (MCP), nunca escribe la BD"| mcp
+    mcp -->|invoca con permisos del usuario| api
+    agente -->|extracción multimodal| adaptador
+    adaptador --> llm
+    api -->|persistencia| rag
+    api -->|soportes| almacen
+    agente -.->|observabilidad| otel
+    api -.->|observabilidad| otel
+    mcp -.->|observabilidad| otel

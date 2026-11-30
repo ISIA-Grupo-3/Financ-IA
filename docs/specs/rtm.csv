@@ -1,0 +1,43 @@
+requisito,escenario,archivo,agregados,contextos
+RF-01,Rechazar NIT con dígito de verificación inválido,gestion_fondos.feature,Donante,GestionFondos
+RF-01,Rechazar NIT duplicado dentro de la misma organización,gestion_fondos.feature,Donante,GestionFondos
+RF-01,Registrar donante con NIT válido,gestion_fondos.feature,Donante,GestionFondos
+NFR-01,Latencia de la API dentro de umbral a 20 RPS,nfr_rendimiento.feature,—,—
+RF-02,Rechazar convenio cuya suma de topes supera el monto,gestion_fondos.feature,Convenio,GestionFondos
+RF-02,Registrar convenio con rubros dentro del monto,gestion_fondos.feature,Convenio,GestionFondos
+NFR-02,Latencia del asistente dentro de umbral a 2 RPS,nfr_rendimiento.feature,—,—
+NFR-03,Latencia de extracción dentro de umbral,nfr_rendimiento.feature,—,—
+RF-03,Cargar soporte PDF y crear gasto Propuesto,registro_gastos.feature,Gasto,EjecucionGastos
+RF-03,Rechazar soporte que excede 10 MB o tiene formato no permitido,registro_gastos.feature,Gasto,EjecucionGastos
+RF-04,Extraer campos del soporte con confianza por campo,asistencia_ia.feature,PropuestaExtraccion,AsistenciaIA
+RF-04,Señalar campos de baja confianza para revisión humana,asistencia_ia.feature,PropuestaExtraccion,AsistenciaIA
+NFR-04,Throughput combinado con tasa de error acotada,nfr_rendimiento.feature,—,—
+RF-05,La propuesta no cambia el saldo hasta la confirmación,asistencia_ia.feature,PropuestaExtraccion; Convenio,AsistenciaIA; GestionFondos
+RF-05,Proponer convenio y rubro con saldo resultante,asistencia_ia.feature,PropuestaExtraccion; Convenio,AsistenciaIA; GestionFondos
+NFR-05,Disponibilidad mensual dentro de umbral,nfr_resiliencia.feature,—,—
+NFR-06,Degradación con aviso y registro manual disponible,nfr_resiliencia.feature,—,—
+NFR-06,Reintentos y circuit breaker ante fallos del proveedor LLM,nfr_resiliencia.feature,—,—
+RF-06,Confirmar gasto aceptando la imputación propuesta,registro_gastos.feature,Gasto; Convenio,EjecucionGastos; GestionFondos
+RF-06,Corregir la imputación propuesta y confirmar,registro_gastos.feature,Gasto; Convenio,EjecucionGastos; GestionFondos
+NFR-07,Recuperación ante desastre dentro de RPO y RTO,nfr_resiliencia.feature,—,—
+RF-07,Bloquear gasto cuya fecha del soporte está fuera de vigencia,registro_gastos.feature,Convenio; Gasto,GestionFondos; EjecucionGastos
+RF-07,Bloquear la sobre-ejecución de un rubro,registro_gastos.feature,Convenio; Gasto,GestionFondos; EjecucionGastos
+RF-08,Responder consulta normativa con citas verificables,asesoria_normativa.feature,ConsultaNormativa,AsesoriaNormativa
+RF-08,Toda respuesta Fundamentada incluye al menos una cita,asesoria_normativa.feature,ConsultaNormativa,AsesoriaNormativa
+NFR-08,Exactitud de extracción sobre soportes etiquetados,nfr_calidad_ia.feature,—,—
+RF-09,Declarar sin fundamento cuando el corpus no cubre la pregunta,asesoria_normativa.feature,ConsultaNormativa,AsesoriaNormativa
+NFR-09,Fundamentación del RAG en preguntas de referencia,nfr_calidad_ia.feature,—,—
+NFR-09,Sin fundamento en preguntas fuera del corpus,nfr_calidad_ia.feature,—,—
+RF-10,Las citas conservan la versión del corpus que las originó,asesoria_normativa.feature,DocumentoFuente; ConsultaNormativa,AsesoriaNormativa
+NFR-10,Aislamiento de datos entre organizaciones,nfr_seguridad.feature,—,—
+NFR-10,Cifrado en tránsito y en reposo,nfr_seguridad.feature,—,—
+NFR-11,Confirmaciones concurrentes no sobre-ejecutan un rubro,nfr_resiliencia.feature,—,—
+RF-11,Generar informe de ejecución por convenio y fecha de corte,rendicion_cuentas.feature,InformeEjecucion,RendicionCuentas
+RF-11,Un informe emitido es inmutable,rendicion_cuentas.feature,InformeEjecucion,RendicionCuentas
+RF-12,Exponer las cinco herramientas MCP,mcp_auditoria.feature,Gasto; Convenio; InformeEjecucion; ConsultaNormativa,EjecucionGastos; GestionFondos; RendicionCuentas; AsesoriaNormativa
+RF-12,Las herramientas MCP heredan los invariantes de la API,mcp_auditoria.feature,Gasto; Convenio,EjecucionGastos; GestionFondos
+RF-13,Auditar la propuesta del agente,mcp_auditoria.feature,RegistroAuditoria,IdentidadAuditoria
+RF-13,"Auditar quién, cuándo y qué cambió",mcp_auditoria.feature,RegistroAuditoria,IdentidadAuditoria
+RF-14,Anular gasto confirmado con motivo y liberar saldo,registro_gastos.feature,Gasto; Convenio,EjecucionGastos; GestionFondos
+RF-14,"Un gasto confirmado no se edita, solo se anula",registro_gastos.feature,Gasto,EjecucionGastos
+RF-15,Bloquear gasto administrativo que supera el porcentaje pactado,registro_gastos.feature,Convenio; Gasto,GestionFondos; EjecucionGastos

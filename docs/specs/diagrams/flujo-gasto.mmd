@@ -1,0 +1,46 @@
+%% FinancIA — Flujo de confirmación de gasto (BPMN como flowchart)
+%% Lanes: Humano (tesorero), Agente (LangGraph) y MCP/Backend (API + BD).
+%% El agente nunca escribe en la base de datos: la confirmación humana
+%% dispara registrar_gasto vía MCP, que ejecuta la transacción
+%% confirmar gasto + registrarEjecucion con bloqueo optimista.
+flowchart TD
+    subgraph humano["Lane: Humano (tesorero)"]
+        h1(["Inicio: gasto por registrar"])
+        h2["Carga el soporte<br/>PDF/JPG/PNG ≤ 10 MB"]
+        h6{"¿Acepta o corrige<br/>la propuesta?"}
+        h7["Corrige convenio/rubro<br/>o campos extraídos"]
+        h8{"Confirma el gasto"}
+        h14["Ve el error y ajusta<br/>el gasto o el rubro"]
+        h13(["Fin: gasto confirmado<br/>y auditado"])
+    end
+
+    subgraph agente["Lane: Agente (LangGraph)"]
+        a3["Lee el soporte y extrae<br/>proveedor, NIT, fecha, valor, ítems<br/>con confianza por campo"]
+        a4["Propone imputación<br/>convenio + rubro + saldo resultante"]
+        a12["Registra la propuesta<br/>en la bitácora (sin efecto contable)"]
+    end
+
+    subgraph mcpb["Lane: MCP / Backend (API + BD)"]
+        m5["consultar_saldo_rubro (MCP)"]
+        m9{"¿Saldo suficiente y<br/>dentro de vigencia?"}
+        m10["registrar_gasto (MCP):<br/>transacción confirmar gasto +<br/>registrarEjecucion (bloqueo optimista)"]
+        m11["Rechaza con error<br/>SOBRE_EJECUCION /<br/>FUERA_DE_VIGENCIA /<br/>LIMITE_ADMINISTRATIVO"]
+        m15["Bitácora: quién, cuándo, qué<br/>(solo anexado)"]
+    end
+
+    h1 --> h2
+    h2 --> a3
+    a3 --> a4
+    a4 --> m5
+    m5 --> m9
+    m9 -->|No| m11
+    m9 -->|Sí| h6
+    h6 -->|Corrige| h7
+    h7 --> m5
+    h6 -->|Acepta| h8
+    h8 -->|Sí| m10
+    m10 --> m15
+    m15 --> h13
+    h8 -->|No| a12
+    a12 --> h13
+    m11 --> h14

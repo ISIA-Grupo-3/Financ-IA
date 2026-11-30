@@ -1,0 +1,322 @@
+# =============================================================================
+# FinancIA — Modelo de dominio (fuente de verdad SDD)
+# Contextos, agregados, invariantes, objetos de valor y lenguaje ubicuo.
+# Este archivo es versionado; la RTM y los escenarios se derivan de aquí
+# y de requirements.yaml. Nunca editar la RTM a mano.
+# =============================================================================
+version: 1.0.0
+proyecto: FinancIA
+descripcion: >
+  Copiloto de trazabilidad de fondos y cumplimiento normativo para entidades
+  sin ánimo de lucro (ESAL) pequeñas y medianas en Colombia. Registra cada
+  gasto contra el convenio y el rubro del donante que lo financia, verifica el
+  saldo disponible antes de confirmar, consulta la norma aplicable con citas
+  verificables y genera el informe de ejecución para el donante.
+
+supuestos:
+  - id: SUP-01
+    enunciado: >
+      Piloto de 50 ESAL con hasta 5 usuarios cada una, pico de 20 RPS en la
+      API y 2 RPS en el asistente.
+  - id: SUP-02
+    enunciado: >
+      Soportes PDF/JPG/PNG de hasta 10 MB, moneda COP.
+  - id: SUP-03
+    enunciado: >
+      Las respuestas normativas son orientativas; no constituyen concepto
+      jurídico.
+
+# =============================================================================
+# Bounded contexts
+# =============================================================================
+contextos:
+  - id: GestionFondos
+    nombre: Gestión de Fondos
+    tipo: Core
+    responsabilidad: >
+      Donantes, convenios, rubros, topes y saldo disponible. Upstream de
+      Ejecución de Gastos y de Rendición de Cuentas.
+    relaciones:
+      - "Customer/Supplier con EjecucionGastos: publica saldo y vigencia"
+      - "Upstream de RendicionCuentas: expone convenios y ejecución"
+  - id: EjecucionGastos
+    nombre: Ejecución de Gastos
+    tipo: Core
+    responsabilidad: >
+      Gastos, soportes, imputación y confirmación. Publica el evento
+      GastoConfirmado.
+    relaciones:
+      - "Customer/Supplier con GestionFondos: consume saldo y vigencia"
+      - "Upstream de RendicionCuentas: publica GastoConfirmado"
+  - id: AsistenciaIA
+    nombre: Asistencia IA (Extracción y Clasificación)
+    tipo: Supporting
+    responsabilidad: >
+      Convierte un soporte en una propuesta de gasto. Capa anticorrupción
+      frente al proveedor LLM. Solo propone, nunca confirma.
+    relaciones:
+      - "Capa anticorrupción frente al proveedor LLM externo"
+      - "Downstream de EjecucionGastos: entrega propuestas de imputación"
+  - id: AsesoriaNormativa
+    nombre: Asesoría Normativa
+    tipo: Supporting
+    responsabilidad: >
+      Corpus normativo, consultas RAG y citas verificables.
+    relaciones:
+      - "Independiente; consumido por el agente vía MCP"
+  - id: RendicionCuentas
+    nombre: Rendición de Cuentas
+    tipo: Supporting
+    responsabilidad: >
+      Informes de ejecución por convenio para el donante.
+    relaciones:
+      - "Conformista: lee el modelo de GestionFondos y EjecucionGastos"
+  - id: IdentidadAuditoria
+    nombre: Identidad y Auditoría
+    tipo: Generic
+    responsabilidad: >
+      Usuarios, roles y bitácora de cambios.
+    relaciones:
+      - "Shared kernel mínimo (UsuarioId, OrganizacionId) con todos los contextos"
+
+# =============================================================================
+# Agregados, entidades y objetos de valor
+# =============================================================================
+agregados:
+  - id: Convenio
+    contexto: GestionFondos
+    entidades_internas:
+      - Rubro
+    objetos_valor:
+      - Dinero
+      - PeriodoVigencia
+      - CondicionElegibilidad
+    invariantes:
+      - id: INV-CON-01
+        enunciado: La suma de los topes de los rubros es menor o igual al monto del convenio.
+        requisitos: [RF-02]
+      - id: INV-CON-02
+        enunciado: >
+          Lo ejecutado por rubro es menor o igual al tope del rubro; toda
+          sobre-ejecución se rechaza con el error SOBRE_EJECUCION.
+        requisitos: [RF-07, NFR-11]
+      - id: INV-CON-03
+        enunciado: >
+          No se ejecuta un gasto cuya fecha del soporte esté fuera de la
+          vigencia del convenio.
+        requisitos: [RF-07]
+      - id: INV-CON-04
+        enunciado: >
+          Los gastos administrativos no superan el porcentaje pactado del
+          monto del convenio (10 % por defecto).
+        requisitos: [RF-15]
+    decision_diseno: >
+      El tope vive en Convenio y el gasto en Gasto. Para no crear un agregado
+      gigante, Convenio lleva un contador ejecutado por rubro y expone
+      registrarEjecucion(rubro, valor), que rechaza la sobre-ejecución. La
+      confirmación del gasto y el registro de ejecución ocurren en la misma
+      transacción con bloqueo optimista sobre el convenio.
+  - id: Donante
+    contexto: GestionFondos
+    entidades_internas: []
+    objetos_valor:
+      - NIT
+      - TipoDonante
+    invariantes:
+      - id: INV-DON-01
+        enunciado: >
+          El NIT es único por organización y tiene dígito de verificación
+          válido (módulo 11).
+        requisitos: [RF-01]
+  - id: Gasto
+    contexto: EjecucionGastos
+    entidades_internas: []
+    objetos_valor:
+      - Dinero
+      - Proveedor
+      - DocumentoSoporte
+      - Imputacion
+      - EstadoGasto
+    invariantes:
+      - id: INV-GAS-01
+        enunciado: >
+          Un gasto Confirmado exige soporte e imputación; la fecha del
+          soporte está dentro de la vigencia del convenio.
+        requisitos: [RF-06, RF-07]
+      - id: INV-GAS-02
+        enunciado: >
+          Un gasto confirmado solo se anula (con motivo), nunca se edita; la
+          anulación libera saldo.
+        requisitos: [RF-14]
+  - id: PropuestaExtraccion
+    contexto: AsistenciaIA
+    entidades_internas: []
+    objetos_valor:
+      - CampoExtraido
+      - Confianza
+    invariantes:
+      - id: INV-PRO-01
+        enunciado: >
+          Inmutable una vez emitida; guarda el modelo y la versión del prompt
+          usados. No tiene efecto hasta confirmación humana.
+        requisitos: [RF-04, RF-05]
+  - id: ConsultaNormativa
+    contexto: AsesoriaNormativa
+    entidades_internas: []
+    objetos_valor:
+      - Cita
+      - EstadoRespuesta
+    invariantes:
+      - id: INV-NOR-01
+        enunciado: >
+          Toda respuesta Fundamentada tiene al menos una Cita; si ningún
+          fragmento supera el umbral de relevancia de 0,75, la respuesta es
+          SinFundamento y no contiene conclusión normativa.
+        requisitos: [RF-08, RF-09]
+  - id: DocumentoFuente
+    contexto: AsesoriaNormativa
+    entidades_internas:
+      - Fragmento
+    objetos_valor:
+      - VersionDocumento
+      - TipoFuente
+    invariantes:
+      - id: INV-DOC-01
+        enunciado: >
+          Un fragmento pertenece a una sola versión del documento; las citas
+          conservan la versión del corpus que las originó.
+        requisitos: [RF-10]
+  - id: InformeEjecucion
+    contexto: RendicionCuentas
+    entidades_internas:
+      - LineaInforme
+    objetos_valor:
+      - FechaCorte
+      - Dinero
+    invariantes:
+      - id: INV-INF-01
+        enunciado: >
+          Un informe Emitido es inmutable; el total es la suma de sus líneas.
+        requisitos: [RF-11]
+  - id: RegistroAuditoria
+    contexto: IdentidadAuditoria
+    entidades_internas: []
+    objetos_valor:
+      - UsuarioId
+      - OrganizacionId
+      - Accion
+    invariantes:
+      - id: INV-AUD-01
+        enunciado: >
+          La bitácora es de solo anexado: registra quién, cuándo y qué
+          cambió, incluidas las propuestas del agente.
+        requisitos: [RF-13]
+
+# =============================================================================
+# Objetos de valor clave
+# =============================================================================
+objetos_valor:
+  - nombre: Dinero
+    reglas:
+      - Decimal de 2 posiciones
+      - Moneda COP
+      - No negativo
+  - nombre: NIT
+    reglas:
+      - 9 dígitos + dígito de verificación módulo 11
+  - nombre: PeriodoVigencia
+    reglas:
+      - inicio ≤ fin
+  - nombre: Imputacion
+    reglas:
+      - convenioId + código de rubro
+  - nombre: Cita
+    reglas:
+      - documento, versión, artículo o sección, fragmento, puntaje
+  - nombre: Confianza
+    reglas:
+      - Valor entre 0 y 1 por campo extraído
+  - nombre: EstadoGasto
+    valores: [Propuesto, Confirmado, Anulado]
+  - nombre: EstadoRespuesta
+    valores: [Fundamentada, SinFundamento]
+
+# =============================================================================
+# Lenguaje ubicuo (glosario)
+# =============================================================================
+glosario:
+  - termino: ESAL / Organización
+    definicion: >
+      Entidad sin ánimo de lucro que usa FinancIA; dueña de sus datos (tenant).
+  - termino: RTE
+    definicion: >
+      Régimen Tributario Especial del impuesto de renta (arts. 19, 356-2 y
+      364-5 del Estatuto Tributario).
+  - termino: Donante
+    definicion: >
+      Persona u organización que entrega recursos a la ESAL bajo un convenio.
+  - termino: Convenio
+    definicion: >
+      Acuerdo con un donante que fija monto, vigencia, rubros y condiciones
+      de uso.
+  - termino: Fondo restringido
+    definicion: >
+      Recurso que solo puede usarse en los rubros y condiciones del convenio.
+  - termino: Rubro
+    definicion: >
+      Línea presupuestal de un convenio (p. ej. Materiales, Transporte) con
+      un tope.
+  - termino: Tope de rubro
+    definicion: >
+      Monto máximo que puede ejecutarse en un rubro.
+  - termino: Gasto
+    definicion: >
+      Salida de recursos respaldada por un soporte e imputada a un rubro.
+  - termino: Soporte
+    definicion: >
+      Documento que prueba el gasto (factura, cuenta de cobro, recibo).
+  - termino: Imputación
+    definicion: >
+      Asignación de un gasto a un convenio y un rubro.
+  - termino: Propuesta de imputación
+    definicion: >
+      Sugerencia del agente con nivel de confianza; no tiene efecto hasta ser
+      confirmada.
+  - termino: Confirmación
+    definicion: >
+      Acto humano que convierte una propuesta en gasto confirmado.
+  - termino: Saldo disponible
+    definicion: >
+      Tope del rubro menos lo ejecutado en gastos confirmados.
+  - termino: Ejecución presupuestal
+    definicion: >
+      Suma de gastos confirmados por rubro y convenio.
+  - termino: Sobre-ejecución
+    definicion: >
+      Intento de confirmar un gasto que deja el saldo del rubro por debajo
+      de cero.
+  - termino: Informe de ejecución
+    definicion: >
+      Reporte por convenio con gastos, soportes, totales y saldos a una
+      fecha de corte.
+  - termino: Consulta normativa
+    definicion: >
+      Pregunta del usuario al asistente sobre norma o condiciones de un
+      convenio.
+  - termino: Cita
+    definicion: >
+      Referencia verificable a un fragmento del corpus (documento, artículo,
+      página).
+  - termino: Sin fundamento
+    definicion: >
+      Respuesta del asistente cuando ningún fragmento supera el umbral de
+      relevancia (0,75).
+  - termino: Corpus normativo
+    definicion: >
+      Conjunto curado y versionado de documentos que alimenta el RAG
+      (Estatuto Tributario, DUR 1625 de 2016, guías DIAN, convenios de
+      ejemplo).
+  - termino: Gastos administrativos
+    definicion: >
+      Gastos de funcionamiento de la ESAL que el convenio limita a un
+      porcentaje de su monto (10 % por defecto).

@@ -1,0 +1,23 @@
+%% FinancIA — Mapa de contextos · 6 bounded contexts
+%% Las flechas van de upstream a downstream.
+%% Ejecución de Gastos depende de Gestión de Fondos para saldo y vigencia;
+%% Rendición de Cuentas solo lee de ambos.
+flowchart LR
+    fondos["Gestión de Fondos (Core)<br/>donantes, convenios, rubros,<br/>topes y saldo disponible"]
+    ejecucion["Ejecución de Gastos (Core)<br/>gastos, soportes, imputación<br/>y confirmación"]
+    ia["Asistencia IA (Supporting)<br/>convierte un soporte en<br/>propuesta de gasto"]
+    normativa["Asesoría Normativa (Supporting)<br/>corpus, consultas RAG y citas"]
+    rendicion["Rendición de Cuentas (Supporting)<br/>informes de ejecución por convenio"]
+    identidad["Identidad y Auditoría (Generic)<br/>usuarios, roles y bitácora"]
+
+    fondos -->|"saldo y vigencia<br/>(Customer/Supplier)"| ejecucion
+    ejecucion -->|"evento GastoConfirmado"| rendicion
+    fondos -->|"convenios y ejecución"| rendicion
+    ia -->|"propuesta de imputación<br/>(solo propone, nunca confirma)"| ejecucion
+    identidad -.->|"shared kernel:<br/>UsuarioId, OrganizacionId"| fondos
+    identidad -.->|"shared kernel"| ejecucion
+    identidad -.->|"shared kernel"| rendicion
+    normativa -->|"buscar_normativa vía MCP<br/>(independiente)"| ejecucion
+
+    %% Nota: Asistencia IA es capa anticorrupción frente al proveedor LLM;
+    %% Asesoría Normativa es consumida por el agente vía MCP.
