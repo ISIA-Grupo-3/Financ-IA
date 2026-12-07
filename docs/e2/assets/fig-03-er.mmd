@@ -1,0 +1,142 @@
+erDiagram
+    ORGANIZACIONES ||--o{ USUARIOS : "tiene"
+    ORGANIZACIONES ||--o{ DONANTES : "posee"
+    ORGANIZACIONES ||--o{ CONVENIOS : "agrupa"
+    ORGANIZACIONES ||--o{ GASTOS : "agrupa"
+    ORGANIZACIONES ||--o{ REGISTROS_AUDITORIA : "audita"
+    ORGANIZACIONES ||--o{ CONSULTAS_NORMATIVAS : "consulta"
+    DONANTES ||--o{ CONVENIOS : "financia"
+    CONVENIOS ||--o{ RUBROS : "contiene"
+    CONVENIOS ||..o{ GASTOS : "ejecuta (lógico)"
+    RUBROS ||..o{ GASTOS : "imputa (lógico)"
+    GASTOS ||--|| SOPORTES : "respalda"
+    GASTOS ||..o| PROPUESTAS_EXTRACCION : "origina (lógico)"
+    PROPUESTAS_EXTRACCION ||--o{ PROPUESTA_CAMPOS : "detalla"
+    CONVENIOS ||..o{ INFORMES_EJECUCION : "rinde (lógico)"
+    INFORMES_EJECUCION ||--o{ LINEAS_INFORME : "compone"
+    DOCUMENTOS_FUENTE ||--o{ FRAGMENTOS : "versiona"
+    CONSULTAS_NORMATIVAS ||--o{ CITAS : "cita"
+    FRAGMENTOS ||--o{ CITAS : "fundamenta"
+    ORGANIZACIONES {
+        uuid id PK
+        varchar nombre
+        timestamptz created_at
+    }
+    USUARIOS {
+        uuid id PK
+        uuid organizacion_id FK
+        varchar email
+        varchar rol
+        boolean activo
+    }
+    DONANTES {
+        uuid id PK
+        uuid organizacion_id
+        char nit UK
+        varchar tipo_donante
+        varchar razon_social
+    }
+    CONVENIOS {
+        uuid id PK
+        uuid organizacion_id
+        uuid donante_id FK
+        numeric monto
+        date vigencia_inicio
+        date vigencia_fin
+        numeric porcentaje_administrativo
+        numeric ejecutado_administrativo
+        integer version
+    }
+    RUBROS {
+        uuid id PK
+        uuid organizacion_id
+        uuid convenio_id FK
+        varchar codigo
+        numeric tope
+        numeric ejecutado
+    }
+    GASTOS {
+        uuid id PK
+        uuid organizacion_id
+        uuid convenio_id
+        uuid rubro_id
+        numeric valor
+        date fecha_soporte
+        varchar estado
+        text motivo_anulacion
+    }
+    SOPORTES {
+        uuid id PK
+        uuid organizacion_id
+        uuid gasto_id FK
+        varchar content_type
+        bigint tamano_bytes
+        char hash_sha256
+    }
+    PROPUESTAS_EXTRACCION {
+        uuid id PK
+        uuid organizacion_id
+        uuid gasto_id
+        varchar modelo
+        varchar version_prompt
+        numeric saldo_resultante
+    }
+    PROPUESTA_CAMPOS {
+        uuid id PK
+        uuid organizacion_id
+        uuid propuesta_id FK
+        varchar campo
+        numeric confianza
+    }
+    DOCUMENTOS_FUENTE {
+        uuid id PK
+        varchar titulo
+        integer version
+        date vigente_desde
+    }
+    FRAGMENTOS {
+        uuid id PK
+        uuid documento_fuente_id FK
+        varchar articulo
+        text contenido
+        vector embedding
+    }
+    CONSULTAS_NORMATIVAS {
+        uuid id PK
+        uuid organizacion_id
+        text pregunta
+        varchar estado_respuesta
+        numeric umbral_relevancia
+        numeric mejor_puntaje
+    }
+    CITAS {
+        uuid id PK
+        uuid organizacion_id
+        uuid consulta_id FK
+        uuid fragmento_id FK
+        integer version_documento
+        numeric puntaje
+    }
+    INFORMES_EJECUCION {
+        uuid id PK
+        uuid organizacion_id
+        uuid convenio_id
+        date fecha_corte
+        numeric total
+        char hash_pdf
+    }
+    LINEAS_INFORME {
+        uuid id PK
+        uuid organizacion_id
+        uuid informe_id FK
+        uuid gasto_id
+        numeric valor
+    }
+    REGISTROS_AUDITORIA {
+        uuid id PK
+        uuid organizacion_id
+        uuid usuario_id
+        varchar actor_tipo
+        varchar accion
+        jsonb cambios
+    }

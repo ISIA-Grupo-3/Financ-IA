@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph NUCLEO["Núcleo"]
+        GF["GestionFondos<br/>Donantes, Convenios, Rubros"]
+        EG["EjecucionGastos<br/>Gastos, Soportes, Confirmación"]
+    end
+    subgraph SOPORTE["Soporte"]
+        AI["AsistenciaIA<br/>Extracción e imputación"]
+        AN["AsesoriaNormativa<br/>Corpus, RAG, Citas"]
+        RC["RendicionCuentas<br/>Informe de ejecución"]
+    end
+    IA["IdentidadAuditoria<br/>Organización, Usuario, Bitácora"]
+    GF -->|"saldo y vigencia"| EG
+    EG -->|"GastoConfirmado"| RC
+    GF -->|"convenios y ejecución"| RC
+    AI -->|"PropuestaEmitida"| EG
+    IA -.->|"auditoría"| GF
+    IA -.->|"auditoría"| EG
+    IA -.->|"auditoría"| AI
+    IA -.->|"auditoría"| RC

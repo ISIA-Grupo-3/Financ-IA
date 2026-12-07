@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor T as Tesorero (humano)
+    participant API as API (router gastos)
+    participant MW as Middleware (lock por organización)
+    participant CG as ConfirmarGasto (EjecucionGastos)
+    participant CV as Convenio (GestionFondos)
+    participant DB as PostgreSQL
+    T->>API: POST confirmacion del Gasto con Idempotency-Key
+    API->>API: scope gastos:write (sin scope responde 403 SIN_PERMISO)
+    API->>DB: buscar la clave de idempotencia de la organización
+    alt clave ya usada
+        DB-->>API: respuesta original
+        API-->>T: misma respuesta, sin nueva mutación
+    else clave nueva
+        API->>MW: mutación de la organización
+        MW->>CG: ejecutar con correcciones humanas
+        CG->>DB: leer Gasto, Convenio y Rubro
+        CG->>CG: validar vigencia (INV-CON-03) y límite administrativo (INV-CON-04)
+        CG->>CV: registrar_ejecucion del Rubro
+        alt ejecutado más valor supera el tope (INV-CON-02)
+            CV-->>CG: SOBRE_EJECUCION
+            CG-->>API: 409 SOBRE_EJECUCION, el Gasto sigue Propuesto
+            API-->>T: Problem Details con saldo intacto
+        else cabe en el tope
+            CV->>DB: UPDATE rubros y UPDATE convenios SET version+1 WHERE version=v
+            alt 0 filas, otra transacción ganó
+                CV-->>CG: ConflictoConcurrencia
+                Note over CV,DB: relee el Convenio, revalida la invariante y reintenta con 10, 20 y 40 ms (máximo 3)
+            else 1 fila
+                CG->>DB: INSERT Gasto Confirmado, RegistroAuditoria y outbox GastoConfirmado
+                DB-->>API: COMMIT de la misma transacción
+                API-->>T: 200 Confirmado con saldo del Rubro
+            end
+        end
+    end

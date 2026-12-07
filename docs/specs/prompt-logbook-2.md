@@ -26,6 +26,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-09 | Informe PDF para el donante y cuatro pantallas mínimas C9 | La misión fija `POST /convenios/{id}/informes`, pero el contrato de C8 solo tenía `POST /informes`; el PDF no incluía ESAL, donante, rubro por línea, totales por rubro ni porcentaje administrativo; la SPA era un esqueleto y el prototipo autentica por cabeceras, no JWT | Se añadió el recurso anidado al contrato antes del código y se mantuvo `/informes`; se extendió el puerto del PDF con ESAL, donante, monto y administrativo calculado a la fecha de corte; se implementaron cuatro pantallas React con Problem Details y una prueba Vitest; se documentó la identidad de demostración | `docker compose up -d --build` con api/mcp/web healthy; `pytest -q` 112 passed/1 skipped; `npm test` 3 passed; `npm run build` OK; PDF de 1 página con total `500.000,00`, suma de líneas y base `500000.00`; `generar_informe` MCP real con PDF base64; `rtm-audit` 0 errores |
 | PL-10 | Skill de arquitectura `arch-guard` (B1–B6) y cierre de brechas B2/B3/B5/B6 | Las reglas literales no se cumplían: 8 routers importaban infrastructure, `asesoria_normativa` importaba `google-genai`, faltaban `/salud`, `/listo` y `/gastos/{id}/extraccion`, y B6 no definía tablas globales; la primera versión de la Skill dio 29 falsos positivos de B5 y su chequeo de consultas B6 no inspeccionaba cadenas `select().where()` | Se preguntó y se acotó B2/B3/B5/B6; se refactorizaron los routers a `api/composition.py`, se implementaron los 3 endpoints y se corrigió el AST de B5/B6; las mutaciones M1–M4 y M3-bis validan cada regla | `arch_guard.py` 0 violaciones; `ruff` limpio; `pytest -q` 113 passed/1 skipped; M1/B1, M2/B5, M3/B6, M4/B4 y M3-bis/B6 con `exit 1`; `rtm-audit` 0 errores |
 | PL-12 | Medición reproducible de NFR con carga real, concurrencia, 503 del LLM y 20 consultas al asistente (C12) | El seed masivo violó la FK `convenios.donante_id` por orden de inserción; la primera corrida de carga terminó pero falló al imprimir una ruta relativa; NFR-01 pide 10 min y la misión 60 s; NFR-02 pide 2 RPS y la muestra debía llevar pausas; el corpus local no tenía embeddings y degradó a léxico; el primer token no es observable | Se ordenaron los `flush` por dependencia física; se corrigieron las rutas de salida y se repitió la carga tras re-sembrar; se preguntó y se acordó 5 % de confirmaciones y ciclar las 14 preguntas de referencia a 20; se ejecutó primero 60 s y luego la ventana completa de 600 s con 1 % de confirmaciones; se añadió corrida simulada de orquestación y se documentó el límite del primer token | `seed_carga` 50/100/500; carga de 10 min 20,00 RPS, P95 32,38 ms, P99 79,61 ms, 0 % 5xx; carga de 60 s 20,01 RPS, P95 65,62 ms; NFR-11 10/40 `SOBRE_EJECUCION`; NFR-06 esperas 1,009/2,015/4,007 s y circuito 29,998 s; NFR-02 real P95 3.510,58 ms/P99 6.520,83 ms; `pytest` 113 passed/1 skipped; `ruff` limpio; `rtm-audit` 0 errores; `arch-guard` 0 violaciones |
+| PL-13 | Consolidar el E2 en `grupo-3-e2.docx`: secciones 01 a 07, figuras, plantilla de estilos y build sin PDF | Faltaban correos y usuarios de GitHub, el membrete con profesores y el diagrama LangGraph del E1; el modelo cerrado (2.5 Flash) no coincidía con el código (3.5 Flash-lite); `npx` no estaba disponible (Node ausente); mermaid.ink devuelve JPEG y rechaza parámetros; la primera figura 5 describía una extracción asíncrona que el código no hace | Se preguntó al responsable: usuarios en blanco, sin correos, membrete verificable, modelo vigente 3.5 Flash-lite y LangGraph citado como fuente externa; conversión a PNG; figura 5 reescrita tras leer `gastos.py`; hallazgos con ruta y línea en `06-limitaciones.md` | 18 tablas, 7.507 palabras, 6 figuras embebidas, 7 títulos H1 en orden, 0 avisos de pypandoc; `pytest` 113 passed/1 skipped; `arch-guard` 0; `bdd_pytest_sync --strict` exit 0; `rtm-audit` 0 errores; compose healthy; sin PDF |
 
 ## 2. Sesiones
 
@@ -714,6 +715,31 @@ con un verificador determinista externo y el resultado real se guarda en
   `evidence/e2/nfr06-resiliencia.json`,
   `evidence/e2/nfr02-asistente.{json,md}`,
   `evidence/e2/nfr02-asistente-simulado.{json,md}`, esta entrada y el commit.
+
+---
+
+**PL-13 — Consolidación del Entregable 2 en grupo-3-e2.docx (C13)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA; Claude Haiku 5.5, `opencode-go/claude-haiku-5-5`)
+- **Técnica:** contexto anclado en la fuente de verdad + auditoría previa con verificadores deterministas + contraste de cada afirmación contra el código y los artefactos (búsqueda de evidencia negativa) + consulta al responsable ante contradicciones.
+- **Prompt (resumen):**
+  > "Consolida el Entregable 2 en un Word editable. Paso 0: audita y pega salidas reales. Pregunta el correo de Diego antes de escribir 01. Secciones 01 a 07 con evidencia real; diagramas a PNG con mermaid-cli o mermaid.ink; `scripts/build_reporte.py` con pypandoc-binary y `reference.docx`. Sin PDF ni Word por COM. Checklist para la persona."
+- **Qué falló o quedó ambiguo:**
+  1. Faltaban los correos institucionales, los usuarios de GitHub y el membrete del E1 (nombres de profesores). El E1 no está en el repositorio.
+  2. Contradicción del modelo: la decisión cerrada fija `gemini-2.5-flash`; el código, `.env.example`, AD-02 y la medición C12 usan `gemini-3.5-flash-lite`, cambiado en `3f461f5` sin trailer.
+  3. AD-07 atribuye al E1 un agente LangGraph que no aparece en el repositorio.
+  4. El entorno no tenía Node.js, así que `npx @mermaid-js/mermaid-cli` no estaba disponible. mermaid.ink devuelve JPEG por defecto y rechaza `type` y `scale` (HTTP 400). El `.venv` no incluía pip.
+  5. La primera versión de la figura 5 describía la extracción como asíncrona, fuera del request. El código (`api/routers/gastos.py:361-371` y `:454`) la ejecuta dentro del request.
+  6. Hallazgos de consistencia: `published_at` sin despachador; sin RLS; ningún test carga los `.feature`; `plan.md:111` declara E2-05 «PASS» con carpetas inexistentes; `research.md` y `tasks.md` conservan `text-embedding-004`; NFR-06 figura como «Cumple» con un aviso de 1.115 ms; el seed no funciona dentro del contenedor.
+- **Refinamiento:**
+  1. Al responsable: usuarios de GitHub en blanco, sin correos, membrete verificable sin nombres de profesores, modelo vigente `gemini-3.5-flash-lite` y LangGraph citado como fuente externa al repositorio.
+  2. mermaid.ink con descarga del JPEG y conversión a PNG; las figuras 4, 5 y 6 se revisaron visualmente.
+  3. La figura 5 se reescribió después de leer el código.
+  4. Cada hallazgo se documenta con ruta y línea en `06-limitaciones.md`. No se modificaron los documentos de planificación ni `nfr-mediciones.md`; el veredicto de NFR-06 se corrige solo en el documento.
+  5. Se añadieron `pypandoc-binary` y `python-docx` a `requirements-dev.txt`.
+- **Verificación:** `pytest -q` → 113 passed, 1 skipped; `arch_guard.py` → 0 violaciones; `bdd_pytest_sync.py --strict` → exit 0, 24/24 Must; `rtm_audit.py` → 0 errores; `build_reporte.py` → 0 avisos de pypandoc; `build_reporte.py --verificar` → CORRECTO, 7.507 palabras, 6 figuras embebidas y 7 títulos H1 en orden; `ruff check scripts/build_reporte.py` → limpio; `docker compose up -d --build` → 4 servicios healthy, `/health` y `/ready` correctos, seed desde el host con código 0. Evidencia en `evidence/e2/c13-reporte.md`. No se generó ningún PDF.
+- **Artefacto:** `docs/e2/{00-portada,01-equipo,02-resumen,03-arquitectura,04-diseno,05-construccion,06-limitaciones,07-fuentes}.md`, `docs/e2/reporte.md`, `docs/e2/reference.docx`, `docs/e2/CHECKLIST-MAQUETACION.md`, `docs/e2/assets/fig-01` a `fig-06` (`.mmd` y `.png`), `scripts/build_reporte.py`, `requirements-dev.txt`, `grupo-3-e2.docx`, `evidence/e2/c13-reporte.md` y esta entrada.
 
 ---
 

@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor C as Tesorero o agente (MCP)
+    participant API as API (gastos y soportes)
+    participant PI as ProponerImputacion (AsistenciaIA)
+    participant RP as ResilientProvider (caché, circuito, reintentos)
+    participant GA as GeminiAdapter (google-genai)
+    participant GEM as Gemini (Google AI Studio)
+    participant DB as PostgreSQL
+    C->>API: POST gastos o soportes con PDF, JPG o PNG
+    API->>API: tipo y tamaño hasta 10 MB (si falla, 422 SOPORTE_INVALIDO)
+    API->>DB: INSERT Gasto Propuesto con Soporte y SHA-256
+    API-->>C: 201 Gasto Propuesto, todavía sin extracción
+    C->>API: POST gastos/gastoId/propuesta
+    API->>PI: ejecutar dentro del mismo request
+    PI->>RP: extraer el Soporte
+    RP->>RP: caché por SHA-256 del contenido
+    loop hasta 4 intentos, con esperas de 1, 2 y 4 s
+        RP->>RP: circuito cerrado y timeout de 12 s por intento
+        RP->>GA: extraer con prompt extraccion@1.0.0
+        GA->>GEM: generate_content con GEMINI_MODEL y salida JSON
+        alt JSON válido según Pydantic
+            GEM-->>GA: campos con Confianza
+        else JSON inválido
+            GA->>GEM: un reintento con instrucción de corrección
+            GEM-->>GA: JSON corregido, o RespuestaInvalidaError
+        else 503 o timeout
+            GEM-->>GA: error reintentable
+        end
+    end
+    alt extracción exitosa
+        RP-->>PI: extracción validada
+        PI->>DB: PropuestaExtraccion inmutable, campos y registro del Agente
+        API-->>C: propuesta con Confianza por campo
+        Note over DB: la propuesta no cambia el saldo hasta la Confirmación humana
+    else circuito abierto o reintentos agotados
+        RP-->>API: LLM_NO_DISPONIBLE (503)
+        API-->>C: el Gasto sigue Propuesto y se habilita el registro manual
+        Note over API,C: el servidor MCP lo devuelve como aviso con propuesta nula
+    end

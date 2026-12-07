@@ -1,0 +1,16 @@
+flowchart LR
+    T["Tesorero, director y donante<br/>navegador"]
+    AG["Agente de IA<br/>cliente MCP"]
+    subgraph DOCKER["docker compose"]
+        WEB["web :8080<br/>React 18 + Vite sobre nginx"]
+        API["api :8000<br/>FastAPI + SQLAlchemy 2 async"]
+        MCP["mcp :8001<br/>financia-mcp con SDK mcp"]
+        DB[("db :5432<br/>PostgreSQL 16 + pgvector")]
+    end
+    GEM["Google AI Studio<br/>Gemini y embeddings"]
+    T -->|"HTTP"| WEB
+    WEB -->|"/api/v1 con cabeceras de identidad"| API
+    AG -->|"MCP streamable-http o stdio"| MCP
+    MCP -->|"HTTP /api/v1 con token de servicio"| API
+    API -->|"SQL asíncrono asyncpg"| DB
+    API -->|"google-genai detrás de LLMProvider"| GEM

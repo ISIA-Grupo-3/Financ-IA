@@ -1,0 +1,41 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente (SPA o MCP buscar_normativa)
+    participant API as API (consultas-normativas)
+    participant RC as ResponderConsulta
+    participant EMB as EmbeddingProvider (gemini-embedding-001)
+    participant REC as Recuperador pgvector (HNSW)
+    participant LEX as Búsqueda léxica (degradación)
+    participant LLM as LLM (Gemini)
+    participant DB as PostgreSQL
+    C->>API: POST consultas-normativas con la pregunta
+    API->>RC: ejecutar con organización y pregunta
+    RC->>EMB: embed de la pregunta a 768 dimensiones
+    alt error de embedding
+        EMB-->>RC: EmbeddingError
+        RC->>LEX: puntaje léxico sobre el corpus, con motivo en el log
+    else vector obtenido
+        EMB-->>RC: vector
+        RC->>REC: buscar por coseno, límite 5
+        alt corpus sin vectores utilizables
+            REC-->>RC: lista vacía
+            RC->>LEX: puntaje léxico (degradado)
+        else resultados
+            REC-->>RC: fragmentos con puntaje
+        end
+    end
+    RC->>RC: seleccionar fragmentos con puntaje mayor que 0,75 (máximo 3 citas)
+    alt ningún fragmento supera 0,75
+        RC->>DB: guardar ConsultaNormativa SinFundamento sin citas
+        RC-->>API: Sin fundamento en el corpus normativo disponible
+    else hay fragmentos relevantes
+        RC->>LLM: generar respuesta anclada en los fragmentos
+        alt el LLM falla
+            LLM-->>RC: error
+            RC->>RC: respuesta extractiva del fragmento principal
+        else respuesta
+            LLM-->>RC: texto
+        end
+        RC->>DB: guardar Fundamentada con Citas (documento, versión, artículo, snapshot y puntaje)
+    end
+    API-->>C: estado, respuesta, citas, umbral 0,75 y mejor puntaje
