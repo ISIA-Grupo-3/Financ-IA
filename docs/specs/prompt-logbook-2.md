@@ -856,10 +856,6 @@ con un verificador determinista externo y el resultado real se guarda en
    commit incluyen `corpus/`, `prompts/`, fixtures, `package-lock.json`,
    `infra/postgres/init.sql` y `scripts/`. No hizo falta un commit adicional por
    archivos sin versionar.
-7. **Cambiar credenciales con un volumen existente rompe el arranque.** Al
-   volver al repo original con otro `POSTGRES_PASSWORD`, el volumen conservó la
-   contraseña anterior y `init` agotó los 60 s; `pg_isready` no valida la clave.
-   El README ahora indica usar las mismas credenciales o `docker compose down -v`.
 
 ---
 
