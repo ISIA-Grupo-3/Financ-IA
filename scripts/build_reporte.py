@@ -46,13 +46,13 @@ SECCIONES = (
     "07-fuentes.md",
 )
 TITULOS_H1 = (
-    "1. Equipo del Grupo 3",
-    "2. Resumen de FinancIA",
-    "3. Arquitectura",
-    "4. Diseño",
-    "5. Construcción",
-    "6. Limitaciones",
-    "Fuentes y anexos",
+    "1. Equipo y Roles",
+    "2. Resumen del Sistema y Prototipo",
+    "3. Arquitectura del Sistema",
+    "4. Diseño Detallado",
+    "5. Construcción con IA y Revisión Humana",
+    "6. Limitaciones de la IA, Hallazgos y Lecciones Aprendidas",
+    "Fuentes",
 )
 MARCADORES = re.compile(r"\[PENDIENTE[^\]]*\]|\bTODO\b|\bFIXME\b|\bTBD\b")
 RUTA_LOCAL = re.compile(r"[A-Za-z]:\\|[A-Za-z]:/Users|/home/[a-z]|/Users/[a-z]")

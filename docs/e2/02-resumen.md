@@ -1,4 +1,4 @@
-# 2. Resumen de FinancIA
+# 2. Resumen del Sistema y Prototipo
 
 ## 2.1 Qué es FinancIA
 

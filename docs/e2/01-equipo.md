@@ -1,13 +1,13 @@
-# 1. Equipo del Grupo 3
+# 1. Equipo y Roles
 
-El Grupo 3 de ISIA 2026-II desarrolló FinancIA en dos entregables. Esta sección identifica a los cuatro integrantes, su usuario de GitHub y el rol técnico que lideró en el Entregable 2. Los correos institucionales no se incluyen en esta versión, por decisión del equipo.
+El Grupo 3 de ISIA 2026-II desarrolló FinancIA en dos entregables. La tabla identifica a los cuatro integrantes y el rol técnico que lideró en el Entregable 2. Los campos de nombre completo, correo institucional y usuario de GitHub se completarán por el equipo antes de la entrega.
 
-| Integrante | Rol técnico que lideró en el E2 | Usuario de GitHub |
-| :--- | :--- | :--- |
-| Sebastián | Arquitectura, agente y servidor MCP | |
-| Jonathan | Modelo de datos, dominio en código y arch-guard | |
-| Juan David | API, contratos y bdd-pytest-sync | |
-| Diego | IA, RAG, observabilidad, mediciones e informe | |
+| Integrante | Nombre completo | Correo institucional | Usuario de GitHub | Rol técnico que lideró en el E2 |
+| :--- | :--- | :--- | :--- | :--- |
+| Sebastián | | | | Arquitectura, agente y servidor MCP |
+| Jonathan | | | | Modelo de datos, dominio en código y arch-guard |
+| Juan David | | | | API, contratos y bdd-pytest-sync |
+| Diego | | | | IA, RAG, observabilidad, mediciones e informe |
 
 ## 1.1 Áreas de cada integrante
 

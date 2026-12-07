@@ -1,4 +1,4 @@
-# 4. Diseño
+# 4. Diseño Detallado
 
 ## 4.1 Modelo de datos
 
@@ -7,7 +7,7 @@ El modelo físico está en `specs/007-prototipo-financia/data-model.md`. Usa Pos
 Las invariantes se aplican en tres capas. El dominio las valida al ejecutar un caso de uso; `CHECK` y triggers de la base las repiten (por ejemplo, `rubros.ejecutado <= rubros.tope`); y las pruebas de integración comprueban el resultado. La inmutabilidad de propuestas, informes, documentos y bitácora se implementa con triggers `BEFORE UPDATE OR DELETE`.
 
 ::: {custom-style="Figura"}
-![](assets/fig-03-er.png){width=12cm}
+![](assets/fig-03-er.png){width=9cm}
 :::
 
 ::: {custom-style="Pie de figura"}
@@ -110,7 +110,7 @@ El contrato de cada herramienta y la matriz de permisos están en `specs/007-pro
 La confirmación es la única operación que mueve saldo. La figura 4 muestra el orden real del código: primero la idempotencia, luego el lock por organización, la validación de vigencia y límite administrativo, el registro de ejecución con bloqueo optimista y, por último, la transacción que escribe gasto, auditoría y outbox. Si la invariante INV-CON-02 falla, el gasto sigue Propuesto y el saldo no cambia. Si otra transacción modificó el convenio, el caso de uso relee el convenio, vuelve a validar la invariante y reintenta hasta tres veces.
 
 ::: {custom-style="Figura"}
-![](assets/fig-04-secuencia-confirmacion.png){width=15cm}
+![](assets/fig-04-secuencia-confirmacion.png){width=13cm}
 :::
 
 ::: {custom-style="Pie de figura"}
@@ -122,7 +122,7 @@ Figura 4 — Secuencia de la confirmación de un gasto con bloqueo de sobre-ejec
 La figura 5 describe el flujo que se ejecuta hoy. Crear el gasto (`POST /api/v1/gastos` o `POST /api/v1/soportes`) no extrae nada. La extracción la dispara `POST /api/v1/gastos/{gastoId}/propuesta` y ocurre dentro de ese mismo request, de modo que el tiempo de respuesta incluye la cadena de reintentos. Esta diferencia frente a AD-05 se analiza en `06-limitaciones.md` (L-06).
 
 ::: {custom-style="Figura"}
-![](assets/fig-05-secuencia-extraccion.png){width=15cm}
+![](assets/fig-05-secuencia-extraccion.png){width=13cm}
 :::
 
 ::: {custom-style="Pie de figura"}
@@ -134,26 +134,13 @@ Figura 5 — Extracción y propuesta con Gemini: cadena de resiliencia, validaci
 La figura 6 muestra la ruta de `ResponderConsulta`. El umbral es estricto: un fragmento con puntaje exactamente 0,75 no fundamenta una respuesta. Cuando nada lo supera, la respuesta es fija, no se llama al LLM y la consulta se guarda como SinFundamento sin citas. Si el embedding falla o el corpus no tiene vectores utilizables, la recuperación pasa a búsqueda léxica y el motivo queda en el log.
 
 ::: {custom-style="Figura"}
-![](assets/fig-06-secuencia-consulta.png){width=15cm}
+![](assets/fig-06-secuencia-consulta.png){width=13cm}
 :::
 
 ::: {custom-style="Pie de figura"}
 Figura 6 — Consulta normativa: recuperación, umbral 0,75, generación anclada, citas y respuesta SinFundamento.
 :::
 
-## 4.7 Transiciones de estado
+## 4.7 Estados del gasto
 
-Las transiciones de `specs/007-prototipo-financia/data-model.md` §12 se aplican en el dominio y en la base. El estado terminal de un gasto es Anulado, y los informes, las consultas y las propuestas son inmutables una vez emitidos.
-
-| Entidad | Transición | Condición |
-| :--- | :--- | :--- |
-| Gasto | nuevo → Propuesto | Alta con soporte válido (`POST /gastos` o `POST /soportes`) |
-| Gasto | Propuesto → Confirmado | Confirmación humana con las invariantes cumplidas |
-| Gasto | Propuesto → Propuesto | Confirmación rechazada por `SOBRE_EJECUCION`, `FUERA_DE_VIGENCIA` o `LIMITE_ADMINISTRATIVO`; el gasto no se borra |
-| Gasto | Confirmado → Anulado | Anulación con motivo; libera el saldo (RF-14) |
-| Gasto | Confirmado → Confirmado | Edición rechazada con `GASTO_CONFIRMADO_INMUTABLE` |
-| Gasto | Anulado → cualquiera | Rechazo: estado terminal |
-| Informe de ejecución | nuevo → Emitido | Inmutable (INV-INF-01) |
-| Consulta normativa | nuevo → Fundamentada o SinFundamento | Inmutable; Fundamentada exige una cita y un puntaje mayor que 0,75 (INV-NOR-01) |
-| Propuesta de extracción | nuevo → Emitida | Inmutable y sin efecto hasta la confirmación humana (INV-PRO-01) |
-| Flujo del asistente | Iniciado → SoporteLeido → Extraido → ImputacionPropuesta → SaldoVerificado → EsperandoConfirmacionHumana | Tabla de transiciones en `flujo.py`. Termina en Bloqueado o Degradado si falla un paso. No escribe efectos contables. |
+Un gasto pasa de Propuesto a Confirmado solo con la confirmación humana. Un rechazo por sobre-ejecución, vigencia o límite administrativo lo deja en Propuesto, sin borrarlo. Confirmado puede pasar a Anulado con motivo, y Anulado es terminal. Los informes, las consultas y las propuestas son inmutables una vez emitidos (`data-model.md` §12).
