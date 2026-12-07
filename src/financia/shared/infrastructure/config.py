@@ -1,0 +1,68 @@
+"""Configuración tipada del proceso FinancIA.
+
+Las variables se leen del entorno y, en desarrollo local, de un archivo `.env`
+que nunca se versiona. Los secretos no tienen valores por defecto.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from functools import lru_cache
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_NIVELES_LOG = {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}
+_UMBRAL_RAG = Decimal("0.75")
+
+
+class Settings(BaseSettings):
+    """Parámetros de ejecución del API y del servidor MCP."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    database_url: str = Field(..., min_length=1)
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = Field(default="gemini-2.5-flash", min_length=1)
+    financia_service_token: SecretStr
+    log_level: str = "INFO"
+    rag_umbral: Decimal = Field(default=_UMBRAL_RAG, ge=Decimal("0"), le=Decimal("1"))
+
+    @field_validator("database_url")
+    @classmethod
+    def _validar_database_url(cls, valor: str) -> str:
+        if not valor.startswith("postgresql+asyncpg://"):
+            raise ValueError(
+                "DATABASE_URL debe usar el driver asíncrono postgresql+asyncpg://"
+            )
+        return valor
+
+    @field_validator("log_level")
+    @classmethod
+    def _validar_log_level(cls, valor: str) -> str:
+        normalizado = valor.upper()
+        if normalizado not in _NIVELES_LOG:
+            raise ValueError(
+                f"LOG_LEVEL debe ser uno de {sorted(_NIVELES_LOG)}"
+            )
+        return normalizado
+
+    @field_validator("rag_umbral")
+    @classmethod
+    def _validar_rag_umbral(cls, valor: Decimal) -> Decimal:
+        # INV-NOR-01: un Fragmento fundamenta solo si su puntaje supera 0,75.
+        if valor != _UMBRAL_RAG:
+            raise ValueError("RAG_UMBRAL debe ser exactamente 0.75 (INV-NOR-01)")
+        return valor
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Devuelve la configuración validada una sola vez por proceso."""
+
+    return Settings()

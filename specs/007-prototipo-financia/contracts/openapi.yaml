@@ -37,6 +37,54 @@ tags:
 security:
   - bearerAuth: []
 paths:
+  /health:
+    servers:
+      - url: http://localhost:8000
+        description: Sonda de plataforma en la raíz (fuera del prefijo /api/v1)
+    get:
+      tags: [Sistema]
+      summary: Sonda de vida del proceso
+      security: []
+      responses:
+        '200':
+          description: Proceso vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                properties:
+                  estado:
+                    type: string
+                    const: ok
+  /ready:
+    servers:
+      - url: http://localhost:8000
+        description: Sonda de plataforma en la raíz (fuera del prefijo /api/v1)
+    get:
+      tags: [Sistema]
+      summary: Disponibilidad de PostgreSQL y pgvector
+      security: []
+      responses:
+        '200':
+          description: Base de datos y extensión pgvector disponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado, baseDatos, pgvector]
+                properties:
+                  estado:
+                    type: string
+                    const: listo
+                  baseDatos:
+                    type: string
+                    const: ok
+                  pgvector:
+                    type: string
+                    const: ok
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /salud:
     get:
       tags: [Sistema]
@@ -1019,6 +1067,8 @@ components:
             - SIN_PERMISO
             - CONFLICTO_CONCURRENCIA
             - LLM_NO_DISPONIBLE
+            - DEPENDENCIA_NO_DISPONIBLE
+            - ERROR_INTERNO
         request_id:
           type: string
         trace_id:

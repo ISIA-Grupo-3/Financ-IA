@@ -2,6 +2,22 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Vite
+node_modules/
+web/node_modules/
+web/dist/
+npm-debug.log*
+
+# Secretos locales
+.env
+.env.*
+!.env.example
 
 # Evidencia efímera de corridas locales (las evidencias citadas viven en evidence/)
 /tmp/

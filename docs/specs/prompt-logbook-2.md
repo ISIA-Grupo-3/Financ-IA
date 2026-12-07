@@ -18,6 +18,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | :--- | :--- | :--- | :--- | :--- |
 | PL-01 | Gobernanza E2 y especificación del prototipo 007 | Faltaban `specs/007-prototipo-financia/*` y `docs/e2/DECISIONES.md`; el borde RAG en 0,75 era ambiguo entre "por debajo" y "supera" | Se derivó el spec solo del SDD y se aplicó la fuente de verdad: INV-NOR-01 exige superar 0,75 | Constitución 1.1.0 y `specs/007-prototipo-financia/spec.md` con 15/15 RF y 11/11 NFR |
 | PL-02 | Diseño técnico 007 con spec-kit, contratos y AD-01..AD-06 | US7.2 asumía una herramienta MCP de confirmación que no está entre las 5; NFR-06 no definía el aviso con extracción asíncrona; RF-11 no definía el corte; faltaban contratos, plan, tareas y ADs; NFR-06/NFR-10 no tenían script en `scripts/` | Se resolvió `registrar_gasto(confirmar=true)` con scope humano `gastos:write` sin sexta herramienta; R-18/R-19; `SaldoInforme`; scripts de resiliencia/aislamiento; `x-permisos` por operación | 10 artefactos; 15/15 RF, 11/11 NFR, 146 tareas, OpenAPI 3.1 válido, 28/28 campos citados |
+| PL-03 | Esqueleto ejecutable C3: estructura, settings, logging JSON, Problem Details, `/health`, `/ready` y Compose | La misión pedía `/health` y `/ready`, pero el contrato, `plan.md` y `tasks.md` T020 definían `/api/v1/salud` y `/api/v1/listo`; no existía `.env`; la sonda de pgvector no estaba especificada | Se preguntó y se acordó implementar `/health` y `/ready` en la raíz, añadirlos al OpenAPI y dejar `/salud`/`listo` para T020; `.env` local ignorado y pruebas sin credenciales versionadas | 4/4 contenedores `healthy`, 3/3 pruebas, `rtm-audit` 0 errores |
 
 ## 2. Sesiones
 
@@ -103,6 +104,50 @@ con un verificador determinista externo y el resultado real se guarda en
 - **Artefacto:** `specs/007-prototipo-financia/{plan.md,research.md,data-model.md,quickstart.md,tasks.md}`,
   `specs/007-prototipo-financia/contracts/{openapi.yaml,mcp-tools.md,eventos.md}`,
   `docs/e2/DECISIONES.md`, `evidence/e2/pl-02-plan.md` y esta entrada.
+
+---
+
+### Sesión IA — esqueleto ejecutable del sistema (C3)
+
+**PL-03 — Esqueleto ejecutable con API, MCP, SPA y PostgreSQL/pgvector**
+
+- **Fecha:** 2026-12-06
+- **Autor:** Equipo FinancIA (sesión asistida por IA)
+- **Técnica:** contexto anclado en la fuente de verdad + implementación
+  incremental + verificación real en contenedores.
+- **Prompt (resumen):**
+  > "Implementa C3: estructura `src/financia/{api,contexts,shared}`,
+  > `src/financia_mcp`, `web`, `tests`, `scripts`, `corpus` y `skills`;
+  > `settings` con `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`,
+  > `FINANCIA_SERVICE_TOKEN`, `LOG_LEVEL` y `RAG_UMBRAL=0.75`; logging JSON con
+  > `request_id`/`trace_id`; Problem Details centralizado; `/health` y `/ready`;
+  > Compose con `db`, `api`, `mcp`, `web`; Dockerfile por servicio,
+  > `.env.example`, `.dockerignore`, `scripts/seed.py`, `wait_for_db.py` y
+  > `tests/test_smoke.py`. No implementes lógica de negocio."
+- **Qué falló o quedó ambiguo:** la misión exigía `GET /health` y `GET /ready`
+  en la raíz, mientras que `contracts/openapi.yaml`, `plan.md` y `tasks.md`
+  T020 definían `GET /api/v1/salud` y `GET /api/v1/listo` (con campo `llm`).
+  Además no existía `.env` local y la comprobación de pgvector en readiness no
+  estaba detallada.
+- **Refinamiento:** se detuvo la implementación y se preguntó al responsable;
+  se acordó implementar `/health` y `/ready` en la raíz como sondas de
+  plataforma, añadirlas al OpenAPI con `servers` de raíz y dejar `/salud` y
+  `/listo` para T020. `/ready` comprueba `SELECT 1` y la extensión `vector`.
+  Las pruebas leen `DATABASE_URL` del `.env` local y sustituyen el host `db`
+  por `localhost`, sin versionar credenciales. El servidor MCP se levanta con
+  `FastMCP` y cero herramientas; las cinco herramientas quedan para US7.
+- **Verificación:** `docker compose up --build -d` → 4/4 contenedores
+  `healthy`; `Invoke-RestMethod /health` → `{"estado":"ok"}`; `/ready` →
+  `{"estado":"listo","baseDatos":"ok","pgvector":"ok"}`; log JSON con
+  `request_id`; `pytest tests/test_smoke.py -q` → 3 passed, 1 warning;
+  `rtm-audit --write` → 0 errores, 15 RF + 11 NFR, 42 escenarios; `docker
+  compose down` → contenedores eliminados. Evidencia completa en
+  `evidence/e2/pl-03-c3-esqueleto.md`.
+- **Artefacto:** `docker-compose.yml`, `Dockerfile.{api,mcp,web}`,
+  `.dockerignore`, `.env.example`, `requirements*.txt`, `pyproject.toml`,
+  `src/financia/**`, `src/financia_mcp/**`, `web/**`, `tests/**`, `scripts/**`,
+  `infra/postgres/init.sql`, `corpus/README.md`, `skills/README.md`,
+  `specs/007-prototipo-financia/contracts/openapi.yaml` y esta entrada.
 
 ---
 
