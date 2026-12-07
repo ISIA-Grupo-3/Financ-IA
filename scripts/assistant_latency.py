@@ -66,6 +66,7 @@ from financia.shared.infrastructure.db import (  # noqa: E402
     crear_engine,
 )
 from financia.shared.infrastructure.schema import crear_sessionmaker  # noqa: E402
+from scripts._database import database_url  # noqa: E402
 
 _JSON_POR_DEFECTO = _RAIZ / "evidence" / "e2" / "nfr02-asistente.json"
 _MD_POR_DEFECTO = _RAIZ / "evidence" / "e2" / "nfr02-asistente.md"
@@ -112,14 +113,7 @@ class LLMConRegistro:
 
 
 def _database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        from dotenv import dotenv_values
-
-        url = dotenv_values(_RAIZ / ".env").get("DATABASE_URL")
-    if not url:
-        raise RuntimeError("Define DATABASE_URL o crea .env")
-    return url.replace("@db:", "@localhost:")
+    return database_url()
 
 
 def percentil(valores: list[float], q: float) -> float | None:

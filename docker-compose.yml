@@ -1,5 +1,26 @@
 name: financia
 
+x-api-image: &api-image
+  build:
+    context: .
+    dockerfile: Dockerfile.api
+  image: financia-api
+
+x-api-environment: &api-environment
+  DATABASE_URL: ${DATABASE_URL}
+  FINANCIA_SERVICE_TOKEN: ${FINANCIA_SERVICE_TOKEN}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  EMBEDDING_MODE: ${EMBEDDING_MODE:-gemini}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+  EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+  LLM_MODE: ${LLM_MODE:-gemini}
+  LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-12}
+  LLM_CACHE_DIR: ${LLM_CACHE_DIR:-.cache/llm}
+  LLM_EVIDENCE_PATH: ${LLM_EVIDENCE_PATH:-evidence/e2/llm-calls.jsonl}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  RAG_UMBRAL: ${RAG_UMBRAL:-0.75}
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -20,29 +41,36 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile.api
+  # Prepara el esquema, el seed reproducible y el corpus antes de la API.
+  # Es idempotente: seed omite la organización demo y la ingesta omite los
+  # documentos ya versionados con el mismo hash.
+  init:
+    <<: *api-image
     env_file:
       - .env
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      FINANCIA_SERVICE_TOKEN: ${FINANCIA_SERVICE_TOKEN}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
-      EMBEDDING_MODE: ${EMBEDDING_MODE:-gemini}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
-      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
-      LLM_MODE: ${LLM_MODE:-gemini}
-      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-12}
-      LLM_CACHE_DIR: ${LLM_CACHE_DIR:-.cache/llm}
-      LLM_EVIDENCE_PATH: ${LLM_EVIDENCE_PATH:-evidence/e2/llm-calls.jsonl}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      RAG_UMBRAL: ${RAG_UMBRAL:-0.75}
+    environment: *api-environment
     depends_on:
       db:
         condition: service_healthy
+    command:
+      - sh
+      - -c
+      - >-
+        python scripts/wait_for_db.py --timeout 60 &&
+        python scripts/seed.py &&
+        python scripts/ingest_corpus.py
+    restart: "no"
+
+  api:
+    <<: *api-image
+    env_file:
+      - .env
+    environment: *api-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
     ports:
       - "8000:8000"
     healthcheck:
@@ -95,7 +123,7 @@ services:
       context: .
       dockerfile: Dockerfile.web
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-5173}:80"
     depends_on:
       api:
         condition: service_healthy

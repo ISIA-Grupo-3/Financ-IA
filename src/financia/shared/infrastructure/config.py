@@ -9,7 +9,7 @@ from __future__ import annotations
 from decimal import Decimal
 from functools import lru_cache
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _NIVELES_LOG = {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}
@@ -107,6 +107,25 @@ class Settings(BaseSettings):
         if valor != _UMBRAL_RAG:
             raise ValueError("RAG_UMBRAL debe ser exactamente 0.75 (INV-NOR-01)")
         return valor
+
+    @model_validator(mode="after")
+    def _sin_clave_usar_simulado(self) -> Settings:
+        """Sin ``GEMINI_API_KEY`` no se llama a la red ni se consume cuota.
+
+        El modo simulado es explícito y registrable; nunca sustituye datos
+        reales en producción. Con clave presente se respeta ``LLM_MODE`` y
+        ``EMBEDDING_MODE``.
+        """
+
+        clave = (
+            self.gemini_api_key.get_secret_value().strip()
+            if self.gemini_api_key is not None
+            else ""
+        )
+        if not clave:
+            self.llm_mode = "simulated"
+            self.embedding_mode = "simulated"
+        return self
 
 
 @lru_cache(maxsize=1)
