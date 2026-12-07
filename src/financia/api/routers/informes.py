@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from financia.api.composition import FuenteInformeAdapter
 from financia.api.deps import (
@@ -16,6 +18,7 @@ from financia.api.deps import (
 )
 from financia.api.schemas.common import RESPUESTAS_ERROR
 from financia.api.schemas.informes import (
+    InformeConvenioCreate,
     InformeCreate,
     InformeEjecucionOut,
     InformePage,
@@ -36,22 +39,18 @@ from financia.shared.domain.errors import (
 )
 
 router = APIRouter(prefix="/informes", tags=["Informes"])
+router_convenios = APIRouter(prefix="/convenios", tags=["Informes"])
 
 
-@router.post(
-    "",
-    response_model=InformeEjecucionOut,
-    status_code=status.HTTP_201_CREATED,
-    summary="Generar el Informe de ejecución de un Convenio a una fecha de corte",
-    responses=RESPUESTAS_ERROR,
-)
-async def generar_informe(
-    cuerpo: InformeCreate,
+async def _emitir_informe(
+    *,
     request: Request,
     response: Response,
-    session: SesionDependencia,
-    actor: Annotated[Actor, Depends(requiere_scope("informes:generate"))],
-    idempotency_key: IdempotencyKey = None,
+    session: AsyncSession,
+    actor: Actor,
+    convenio_id: UUID,
+    fecha_corte: date,
+    idempotency_key: str | None,
 ) -> InformeEjecucionOut:
     if actor.usuario_id is None:
         raise SolicitudInvalidaError(
@@ -63,8 +62,8 @@ async def generar_informe(
         pdf=ReportLabPdfInforme(),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        convenio_id=cuerpo.convenioId,
-        fecha_corte=cuerpo.fechaCorte,
+        convenio_id=convenio_id,
+        fecha_corte=fecha_corte,
         usuario_id=actor.usuario_id,
     )
     response.status_code = (
@@ -84,6 +83,59 @@ async def generar_informe(
         },
     }
     return informe_out(informe, resultado.saldos)
+
+
+@router.post(
+    "",
+    response_model=InformeEjecucionOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Generar el Informe de ejecución de un Convenio a una fecha de corte",
+    responses=RESPUESTAS_ERROR,
+)
+async def generar_informe(
+    cuerpo: InformeCreate,
+    request: Request,
+    response: Response,
+    session: SesionDependencia,
+    actor: Annotated[Actor, Depends(requiere_scope("informes:generate"))],
+    idempotency_key: IdempotencyKey = None,
+) -> InformeEjecucionOut:
+    return await _emitir_informe(
+        request=request,
+        response=response,
+        session=session,
+        actor=actor,
+        convenio_id=cuerpo.convenioId,
+        fecha_corte=cuerpo.fechaCorte,
+        idempotency_key=idempotency_key,
+    )
+
+
+@router_convenios.post(
+    "/{convenioId}/informes",
+    response_model=InformeEjecucionOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Generar el Informe de ejecución de un Convenio",
+    responses=RESPUESTAS_ERROR,
+)
+async def generar_informe_de_convenio(
+    convenioId: UUID,
+    cuerpo: InformeConvenioCreate,
+    request: Request,
+    response: Response,
+    session: SesionDependencia,
+    actor: Annotated[Actor, Depends(requiere_scope("informes:generate"))],
+    idempotency_key: IdempotencyKey = None,
+) -> InformeEjecucionOut:
+    return await _emitir_informe(
+        request=request,
+        response=response,
+        session=session,
+        actor=actor,
+        convenio_id=convenioId,
+        fecha_corte=cuerpo.fechaCorte,
+        idempotency_key=idempotency_key,
+    )
 
 
 @router.get(

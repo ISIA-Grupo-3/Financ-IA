@@ -15,6 +15,10 @@ class InformeCreate(BaseModel):
     fechaCorte: date
 
 
+class InformeConvenioCreate(BaseModel):
+    fechaCorte: date
+
+
 class LineaInformeOut(BaseModel):
     id: UUID
     gastoId: UUID

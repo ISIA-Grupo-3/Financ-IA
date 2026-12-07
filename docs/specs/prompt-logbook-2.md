@@ -23,6 +23,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-05 | API C5 de donantes, convenios, gastos, confirmación, anulación y auditoría | "Crear desde soporte ya cargado" no define una ruta distinta del multipart de `POST /gastos`; NFR-11 exige exactamente 10/40 con 50 concurrentes mientras AD-06 fija 3 reintentos; la auditoría debía ser middleware y a la vez transaccional | Se respetó el contrato multipart; el middleware serializa mutaciones por organización y es dueño de la sesión/commit, con `version` optimista y 3 reintentos para conflicto entre procesos; el agente recibe solo lectura y `gastos:propose` | `pytest -q` 67 passed; concurrencia 10 aceptadas/40 `SOBRE_EJECUCION`; `ruff` limpio; `rtm-audit` 0 errores; `/docs` 200 con 13 rutas |
 | PL-07 | Consulta normativa C7 con corpus versionado, citas verificables y SinFundamento | La misión pedía `POST /asistente/consulta` y un umbral configurable; el contrato fija `POST /consultas-normativas` y el umbral exacto 0,750; `text-embedding-004` devuelve 404 en la cuenta; `corpus_fragmentos` no existe en `data-model.md` | Se preguntó y se acordó respetar el contrato y la invariante; la configurabilidad se prueba parametrizando el recuperador; se usó `gemini-embedding-001` con 768 dimensiones y `normativa.fragmentos`; la página se conserva en `seccion` | `pytest -q` 96 passed/1 skipped; ingesta real de 3 documentos y reingesta idempotente; 9 consultas reales con cita y P95 4.285,42 ms; 4 preguntas fuera del corpus SinFundamento; `ruff` limpio; `rtm-audit` 0 errores |
 | PL-08 | Frontera MCP C8 con 5 herramientas y agente que solo propone | El contrato no definía `POST /asistente/flujo`; el API no tenía `POST /informes`; el agente no podía confirmar por MCP y el puerto estaba en 9000; la autenticación del prototipo es por cabeceras, no JWT | Se añadió primero el contrato OpenAPI del flujo y de la identidad MCP; se implementó el Informe RF-11 que consume la tool; el agente usa el token de servicio y recibe 403 al confirmar; un cliente humano con `X-Actor-Tipo: Humano` y `gastos:write` sí hereda `SOBRE_EJECUCION`; puerto 8001 y stdio con logs a stderr | `pytest -q` 110 passed/1 skipped; `ruff` limpio; 5 herramientas reales por streamable-http y stdio; `registrar_gasto` real devuelve Propuesto; `generar_informe` real devuelve PDF %PDF; `SOBRE_EJECUCION` real por MCP con saldo intacto; `rtm-audit` 0 errores |
+| PL-09 | Informe PDF para el donante y cuatro pantallas mínimas C9 | La misión fija `POST /convenios/{id}/informes`, pero el contrato de C8 solo tenía `POST /informes`; el PDF no incluía ESAL, donante, rubro por línea, totales por rubro ni porcentaje administrativo; la SPA era un esqueleto y el prototipo autentica por cabeceras, no JWT | Se añadió el recurso anidado al contrato antes del código y se mantuvo `/informes`; se extendió el puerto del PDF con ESAL, donante, monto y administrativo calculado a la fecha de corte; se implementaron cuatro pantallas React con Problem Details y una prueba Vitest; se documentó la identidad de demostración | `docker compose up -d --build` con api/mcp/web healthy; `pytest -q` 112 passed/1 skipped; `npm test` 3 passed; `npm run build` OK; PDF de 1 página con total `500.000,00`, suma de líneas y base `500000.00`; `generar_informe` MCP real con PDF base64; `rtm-audit` 0 errores |
 
 ## 2. Sesiones
 
@@ -453,6 +454,82 @@ con un verificador determinista externo y el resultado real se guarda en
   `tests/{unit,integration,contract}/test_c8_*.py`,
   `specs/007-prototipo-financia/contracts/openapi.yaml`,
   `docs/e2/DECISIONES.md`, esta entrada y `evidence/e2/pl-08-c8-mcp.md`.
+
+---
+
+**PL-09 — Salida para el donante y pantallas mínimas (C9)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA; modelo DeepSeek V4.1
+  Flash 1017)
+- **Técnica:** contexto anclado en la fuente de verdad + contratos primero +
+  TDD de integración con PostgreSQL real + verificación visual en navegador.
+- **Prompt (resumen):**
+  > "Implementa C9: PDF por convenio y fecha de corte con reportlab
+  > (encabezado ESAL/convenio/donante, líneas con fecha, proveedor, soporte,
+  > rubro y valor, totales por rubro, tope/ejecutado/saldo, porcentaje
+  > administrativo, hash del contenido y fecha de emisión); informe inmutable
+  > (INV-INF-01); `POST /convenios/{id}/informes`, `GET /informes/{id}/pdf` y
+  > la tool MCP `generar_informe` apuntando a ellos. En React, cuatro
+  > pantallas (convenios y saldos, detalle con gastos, cargar soporte con
+  > propuesta y confirmación con saldo resultante, asistente normativo con
+  > citas), cliente Problem Details en español y prueba Vitest de la
+  > confirmación. Verifica con `docker compose up --build`, el recorrido de
+  > 10 pasos, `pytest -q` y `npm test`, y abre el PDF para contrastar el
+  > total con la base."
+- **Qué falló o quedó ambiguo:** (1) la misión exigía
+  `POST /convenios/{id}/informes`, mientras el contrato de C8 solo definía
+  `POST /informes` con `convenioId` en el cuerpo; (2) el PDF existente no
+  tenía ESAL, donante, rubro por línea, totales por rubro ni porcentaje
+  administrativo, y el hash se guardaba fuera del documento; (3) la base
+  local solo tenía un fragmento del corpus, por lo que una pregunta del
+  quickstart devolvía `SinFundamento` con 0,68; (4) el quickstart documenta
+  JWT y `scripts/seed/seed_demo.py`, pero el prototipo usa cabeceras y
+  `scripts/seed.py`; (5) la SPA no tenía autenticación ni cliente HTTP.
+- **Refinamiento:** se añadió primero el recurso anidado al OpenAPI y al
+  contrato MCP, se conservó `/informes` por compatibilidad y se migró la tool
+  `generar_informe`. El puerto `PdfInformePort` recibió ESAL, donante, monto,
+  porcentaje y ejecutado administrativo; este último se calcula con las líneas
+  confirmadas hasta la fecha de corte. La huella del contenido se calcula
+  antes de generar el PDF y se imprime en el cuerpo; el `hash_pdf` sigue
+  siendo el SHA-256 del archivo persistido. La SPA usa una identidad de
+  demostración editable en `localStorage` (UUID de organización y usuario),
+  rutas de React Router, TanStack Query, CSS propio y `fetch` con lectura de
+  `application/problem+json`. Para el saldo disponible tras
+  `SOBRE_EJECUCION`, la pantalla vuelve a consultar el saldo del rubro y lo
+  añade al mensaje. Se ingirió el corpus versionado para la demostración del
+  asistente y se usó una pregunta del conjunto etiquetado.
+- **Verificación:** `docker compose up -d --build` → api, mcp y web healthy;
+  `pytest -q` → **112 passed, 1 skipped**; `npm test` → **3 passed**;
+  `npm run build` → **93 módulos, built in 2.12s**; `ruff check src tests
+  scripts` → **All checks passed**; `rtm-audit` → **0 errores, 15 RF + 11
+  NFR, 42 escenarios, 100 % cobertura**. Recorrido real: donante 201,
+  convenio 100.000.000, saldo 60.000.000, soporte 201, propuesta IA con cinco
+  campos, confirmación 200 con saldo 39.500.000; los cuatro rechazos
+  `SOBRE_EJECUCION`, `FUERA_DE_VIGENCIA`, `LIMITE_ADMINISTRATIVO` y
+  `GASTO_CONFIRMADO_INMUTABLE`; informe `total 500000.00` = suma de líneas =
+  base; PDF de 1 página, SHA-256
+  `7293353c…9a8c`, mismo archivo en la segunda descarga; `generar_informe` MCP
+  real con PDF base64 de 4216 bytes; SPA: confirmación de 125.000 con saldo
+  39.375.000 y asistente `Fundamentada` con 2 citas. Evidencia en
+  `evidence/e2/pl-09-c9-salida-donante.md` y
+  `evidence/e2/c9-informe-donante.pdf`.
+- **Artefacto:** `src/financia/contexts/rendicion_cuentas/application/{ports,generar_informe}.py`,
+  `src/financia/contexts/rendicion_cuentas/infrastructure/pdf.py`,
+  `src/financia/api/{app,composition}.py`,
+  `src/financia/api/routers/informes.py`,
+  `src/financia/api/schemas/informes.py`,
+  `src/financia_mcp/tools/generar_informe.py`,
+  `specs/007-prototipo-financia/contracts/{openapi.yaml,mcp-tools.md}`,
+  `specs/007-prototipo-financia/quickstart.md`,
+  `tests/unit/test_c9_pdf_informe.py`,
+  `tests/integration/test_c9_informe_donante.py`,
+  `tests/contract/test_c8_mcp_tools.py`,
+  `web/src/{App.jsx,index.css}`, `web/src/api/{client,errores,formato,identidad}.js`,
+  `web/src/components/*`, `web/src/features/{convenios,gastos,normativa}/*`,
+  `web/src/tests/{setup.js,confirmacion.test.jsx}`,
+  `web/{package.json,package-lock.json,vite.config.js,nginx.conf}`,
+  `Dockerfile.web`, `requirements-dev.txt`, esta entrada y la evidencia.
 
 ---
 

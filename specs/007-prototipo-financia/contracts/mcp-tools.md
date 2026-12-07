@@ -55,7 +55,7 @@ Informes) y `auditoria:read` (consultar la bitácora). Cada operación de
 | `registrar_gasto` | `POST /gastos`; si `confirmar=true`, `POST /gastos/{gastoId}/confirmacion`; opcionalmente `POST /gastos/{gastoId}/extraccion` | RF-03, RF-04, RF-06, RF-07, RF-12, RF-15 |
 | `consultar_saldo_rubro` | `GET /convenios/{convenioId}/rubros/{rubroId}/saldo` | RF-05, RF-12 |
 | `listar_gastos` | `GET /gastos` | RF-12 |
-| `generar_informe` | `POST /informes`; `GET /informes/{informeId}/pdf` | RF-11, RF-12 |
+| `generar_informe` | `POST /convenios/{convenioId}/informes`; `GET /informes/{informeId}/pdf` | RF-11, RF-12 |
 | `buscar_normativa` | `POST /consultas-normativas` | RF-08, RF-09, RF-10, RF-12 |
 
 ## 3. Herramientas

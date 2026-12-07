@@ -46,12 +46,9 @@ def registrar(mcp: FastMCP, runtime: RuntimeMCP) -> None:
                 cabeceras["Idempotency-Key"] = idempotencyKey
             respuesta = await runtime.cliente().solicitar(
                 "POST",
-                "/api/v1/informes",
+                f"/api/v1/convenios/{convenioId}/informes",
                 cabeceras=cabeceras,
-                json={
-                    "convenioId": str(convenioId),
-                    "fechaCorte": fechaCorte.isoformat(),
-                },
+                json={"fechaCorte": fechaCorte.isoformat()},
             )
             if respuesta.status_code >= 400:
                 return error_a_resultado(FinanciaApiClient.error(respuesta))

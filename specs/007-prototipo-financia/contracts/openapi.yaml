@@ -319,6 +319,47 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /convenios/{convenioId}/informes:
+    post:
+      tags: [Informes]
+      summary: >-
+        Generar el Informe de ejecución de un Convenio a una Fecha de corte
+      operationId: generarInformeDeConvenio
+      x-permisos: [informes:generate]
+      parameters:
+        - $ref: '#/components/parameters/ConvenioId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InformeConvenioCreate'
+      responses:
+        '201':
+          description: Informe emitido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeEjecucion'
+        '200':
+          description: Ya existía un informe para ese convenio y fecha de corte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeEjecucion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Fecha de corte inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /gastos:
     get:
       tags: [Gastos]
@@ -816,7 +857,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
     post:
       tags: [Informes]
-      summary: Generar el informe de ejecución de un convenio a una fecha de corte
+      summary: >-
+        Generar el informe de ejecución de un convenio a una fecha de corte
+        (forma con convenioId en el cuerpo; el recurso canónico del donante es
+        POST /convenios/{convenioId}/informes)
       operationId: generarInforme
       x-permisos: [informes:generate]
       parameters:
@@ -1816,6 +1860,13 @@ components:
         convenioId:
           type: string
           format: uuid
+        fechaCorte:
+          type: string
+          format: date
+    InformeConvenioCreate:
+      type: object
+      required: [fechaCorte]
+      properties:
         fechaCorte:
           type: string
           format: date

@@ -7,7 +7,8 @@ composición adapta GestionFondos y EjecucionGastos a estos contratos.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Protocol
 from uuid import UUID
 
@@ -32,6 +33,7 @@ class LineaFuente:
     soporte_id: UUID
     soporte_nombre_archivo: str
     soporte_hash_sha256: str
+    es_administrativo: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +52,12 @@ class SaldoFuente:
 class DatosInforme:
     convenio_id: UUID
     convenio_nombre: str
+    esal_nombre: str
+    donante_nombre: str
+    donante_nit: NIT
+    convenio_monto: Dinero
+    porcentaje_administrativo: Decimal
+    ejecutado_administrativo: Dinero
     lineas: tuple[LineaFuente, ...]
     saldos: tuple[SaldoFuente, ...]
 
@@ -89,7 +97,15 @@ class PdfInformePort(Protocol):
         organizacion_id: UUID,
         convenio_id: UUID,
         convenio_nombre: str,
+        esal_nombre: str,
+        donante_nombre: str,
+        donante_nit: NIT,
+        convenio_monto: Dinero,
+        porcentaje_administrativo: Decimal,
+        ejecutado_administrativo: Dinero,
         fecha_corte: date,
+        emitido_at: datetime,
+        hash_contenido: str,
         lineas: tuple[LineaInforme, ...],
         saldos: tuple[SaldoFuente, ...],
         total: Dinero,

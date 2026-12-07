@@ -72,10 +72,14 @@ from financia.contexts.ejecucion_gastos.infrastructure.rubro_resolver import (
 from financia.contexts.gestion_fondos.domain.convenio import Convenio
 from financia.contexts.gestion_fondos.infrastructure.models import (
     ConvenioModel,
+    DonanteModel,
     RubroModel,
 )
 from financia.contexts.gestion_fondos.infrastructure.repositories import (
     ConvenioSqlAlchemyRepository,
+)
+from financia.contexts.identidad_auditoria.infrastructure.models import (
+    OrganizacionModel,
 )
 from financia.contexts.rendicion_cuentas.application.ports import (
     DatosInforme,
@@ -341,6 +345,10 @@ class FuenteInformeAdapter:
         convenio = await self._convenio(organizacion_id, convenio_id)
         if convenio is None:
             return None
+        organizacion = await self._session.get(
+            OrganizacionModel, organizacion_id
+        )
+        donante = await self._donante(organizacion_id, convenio.donante_id)
         rubros = await self._rubros(organizacion_id, convenio_id)
         filas = (
             await self._session.execute(
@@ -369,13 +377,32 @@ class FuenteInformeAdapter:
                 soporte_id=soporte.id,
                 soporte_nombre_archivo=soporte.nombre_archivo,
                 soporte_hash_sha256=soporte.hash_sha256,
+                es_administrativo=gasto.es_administrativo,
             )
             for gasto, soporte in filas
             if gasto.rubro_id is not None
         )
+        ejecutado_administrativo = sum(
+            (
+                linea.valor
+                for linea in lineas
+                if linea.es_administrativo
+            ),
+            DineroInforme.cero(),
+        )
         return DatosInforme(
             convenio_id=convenio_id,
             convenio_nombre=convenio.nombre,
+            esal_nombre=(
+                organizacion.nombre
+                if organizacion is not None
+                else "ESAL no registrada en el prototipo"
+            ),
+            donante_nombre=donante.razon_social,
+            donante_nit=NIT(donante.nit),
+            convenio_monto=DineroInforme(convenio.monto),
+            porcentaje_administrativo=convenio.porcentaje_administrativo,
+            ejecutado_administrativo=ejecutado_administrativo,
             lineas=lineas,
             saldos=_saldos_de_rubros(rubros, lineas),
         )
@@ -410,6 +437,23 @@ class FuenteInformeAdapter:
                 )
             )
         ).scalar_one_or_none()
+
+    async def _donante(
+        self, organizacion_id: UUID, donante_id: UUID
+    ) -> DonanteModel:
+        donante = (
+            await self._session.execute(
+                select(DonanteModel).where(
+                    DonanteModel.id == donante_id,
+                    DonanteModel.organizacion_id == organizacion_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if donante is None:
+            raise NoEncontradoError(
+                "No existe el Donante del Convenio en la organización."
+            )
+        return donante
 
     async def _rubros(
         self, organizacion_id: UUID, convenio_id: UUID

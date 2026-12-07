@@ -255,11 +255,11 @@ curl -s "$API/auditoria?entidad=Gasto&entidadId=$GASTO_ID" \
   -H "Authorization: Bearer $TOKEN_DIRECTOR" | jq
 
 # 9.2 Informe a la fecha de corte 2026-11-30.
-curl -s -X POST $API/informes \
+curl -s -X POST $API/convenios/$CONVENIO_ID/informes \
   -H "Authorization: Bearer $TOKEN_DIRECTOR" \
   -H "Idempotency-Key: demo-informe-001" \
   -H "Content-Type: application/json" \
-  -d '{"convenioId":"'$CONVENIO_ID'","fechaCorte":"2026-11-30"}' | jq
+  -d '{"fechaCorte":"2026-11-30"}' | jq
 
 # 9.3 Descargar el PDF.
 curl -s $API/informes/$INFORME_ID/pdf \

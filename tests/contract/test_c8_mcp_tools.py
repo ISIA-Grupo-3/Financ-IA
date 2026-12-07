@@ -319,7 +319,7 @@ async def test_rf12_cuatro_herramientas_de_lectura_mapean_el_contrato() -> None:
                     "total": 1,
                 },
             )
-        if ruta == "/api/v1/informes":
+        if ruta == f"/api/v1/convenios/{CONVENIO}/informes":
             return httpx.Response(
                 201,
                 json={
