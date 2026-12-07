@@ -27,6 +27,7 @@ Comandos de la sesión, ejecutados sobre el stack Docker del repositorio:
 ```powershell
 .venv\Scripts\python.exe scripts/seed_carga.py --reset
 .venv\Scripts\python.exe scripts/load_test.py --rps 20 --duration 60 --confirm-ratio 0.05
+.venv\Scripts\python.exe scripts/load_test.py --rps 20 --duration 600 --confirm-ratio 0.01
 .venv\Scripts\python.exe scripts/concurrency/nfr11_confirmaciones.py
 .venv\Scripts\python.exe scripts/resilience/nfr06_llm.py
 .venv\Scripts\python.exe scripts/assistant_latency.py --mode auto --samples 20 --pause 5
@@ -84,10 +85,10 @@ Salida real de `psql`:
 
 | NFR | Objetivo | Cómo se midió | Resultado real | Veredicto | Observación |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **NFR-01** | P95 ≤ 300 ms; P99 ≤ 800 ms a 20 RPS | `scripts/load_test.py` con mezcla 95 % lectura / 5 % confirmación, 1.200 peticiones en 60 s sobre 50 ESAL | P95 **65,62 ms**; P99 **82,12 ms**; P50 12,36 ms; máx. 94,83 ms; 20,01 RPS | **Cumple en la ventana de 60 s** | La condición del SDD es 10 min; esta corrida C12 mide 60 s. No se extrapola a 10 min. |
+| **NFR-01** | P95 ≤ 300 ms; P99 ≤ 800 ms a 20 RPS durante 10 min | `scripts/load_test.py` con mezcla 99 % lectura / 1 % confirmación, **12.000 peticiones en 600 s** sobre 50 ESAL; corrida inicial de 60 s como precalentamiento | **20,00 RPS**; P95 **32,38 ms**; P99 **79,61 ms**; P50 15,43 ms; máx. 156,42 ms; **0,000 %** 5xx; 12.000/12.000 exitosas | **Cumple** | La ventana de 10 min se sostuvo completa. La corrida de 60 s previa dio P95 65,62 ms / P99 82,12 ms, también dentro de umbral. |
 | **NFR-02** | P95 ≤ 6.000 ms; P99 ≤ 10.000 ms; primer token P95 ≤ 2.000 ms | 20 consultas de referencia con Gemini real y pausas de 5 s; corrida simulada adicional para orquestación | Real: P95 **3.510,58 ms**; P99 **6.520,83 ms**; 20/20 completadas, 0 errores LLM. Simulada: P95 **20,27 ms**; P99 **101,08 ms** | **Parcial** | P95/P99 de respuesta completa cumplen. El primer token **no se mide**: el SSE entrega etapas después de generar la respuesta completa. La muestra no se ejecutó a 2 RPS por las pausas de cuota. |
 | **NFR-03** | P95 ≤ 12.000 ms; P99 ≤ 20.000 ms en extracción | No se ejecutó en C12 | Sin dato | **No verificado en C12** | La prueba real de extracción de C6 quedó omitida por cuota; no se inventa una medición. |
-| **NFR-04** | 20 RPS API + 2 RPS asistente en paralelo, 10 min; 5xx ≤ 0,5 % | API a 20 RPS durante 60 s; asistente medido por separado | API: 20,01 RPS, **0,000 %** 5xx, 1.200/1.200 exitosas. Asistente: 20 consultas secuenciales con pausas | **Parcial** | No se ejecutó la carga combinada 20 RPS + 2 RPS durante 10 min. La API sola sostuvo el objetivo sin 5xx. |
+| **NFR-04** | 20 RPS API + 2 RPS asistente en paralelo, 10 min; 5xx ≤ 0,5 % | API a 20 RPS durante 600 s; asistente medido por separado (20 consultas con pausas) | API: **20,00 RPS durante 600 s**, **0,000 %** 5xx, 12.000/12.000 exitosas. Asistente: 20 consultas secuenciales con pausas | **Parcial** | La parte API de 10 min está medida y cumple; falta la carga combinada con 2 RPS del asistente en paralelo. |
 | **NFR-05** | Disponibilidad ≥ 99,5 % mensual | No se ejecutó monitor sintético de 30 días en C12 | Sin dato | **No verificado en C12** | Requiere `scripts/monitor/` y una ventana real; no se simula con una corrida puntual. |
 | **NFR-06** | 3 reintentos 1/2/4 s; circuito tras 5 fallos/60 s, abierto 30 s; aviso ≤ 1.000 ms | `scripts/resilience/nfr06_llm.py` con proveedor simulado que responde 503 | Esperas reales **1,009 / 2,015 / 4,007 s**; 4 llamadas en la primera operación; 5.º fallo abre el circuito; restante **29,998 s**; aviso **1,115 ms** | **Cumple** | El circuito se abre tras el quinto fallo y la tercera operación no toca al proveedor. |
 | **NFR-07** | RPO ≤ 24 h; RTO ≤ 4 h | No se ejecutó simulacro de restauración en C12 | Sin dato | **No verificado en C12** | Pendiente el script de respaldo/restauración. |
@@ -98,38 +99,41 @@ Salida real de `psql`:
 
 ## 4. Corridas crudas
 
-### 4.1 NFR-01 / NFR-04 — carga 20 RPS × 60 s
+### 4.1 NFR-01 / NFR-04 — carga 20 RPS × 600 s
+
+Corrida definitiva de 10 minutos (12.000 peticiones, 1 % confirmaciones):
 
 ```text
 {
   "rpsObjetivo": 20.0,
-  "rpsAlcanzado": 20.012,
-  "p50Ms": 12.36,
-  "p95Ms": 65.62,
-  "p99Ms": 82.12,
+  "rpsAlcanzado": 20.0,
+  "p50Ms": 15.43,
+  "p95Ms": 32.38,
+  "p99Ms": 79.61,
   "tasa5xx": 0.0,
-  "completadas": 1200,
+  "completadas": 12000,
   "objetivoSostenido": true,
-  "json": "evidence\\e2\\load-nfr01.json",
-  "markdown": "evidence\\e2\\load-nfr01.md"
+  "json": "evidence\\e2\\load-nfr01-10min.json",
+  "markdown": "evidence\\e2\\load-nfr01-10min.md"
 }
 ```
 
-Percentiles por endpoint (salida de `evidence/e2/load-nfr01.md`):
+Percentiles por endpoint (salida de `evidence/e2/load-nfr01-10min.md`):
 
 | Endpoint | n | 2xx | 4xx | 5xx | P50 ms | P95 ms | P99 ms | Máx. ms |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `CONFIRMACION /api/v1/gastos/{gastoId}/confirmacion` | 60 | 60 | 0 | 0 | 78,94 | 84,85 | 88,06 | 88,06 |
-| `LECTURA /api/v1/convenios` | 216 | 216 | 0 | 0 | 13,57 | 19,25 | 24,19 | 52,00 |
-| `LECTURA /api/v1/convenios/{convenioId}` | 236 | 236 | 0 | 0 | 11,06 | 12,78 | 25,07 | 94,83 |
-| `LECTURA /api/v1/convenios/{convenioId}/rubros/{rubroId}/saldo` | 231 | 231 | 0 | 0 | 10,16 | 12,36 | 38,27 | 48,67 |
-| `LECTURA /api/v1/gastos` | 228 | 228 | 0 | 0 | 25,14 | 29,62 | 36,88 | 73,22 |
-| `LECTURA /api/v1/gastos/{gastoId}` | 229 | 229 | 0 | 0 | 12,26 | 14,53 | 23,15 | 55,49 |
+| `CONFIRMACION /api/v1/gastos/{gastoId}/confirmacion` | 120 | 120 | 0 | 0 | 87,36 | 101,92 | 107,35 | 108,18 |
+| `LECTURA /api/v1/convenios` | 2.399 | 2.399 | 0 | 0 | 16,62 | 20,83 | 24,79 | 140,40 |
+| `LECTURA /api/v1/convenios/{convenioId}` | 2.411 | 2.411 | 0 | 0 | 14,25 | 17,56 | 21,77 | 114,63 |
+| `LECTURA /api/v1/convenios/{convenioId}/rubros/{rubroId}/saldo` | 2.387 | 2.387 | 0 | 0 | 13,05 | 16,13 | 21,63 | 156,42 |
+| `LECTURA /api/v1/gastos` | 2.288 | 2.288 | 0 | 0 | 29,21 | 36,75 | 44,90 | 155,38 |
+| `LECTURA /api/v1/gastos/{gastoId}` | 2.395 | 2.395 | 0 | 0 | 15,27 | 19,15 | 24,09 | 119,03 |
 
-Conclusión honesta: la máquina **sí sostuvo 20 RPS durante 60 s**; no se
-ejecutaron los 10 minutos que exige la condición del SDD. No hay 5xx ni
-errores de transporte. La confirmación fue el endpoint más lento
-(P95 84,85 ms), todavía por debajo de 300 ms.
+La máquina **sostuvo 20 RPS durante 10 minutos completos** (600,01 s), sin 5xx
+ni errores de transporte. La confirmación fue el endpoint más lento
+(P95 101,92 ms), todavía por debajo de 300 ms. La corrida inicial de 60 s
+(`load-nfr01.json`) dio 20,012 RPS, P95 65,62 ms y P99 82,12 ms y se conserva
+como precalentamiento, no como la medición definitiva.
 
 ### 4.2 NFR-11 — 50 confirmaciones simultáneas
 
@@ -278,7 +282,7 @@ preguntas que exige el requisito.
 
 | Decisión de arquitectura | Meta del Entregable 1 | Resultado medido en C12 | Estado |
 | :--- | :--- | :--- | :--- |
-| **AD-01** Monolito modular, una API y un PostgreSQL | NFR-01, NFR-04, NFR-11 sin saltos de red | 20,01 RPS durante 60 s; P95 65,62 ms; P99 82,12 ms; 0 % 5xx; NFR-11 10/40 | **Sostiene** la meta en 60 s; falta la ventana de 10 min y la carga combinada. |
+| **AD-01** Monolito modular, una API y un PostgreSQL | NFR-01, NFR-04, NFR-11 sin saltos de red | **20,00 RPS durante 600 s**; P95 32,38 ms; P99 79,61 ms; 0 % 5xx; NFR-11 10/40 | **Sostiene** la meta de NFR-01 en 10 min; falta la carga combinada con el asistente para NFR-04. |
 | **AD-02** Gemini detrás de `LLMProvider` (modelo configurado `gemini-3.5-flash-lite`) | NFR-02 P95 ≤ 6 s, P99 ≤ 10 s | 20/20 consultas completas; P95 3.510,58 ms; P99 6.520,83 ms; 0 errores LLM | **P95/P99 cumplen**; primer token no medido; extracción NFR-03 no medida. |
 | **AD-03** Eventos en proceso con outbox transaccional | NFR-01, NFR-04, NFR-07 sin broker | NFR-11 generó 10 eventos `GastoConfirmado` y 10 auditorías en la misma transacción; no se agregó latencia de broker | **Outbox verificado**; recuperación NFR-07 no medida. |
 | **AD-04** PostgreSQL 16 + pgvector como único almacén | NFR-01, NFR-05, NFR-07, NFR-09, NFR-10 | La base sostuvo 50 ESAL / 100 Convenios / 500 Gastos y 1.200 peticiones sin 5xx; el corpus local no tiene vectores y degradó a léxico | **Almacén único sostiene la carga**; RAG vectorial y recuperación no verificados en esta corrida. |
@@ -323,10 +327,12 @@ No se modificaron `docs/specs/sdd/*.yaml` ni
 
 ## 7. Riesgos abiertos y límites de la evidencia
 
-1. **NFR-01 se midió 60 s, no 10 min.** El resultado no se extrapola. Para
-   declarar cumplimiento formal falta una corrida de 10 minutos.
-2. **NFR-04 no se midió en paralelo con el asistente a 2 RPS.** Solo se midió la
-   API a 20 RPS. La carga combinada de 10 minutos sigue pendiente.
+1. **NFR-01 quedó medido en su ventana de 10 minutos**: 20,00 RPS, P95 32,38 ms,
+   P99 79,61 ms y 0 % 5xx durante 600 s. La corrida de 60 s es solo
+   precalentamiento.
+2. **NFR-04 sigue parcial.** La API sostuvo 20 RPS durante 10 min, pero no se
+   ejecutó en paralelo con 2 RPS del asistente. La carga combinada de 10 minutos
+   sigue pendiente.
 3. **El primer token de NFR-02 no se mide.** El endpoint entrega la respuesta
    completa y luego emite etapas SSE; no hay primer token observable.
 4. **El corpus local no tiene embeddings utilizables.** La recuperación fue
@@ -351,8 +357,10 @@ No se modificaron `docs/specs/sdd/*.yaml` ni
 | `scripts/resilience/nfr06_llm.py` | 503 simulado, reintentos reales y circuit breaker. |
 | `scripts/assistant_latency.py` | 20 consultas de referencia, P95/P99 y modo simulado. |
 | `evidence/e2/carga-seed.json` | Manifiesto de la base sembrada. |
-| `evidence/e2/load-nfr01.json` | Muestras completas de la carga. |
-| `evidence/e2/load-nfr01.md` | Tabla de carga por endpoint. |
+| `evidence/e2/load-nfr01.json` | Muestras completas de la carga de 60 s (precalentamiento). |
+| `evidence/e2/load-nfr01.md` | Tabla de la carga de 60 s por endpoint. |
+| `evidence/e2/load-nfr01-10min.json` | Muestras completas de la corrida definitiva de 10 min. |
+| `evidence/e2/load-nfr01-10min.md` | Tabla de la corrida de 10 min por endpoint. |
 | `evidence/e2/nfr11-concurrencia.json` | Respuestas, saldo, eventos y aserciones. |
 | `evidence/e2/nfr11-concurrencia.md` | Evidencia legible de NFR-11. |
 | `evidence/e2/nfr06-resiliencia.json` | Tiempos reales de reintentos y circuito. |

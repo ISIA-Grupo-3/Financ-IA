@@ -25,7 +25,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-08 | Frontera MCP C8 con 5 herramientas y agente que solo propone | El contrato no definía `POST /asistente/flujo`; el API no tenía `POST /informes`; el agente no podía confirmar por MCP y el puerto estaba en 9000; la autenticación del prototipo es por cabeceras, no JWT | Se añadió primero el contrato OpenAPI del flujo y de la identidad MCP; se implementó el Informe RF-11 que consume la tool; el agente usa el token de servicio y recibe 403 al confirmar; un cliente humano con `X-Actor-Tipo: Humano` y `gastos:write` sí hereda `SOBRE_EJECUCION`; puerto 8001 y stdio con logs a stderr | `pytest -q` 110 passed/1 skipped; `ruff` limpio; 5 herramientas reales por streamable-http y stdio; `registrar_gasto` real devuelve Propuesto; `generar_informe` real devuelve PDF %PDF; `SOBRE_EJECUCION` real por MCP con saldo intacto; `rtm-audit` 0 errores |
 | PL-09 | Informe PDF para el donante y cuatro pantallas mínimas C9 | La misión fija `POST /convenios/{id}/informes`, pero el contrato de C8 solo tenía `POST /informes`; el PDF no incluía ESAL, donante, rubro por línea, totales por rubro ni porcentaje administrativo; la SPA era un esqueleto y el prototipo autentica por cabeceras, no JWT | Se añadió el recurso anidado al contrato antes del código y se mantuvo `/informes`; se extendió el puerto del PDF con ESAL, donante, monto y administrativo calculado a la fecha de corte; se implementaron cuatro pantallas React con Problem Details y una prueba Vitest; se documentó la identidad de demostración | `docker compose up -d --build` con api/mcp/web healthy; `pytest -q` 112 passed/1 skipped; `npm test` 3 passed; `npm run build` OK; PDF de 1 página con total `500.000,00`, suma de líneas y base `500000.00`; `generar_informe` MCP real con PDF base64; `rtm-audit` 0 errores |
 | PL-10 | Skill de arquitectura `arch-guard` (B1–B6) y cierre de brechas B2/B3/B5/B6 | Las reglas literales no se cumplían: 8 routers importaban infrastructure, `asesoria_normativa` importaba `google-genai`, faltaban `/salud`, `/listo` y `/gastos/{id}/extraccion`, y B6 no definía tablas globales; la primera versión de la Skill dio 29 falsos positivos de B5 y su chequeo de consultas B6 no inspeccionaba cadenas `select().where()` | Se preguntó y se acotó B2/B3/B5/B6; se refactorizaron los routers a `api/composition.py`, se implementaron los 3 endpoints y se corrigió el AST de B5/B6; las mutaciones M1–M4 y M3-bis validan cada regla | `arch_guard.py` 0 violaciones; `ruff` limpio; `pytest -q` 113 passed/1 skipped; M1/B1, M2/B5, M3/B6, M4/B4 y M3-bis/B6 con `exit 1`; `rtm-audit` 0 errores |
-| PL-12 | Medición reproducible de NFR con carga real, concurrencia, 503 del LLM y 20 consultas al asistente (C12) | El seed masivo violó la FK `convenios.donante_id` por orden de inserción; la primera corrida de carga terminó pero falló al imprimir una ruta relativa; NFR-01 pide 10 min y la misión 60 s; NFR-02 pide 2 RPS y la muestra debía llevar pausas; el corpus local no tenía embeddings y degradó a léxico; el primer token no es observable | Se ordenaron los `flush` por dependencia física; se corrigieron las rutas de salida y se repitió la carga tras re-sembrar; se preguntó y se acordó 5 % de confirmaciones y ciclar las 14 preguntas de referencia a 20; se midió 60 s y se declaró la diferencia con 10 min; se añadió corrida simulada de orquestación y se documentó el límite del primer token | `seed_carga` 50/100/500; carga 20,01 RPS, P95 65,62 ms, P99 82,12 ms, 0 % 5xx; NFR-11 10/40 `SOBRE_EJECUCION`; NFR-06 esperas 1,009/2,015/4,007 s y circuito 29,998 s; NFR-02 real P95 3.510,58 ms/P99 6.520,83 ms; `pytest` 113 passed/1 skipped; `ruff` limpio; `rtm-audit` 0 errores; `arch-guard` 0 violaciones |
+| PL-12 | Medición reproducible de NFR con carga real, concurrencia, 503 del LLM y 20 consultas al asistente (C12) | El seed masivo violó la FK `convenios.donante_id` por orden de inserción; la primera corrida de carga terminó pero falló al imprimir una ruta relativa; NFR-01 pide 10 min y la misión 60 s; NFR-02 pide 2 RPS y la muestra debía llevar pausas; el corpus local no tenía embeddings y degradó a léxico; el primer token no es observable | Se ordenaron los `flush` por dependencia física; se corrigieron las rutas de salida y se repitió la carga tras re-sembrar; se preguntó y se acordó 5 % de confirmaciones y ciclar las 14 preguntas de referencia a 20; se ejecutó primero 60 s y luego la ventana completa de 600 s con 1 % de confirmaciones; se añadió corrida simulada de orquestación y se documentó el límite del primer token | `seed_carga` 50/100/500; carga de 10 min 20,00 RPS, P95 32,38 ms, P99 79,61 ms, 0 % 5xx; carga de 60 s 20,01 RPS, P95 65,62 ms; NFR-11 10/40 `SOBRE_EJECUCION`; NFR-06 esperas 1,009/2,015/4,007 s y circuito 29,998 s; NFR-02 real P95 3.510,58 ms/P99 6.520,83 ms; `pytest` 113 passed/1 skipped; `ruff` limpio; `rtm-audit` 0 errores; `arch-guard` 0 violaciones |
 
 ## 2. Sesiones
 
@@ -679,15 +679,19 @@ con un verificador determinista externo y el resultado real se guarda en
   dependencia física (organizaciones, usuarios, donantes, convenios, rubros,
   gastos, soportes) y se verificó con `psql` 50/100/500. Se corrigieron las
   rutas de salida y se repitió la carga tras `seed_carga.py --reset`. La corrida
-  de NFR-01 se documenta como 60 s, no como los 10 min del SDD. La corrida real
+  inicial de NFR-01 se documenta como 60 s y después se ejecuta la ventana
+  completa de 600 s con 1 % de confirmaciones para no agotar los 200 Gastos
+  Propuestos. La corrida real
   del asistente completó 20/20 sin errores de LLM; además se ejecutó el modo
   simulado como línea base de orquestación. Se documentó que el primer token no
   es observable y que la recuperación fue léxica. No se modificaron
   `docs/specs/sdd/*.yaml` ni `docs/specs/features/*.feature`.
 - **Verificación:** `scripts/seed_carga.py --reset` → 50 ESAL, 100 Convenios,
   500 Gastos (300 Confirmados / 200 Propuestos); `scripts/load_test.py --rps 20
-  --duration 60` → **20,012 RPS**, **P95 65,62 ms**, **P99 82,12 ms**, **0,000 %
-  5xx**, 1.200/1.200 exitosas; `nfr11_confirmaciones.py` → **10 aceptadas / 40
+  --duration 600 --confirm-ratio 0.01` → **20,00 RPS**, **P95 32,38 ms**,
+  **P99 79,61 ms**, **0,000 % 5xx**, 12.000/12.000 exitosas; corrida inicial de
+  60 s → **20,012 RPS**, **P95 65,62 ms**, **P99 82,12 ms**, 1.200/1.200
+  exitosas; `nfr11_confirmaciones.py` → **10 aceptadas / 40
   `SOBRE_EJECUCION`**, saldo `0.00`, versión 10, 10 eventos, 10 auditorías;
   `nfr06_llm.py` → esperas reales **1,009 / 2,015 / 4,007 s**, circuito abierto
   tras 5 fallos con **29,998 s** restantes y aviso **1,115 ms**;
@@ -697,13 +701,15 @@ con un verificador determinista externo y el resultado real se guarda en
   scripts` → **All checks passed**; `rtm-audit --write` → **0 errores**;
   `arch-guard` → **0 violaciones**. Evidencia completa en
   `evidence/e2/nfr-mediciones.md`, `load-nfr01.{json,md}`,
-  `nfr11-concurrencia.{json,md}`, `nfr06-resiliencia.json`,
+  `load-nfr01-10min.{json,md}`, `nfr11-concurrencia.{json,md}`,
+  `nfr06-resiliencia.json`,
   `nfr02-asistente.{json,md}` y `nfr02-asistente-simulado.{json,md}`.
 - **Artefacto:** `scripts/seed_carga.py`, `scripts/load_test.py`,
   `scripts/concurrency/nfr11_confirmaciones.py`,
   `scripts/resilience/nfr06_llm.py`, `scripts/assistant_latency.py`,
   `evidence/e2/nfr-mediciones.md`, `evidence/e2/carga-seed.json`,
   `evidence/e2/load-nfr01.{json,md}`,
+  `evidence/e2/load-nfr01-10min.{json,md}`,
   `evidence/e2/nfr11-concurrencia.{json,md}`,
   `evidence/e2/nfr06-resiliencia.json`,
   `evidence/e2/nfr02-asistente.{json,md}`,
