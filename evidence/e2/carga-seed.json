@@ -1,0 +1,4461 @@
+{
+  "esal": 50,
+  "convenios": 100,
+  "gastos": 500,
+  "confirmados": 300,
+  "propuestos": 200,
+  "organizaciones": [
+    {
+      "id": "cd493b9d-3878-5b78-b62c-7d9281dab616",
+      "nombre": "ESAL Carga 01",
+      "usuarioId": "af6728d7-4f82-5146-b584-2a42d2dccc73",
+      "convenios": [
+        {
+          "id": "bc6590a2-4afd-521a-873d-ba53d24ddda7",
+          "nombre": "Convenio Carga 001",
+          "rubros": [
+            {
+              "id": "8e6ac635-a216-5c0a-a1cb-91e488935ffe",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c6f56721-7a45-5b79-9449-23dc01d3652f",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "cb05b027-9ecb-515f-b21e-12d084e539bc",
+              "estado": "Confirmado",
+              "rubroId": "8e6ac635-a216-5c0a-a1cb-91e488935ffe"
+            },
+            {
+              "id": "901d87b1-2e87-5e18-b093-6e7c2802187d",
+              "estado": "Confirmado",
+              "rubroId": "8e6ac635-a216-5c0a-a1cb-91e488935ffe"
+            },
+            {
+              "id": "c2405887-0825-5146-bcea-d4d1ab2073a7",
+              "estado": "Confirmado",
+              "rubroId": "8e6ac635-a216-5c0a-a1cb-91e488935ffe"
+            },
+            {
+              "id": "aab5c1b6-2b3a-52c5-a9bf-9b6c33423698",
+              "estado": "Propuesto",
+              "rubroId": "8e6ac635-a216-5c0a-a1cb-91e488935ffe"
+            },
+            {
+              "id": "a48affba-a02e-5b01-a5d9-d7ffc7762a62",
+              "estado": "Propuesto",
+              "rubroId": "8e6ac635-a216-5c0a-a1cb-91e488935ffe"
+            }
+          ]
+        },
+        {
+          "id": "94bbe26e-5ff5-5a6e-a3b0-1dd5dae1da39",
+          "nombre": "Convenio Carga 002",
+          "rubros": [
+            {
+              "id": "eb8e2be5-4f99-55ff-9cbf-4ebdb9658d2b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "4424ab0d-473c-5e8a-bbf7-f075d556f531",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d87dfe79-fec7-56c1-91c2-229f6dc24060",
+              "estado": "Confirmado",
+              "rubroId": "eb8e2be5-4f99-55ff-9cbf-4ebdb9658d2b"
+            },
+            {
+              "id": "34ebd393-35fd-5ac7-846e-2075975fd396",
+              "estado": "Confirmado",
+              "rubroId": "eb8e2be5-4f99-55ff-9cbf-4ebdb9658d2b"
+            },
+            {
+              "id": "6e452631-1106-5850-a842-d0a3ca2a33c0",
+              "estado": "Confirmado",
+              "rubroId": "eb8e2be5-4f99-55ff-9cbf-4ebdb9658d2b"
+            },
+            {
+              "id": "bc7d8bfc-5ba0-50cf-8cab-43678ce3b399",
+              "estado": "Propuesto",
+              "rubroId": "eb8e2be5-4f99-55ff-9cbf-4ebdb9658d2b"
+            },
+            {
+              "id": "46c61ce5-567c-5a08-9fb6-7aba6c12b91e",
+              "estado": "Propuesto",
+              "rubroId": "eb8e2be5-4f99-55ff-9cbf-4ebdb9658d2b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3da7b0e-b725-569f-a303-8bf5f7e1d323",
+      "nombre": "ESAL Carga 02",
+      "usuarioId": "0c3613fb-ecc7-568b-92b2-7858f4d06860",
+      "convenios": [
+        {
+          "id": "72e7f6e5-ca68-5497-ab6a-982116d827f6",
+          "nombre": "Convenio Carga 003",
+          "rubros": [
+            {
+              "id": "f7ea886b-2a58-5a60-8142-a659d7187df9",
+              "codigo": "MAT"
+            },
+            {
+              "id": "b933c1e4-51d5-5757-8833-7d713abb3f60",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "b03f5131-077d-557c-bb95-5e279923ff2e",
+              "estado": "Confirmado",
+              "rubroId": "f7ea886b-2a58-5a60-8142-a659d7187df9"
+            },
+            {
+              "id": "ca8bd13f-3cf2-5c25-b4b6-c80a99215374",
+              "estado": "Confirmado",
+              "rubroId": "f7ea886b-2a58-5a60-8142-a659d7187df9"
+            },
+            {
+              "id": "ead82c17-c265-526e-aa4b-74c7dd327b29",
+              "estado": "Confirmado",
+              "rubroId": "f7ea886b-2a58-5a60-8142-a659d7187df9"
+            },
+            {
+              "id": "d21cc2a0-2aeb-51de-812d-97759bdd5f2d",
+              "estado": "Propuesto",
+              "rubroId": "f7ea886b-2a58-5a60-8142-a659d7187df9"
+            },
+            {
+              "id": "ab1b73d7-12d8-5cc2-ac66-72ddab4b281a",
+              "estado": "Propuesto",
+              "rubroId": "f7ea886b-2a58-5a60-8142-a659d7187df9"
+            }
+          ]
+        },
+        {
+          "id": "2f2c45ba-998f-5fa5-ac24-877ea82231c8",
+          "nombre": "Convenio Carga 004",
+          "rubros": [
+            {
+              "id": "57a210da-8123-5655-8f4c-9f60f207a740",
+              "codigo": "MAT"
+            },
+            {
+              "id": "d6be8388-acd3-590b-a649-fb3a3ed2c2e9",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ebb2b2cb-06c5-53e6-a56d-9e86929343d0",
+              "estado": "Confirmado",
+              "rubroId": "57a210da-8123-5655-8f4c-9f60f207a740"
+            },
+            {
+              "id": "b73a1da3-4302-5d70-9da2-6e04270b6c82",
+              "estado": "Confirmado",
+              "rubroId": "57a210da-8123-5655-8f4c-9f60f207a740"
+            },
+            {
+              "id": "5278634c-d0c5-5b4a-86fb-2113f52d6d7a",
+              "estado": "Confirmado",
+              "rubroId": "57a210da-8123-5655-8f4c-9f60f207a740"
+            },
+            {
+              "id": "824a8128-6f49-5551-94dc-ac6a4571f264",
+              "estado": "Propuesto",
+              "rubroId": "57a210da-8123-5655-8f4c-9f60f207a740"
+            },
+            {
+              "id": "106688ff-2c32-55b4-9736-703a6e2c536e",
+              "estado": "Propuesto",
+              "rubroId": "57a210da-8123-5655-8f4c-9f60f207a740"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e4e50a9c-29e0-56d0-aac1-1186c62d0c18",
+      "nombre": "ESAL Carga 03",
+      "usuarioId": "3571de7d-e5bf-5bf6-9f19-4558e27652fb",
+      "convenios": [
+        {
+          "id": "c9e2222e-3617-5a9c-b1e0-5743c120362c",
+          "nombre": "Convenio Carga 005",
+          "rubros": [
+            {
+              "id": "dbff5bdb-e27b-571e-9911-93e550541156",
+              "codigo": "MAT"
+            },
+            {
+              "id": "a35ec76d-365f-5569-b3be-3804c3c923d4",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "40890424-adf7-59e9-9585-3e6e16531df3",
+              "estado": "Confirmado",
+              "rubroId": "dbff5bdb-e27b-571e-9911-93e550541156"
+            },
+            {
+              "id": "63c15fd8-405d-5f47-945d-e4b0c6348f39",
+              "estado": "Confirmado",
+              "rubroId": "dbff5bdb-e27b-571e-9911-93e550541156"
+            },
+            {
+              "id": "49042135-5718-5550-8cb6-0036f2c8e252",
+              "estado": "Confirmado",
+              "rubroId": "dbff5bdb-e27b-571e-9911-93e550541156"
+            },
+            {
+              "id": "37d384db-ad91-5143-bc88-ebef2ae9fb0e",
+              "estado": "Propuesto",
+              "rubroId": "dbff5bdb-e27b-571e-9911-93e550541156"
+            },
+            {
+              "id": "1c5d63d3-2c5c-5c07-afc9-f071237b292c",
+              "estado": "Propuesto",
+              "rubroId": "dbff5bdb-e27b-571e-9911-93e550541156"
+            }
+          ]
+        },
+        {
+          "id": "79f25333-229a-51cd-a208-09cdc7a42ef1",
+          "nombre": "Convenio Carga 006",
+          "rubros": [
+            {
+              "id": "a3228e75-d38f-5020-8f5d-115e39199652",
+              "codigo": "MAT"
+            },
+            {
+              "id": "956bc0d8-05d7-5041-8620-5d46aa293722",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "8e2a0db5-dbfd-5729-a4a0-ea3d03ddd1e1",
+              "estado": "Confirmado",
+              "rubroId": "a3228e75-d38f-5020-8f5d-115e39199652"
+            },
+            {
+              "id": "90e834bb-cdf4-548a-9ac7-c2664388cf48",
+              "estado": "Confirmado",
+              "rubroId": "a3228e75-d38f-5020-8f5d-115e39199652"
+            },
+            {
+              "id": "a2dfdedf-b07e-5fa2-b436-9b1b3cd37d23",
+              "estado": "Confirmado",
+              "rubroId": "a3228e75-d38f-5020-8f5d-115e39199652"
+            },
+            {
+              "id": "0cf9b6ec-23ae-5936-8374-6236eb9ceafd",
+              "estado": "Propuesto",
+              "rubroId": "a3228e75-d38f-5020-8f5d-115e39199652"
+            },
+            {
+              "id": "cc86c895-f4dc-5f90-a0ed-65850a8c0cf8",
+              "estado": "Propuesto",
+              "rubroId": "a3228e75-d38f-5020-8f5d-115e39199652"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dbd14a60-3f1c-5d9f-99dd-ee8d300577ad",
+      "nombre": "ESAL Carga 04",
+      "usuarioId": "9be67125-420e-5066-8a68-897564e13d18",
+      "convenios": [
+        {
+          "id": "84c93a7e-a19b-5150-9051-c0c7aff833ee",
+          "nombre": "Convenio Carga 007",
+          "rubros": [
+            {
+              "id": "389b6a9c-c500-501b-b027-564ede47e34c",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1e0c62fc-1f0b-5e51-880f-baa2231d0a26",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "e2a4f4b1-8250-5c70-a6f1-48ea5a2eae31",
+              "estado": "Confirmado",
+              "rubroId": "389b6a9c-c500-501b-b027-564ede47e34c"
+            },
+            {
+              "id": "d2af0e10-4c14-57ee-8290-f0826d4203af",
+              "estado": "Confirmado",
+              "rubroId": "389b6a9c-c500-501b-b027-564ede47e34c"
+            },
+            {
+              "id": "edb86f6a-ed51-51ca-b3c9-7d8c75737d26",
+              "estado": "Confirmado",
+              "rubroId": "389b6a9c-c500-501b-b027-564ede47e34c"
+            },
+            {
+              "id": "c5a7e262-8cf5-534c-a356-da64736f263c",
+              "estado": "Propuesto",
+              "rubroId": "389b6a9c-c500-501b-b027-564ede47e34c"
+            },
+            {
+              "id": "58ca9f47-68d5-5902-8f27-2401654de1c5",
+              "estado": "Propuesto",
+              "rubroId": "389b6a9c-c500-501b-b027-564ede47e34c"
+            }
+          ]
+        },
+        {
+          "id": "9d0dbebb-784d-522a-81b4-8d6f95079776",
+          "nombre": "Convenio Carga 008",
+          "rubros": [
+            {
+              "id": "b47e920c-aeab-517e-bd66-a1b16f4923a0",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f02f2879-eff9-5cd1-abb7-33eaed082a46",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ba9f0551-3274-523f-9f20-80afae1e0428",
+              "estado": "Confirmado",
+              "rubroId": "b47e920c-aeab-517e-bd66-a1b16f4923a0"
+            },
+            {
+              "id": "15c1a514-5e98-530b-90d7-12d945038a99",
+              "estado": "Confirmado",
+              "rubroId": "b47e920c-aeab-517e-bd66-a1b16f4923a0"
+            },
+            {
+              "id": "1b49cf51-ba0d-52a2-9149-adadd42fbbfd",
+              "estado": "Confirmado",
+              "rubroId": "b47e920c-aeab-517e-bd66-a1b16f4923a0"
+            },
+            {
+              "id": "b2289f08-e07f-5d30-8127-3f15e4e405f8",
+              "estado": "Propuesto",
+              "rubroId": "b47e920c-aeab-517e-bd66-a1b16f4923a0"
+            },
+            {
+              "id": "9a0cf07d-934b-54be-a57f-6a65a9e62518",
+              "estado": "Propuesto",
+              "rubroId": "b47e920c-aeab-517e-bd66-a1b16f4923a0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ad5733c4-a4b1-5e25-954d-7671cf897d1e",
+      "nombre": "ESAL Carga 05",
+      "usuarioId": "8a1dc6ac-8a2b-5ff6-acbe-99a59e12f8b3",
+      "convenios": [
+        {
+          "id": "cecc6ecf-cdae-5439-8e88-801d292b0b10",
+          "nombre": "Convenio Carga 009",
+          "rubros": [
+            {
+              "id": "8084b7e1-d82e-5c36-876e-eaadc2c5ee7b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "b2b16ec3-7ade-58e5-b938-6621590ea58b",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "2f2b8271-716c-537a-9dd2-b7c5123a443d",
+              "estado": "Confirmado",
+              "rubroId": "8084b7e1-d82e-5c36-876e-eaadc2c5ee7b"
+            },
+            {
+              "id": "6a791fea-b2bf-5d2d-9fbf-d47a9891b7ff",
+              "estado": "Confirmado",
+              "rubroId": "8084b7e1-d82e-5c36-876e-eaadc2c5ee7b"
+            },
+            {
+              "id": "bed441f3-eb7e-5dd5-b7f0-15a06d3de97f",
+              "estado": "Confirmado",
+              "rubroId": "8084b7e1-d82e-5c36-876e-eaadc2c5ee7b"
+            },
+            {
+              "id": "c6fdecb6-4939-573d-9213-a8206cad0b3e",
+              "estado": "Propuesto",
+              "rubroId": "8084b7e1-d82e-5c36-876e-eaadc2c5ee7b"
+            },
+            {
+              "id": "84954d46-597e-5bf8-a0eb-693f67f531ad",
+              "estado": "Propuesto",
+              "rubroId": "8084b7e1-d82e-5c36-876e-eaadc2c5ee7b"
+            }
+          ]
+        },
+        {
+          "id": "add2bbd6-5a08-56ff-9fd5-ec9817f9b0db",
+          "nombre": "Convenio Carga 010",
+          "rubros": [
+            {
+              "id": "01082add-9ba9-50da-87a2-620363901941",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1fad0e4e-407c-5775-a578-cb071a2c2304",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "0e2b7877-12f1-5f5f-8a1e-901dcb4d8d50",
+              "estado": "Confirmado",
+              "rubroId": "01082add-9ba9-50da-87a2-620363901941"
+            },
+            {
+              "id": "054ad03f-585c-5aab-b3ee-deb63b1b269b",
+              "estado": "Confirmado",
+              "rubroId": "01082add-9ba9-50da-87a2-620363901941"
+            },
+            {
+              "id": "2cda8989-d2f1-597f-8466-0eecd93c22fb",
+              "estado": "Confirmado",
+              "rubroId": "01082add-9ba9-50da-87a2-620363901941"
+            },
+            {
+              "id": "6aed2aae-2cbe-5966-8356-3bbe52b6126c",
+              "estado": "Propuesto",
+              "rubroId": "01082add-9ba9-50da-87a2-620363901941"
+            },
+            {
+              "id": "a546441a-b958-59ec-88cf-28c6c94d6d35",
+              "estado": "Propuesto",
+              "rubroId": "01082add-9ba9-50da-87a2-620363901941"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ad9f6cb6-0460-57e9-861d-44958d84d8f6",
+      "nombre": "ESAL Carga 06",
+      "usuarioId": "d9b0fb1a-6e8f-5b0c-b6e0-3b2679fc3eda",
+      "convenios": [
+        {
+          "id": "8017ad8b-0983-5a30-858b-9be09beb532a",
+          "nombre": "Convenio Carga 011",
+          "rubros": [
+            {
+              "id": "6885b581-9ffb-5178-8523-231b7d5c5821",
+              "codigo": "MAT"
+            },
+            {
+              "id": "2b076ac2-6b64-5555-a847-ae1117bcba63",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "b366c4e4-eebd-54b2-b76f-addba2b4eeee",
+              "estado": "Confirmado",
+              "rubroId": "6885b581-9ffb-5178-8523-231b7d5c5821"
+            },
+            {
+              "id": "958fad35-ba4c-5dac-a024-f4ef79211927",
+              "estado": "Confirmado",
+              "rubroId": "6885b581-9ffb-5178-8523-231b7d5c5821"
+            },
+            {
+              "id": "a16e30e1-64b8-5244-afd9-c652141080d9",
+              "estado": "Confirmado",
+              "rubroId": "6885b581-9ffb-5178-8523-231b7d5c5821"
+            },
+            {
+              "id": "297cd2f1-f3de-587f-b7d5-5a213bab82a0",
+              "estado": "Propuesto",
+              "rubroId": "6885b581-9ffb-5178-8523-231b7d5c5821"
+            },
+            {
+              "id": "df5ff9b7-c18d-569a-ac79-fde6657b0903",
+              "estado": "Propuesto",
+              "rubroId": "6885b581-9ffb-5178-8523-231b7d5c5821"
+            }
+          ]
+        },
+        {
+          "id": "15f8adf4-6877-5b26-812a-3161cdd6130c",
+          "nombre": "Convenio Carga 012",
+          "rubros": [
+            {
+              "id": "17a0faa5-af3a-5b3b-9a4c-f708b3e3937c",
+              "codigo": "MAT"
+            },
+            {
+              "id": "72dd7180-fd49-5a7b-a535-0e066cb91391",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "7194c9f7-b174-5bd5-9c13-7e01c22bcecd",
+              "estado": "Confirmado",
+              "rubroId": "17a0faa5-af3a-5b3b-9a4c-f708b3e3937c"
+            },
+            {
+              "id": "2162566c-32de-5f31-bd1c-518ed1b5d90c",
+              "estado": "Confirmado",
+              "rubroId": "17a0faa5-af3a-5b3b-9a4c-f708b3e3937c"
+            },
+            {
+              "id": "14250e81-d57e-5694-85a1-d4dd18dc9320",
+              "estado": "Confirmado",
+              "rubroId": "17a0faa5-af3a-5b3b-9a4c-f708b3e3937c"
+            },
+            {
+              "id": "095fe552-bacc-5ea5-8848-57647276c6bd",
+              "estado": "Propuesto",
+              "rubroId": "17a0faa5-af3a-5b3b-9a4c-f708b3e3937c"
+            },
+            {
+              "id": "17702463-0381-589b-a66d-89197ebed27f",
+              "estado": "Propuesto",
+              "rubroId": "17a0faa5-af3a-5b3b-9a4c-f708b3e3937c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fdf6e5c1-0a66-5a49-b449-b1690e488498",
+      "nombre": "ESAL Carga 07",
+      "usuarioId": "a3f9dfd4-78f4-5779-8f55-e129d13b09eb",
+      "convenios": [
+        {
+          "id": "7395fda5-9b36-5054-8fd1-3bb405867b13",
+          "nombre": "Convenio Carga 013",
+          "rubros": [
+            {
+              "id": "c4069ee8-2d72-57cd-89c3-f7dd11f666f7",
+              "codigo": "MAT"
+            },
+            {
+              "id": "844ea40e-4bae-5dca-b4ef-11bb97c4e316",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "b29bae8f-148f-5300-bfdf-4aadc3f3ef43",
+              "estado": "Confirmado",
+              "rubroId": "c4069ee8-2d72-57cd-89c3-f7dd11f666f7"
+            },
+            {
+              "id": "d50d5900-3fb1-5fe9-a2f2-e67a808aa56e",
+              "estado": "Confirmado",
+              "rubroId": "c4069ee8-2d72-57cd-89c3-f7dd11f666f7"
+            },
+            {
+              "id": "88728ec6-deb0-5fb7-abdb-18fa5a9c12eb",
+              "estado": "Confirmado",
+              "rubroId": "c4069ee8-2d72-57cd-89c3-f7dd11f666f7"
+            },
+            {
+              "id": "3b0572e6-3f6f-5da0-9a14-c043382b9a1d",
+              "estado": "Propuesto",
+              "rubroId": "c4069ee8-2d72-57cd-89c3-f7dd11f666f7"
+            },
+            {
+              "id": "a831f5df-c0c4-5d64-993e-f4fd23d3456d",
+              "estado": "Propuesto",
+              "rubroId": "c4069ee8-2d72-57cd-89c3-f7dd11f666f7"
+            }
+          ]
+        },
+        {
+          "id": "bfec20b6-3b81-53a3-9ebb-079e11ec99c8",
+          "nombre": "Convenio Carga 014",
+          "rubros": [
+            {
+              "id": "f05c17c5-e8e5-5521-8c1c-df7cf034f06a",
+              "codigo": "MAT"
+            },
+            {
+              "id": "04a1f126-49f5-5dbd-a57b-868a02240b17",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "74ad1b22-7f7a-58fd-af22-bc45424874a5",
+              "estado": "Confirmado",
+              "rubroId": "f05c17c5-e8e5-5521-8c1c-df7cf034f06a"
+            },
+            {
+              "id": "d406580b-08b0-50eb-8bbc-c9164d7e01a1",
+              "estado": "Confirmado",
+              "rubroId": "f05c17c5-e8e5-5521-8c1c-df7cf034f06a"
+            },
+            {
+              "id": "86722126-3acf-55e3-8da4-cf86045bf1ff",
+              "estado": "Confirmado",
+              "rubroId": "f05c17c5-e8e5-5521-8c1c-df7cf034f06a"
+            },
+            {
+              "id": "d7c2a32b-8e66-5bcb-b1ce-5a81754924d9",
+              "estado": "Propuesto",
+              "rubroId": "f05c17c5-e8e5-5521-8c1c-df7cf034f06a"
+            },
+            {
+              "id": "dcc66dd3-fce3-5adf-9e66-76ae29327bc1",
+              "estado": "Propuesto",
+              "rubroId": "f05c17c5-e8e5-5521-8c1c-df7cf034f06a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ddf42721-97ae-5810-a1ef-12cf2a12bba9",
+      "nombre": "ESAL Carga 08",
+      "usuarioId": "5900aaac-d2fc-54d9-8886-59d639f2e52a",
+      "convenios": [
+        {
+          "id": "1a542d57-3347-5e8e-b94f-e24c51c03f00",
+          "nombre": "Convenio Carga 015",
+          "rubros": [
+            {
+              "id": "1c6e77fa-7484-5929-938b-c90ef8917f79",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c9cd422e-4524-5c89-941a-8fead4f5412d",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ea0b6a0a-243c-5066-b8c8-ccea03f70bdc",
+              "estado": "Confirmado",
+              "rubroId": "1c6e77fa-7484-5929-938b-c90ef8917f79"
+            },
+            {
+              "id": "d513b5bb-891c-5ae5-a5d0-7ad9799ea9c9",
+              "estado": "Confirmado",
+              "rubroId": "1c6e77fa-7484-5929-938b-c90ef8917f79"
+            },
+            {
+              "id": "39ba0cc4-3f80-52a6-8fa6-80a66ed76787",
+              "estado": "Confirmado",
+              "rubroId": "1c6e77fa-7484-5929-938b-c90ef8917f79"
+            },
+            {
+              "id": "fbead3ac-9cd7-5405-8f69-ced647a8713b",
+              "estado": "Propuesto",
+              "rubroId": "1c6e77fa-7484-5929-938b-c90ef8917f79"
+            },
+            {
+              "id": "f451fac2-12c6-5d3e-8cd8-2c7bcdc75ee1",
+              "estado": "Propuesto",
+              "rubroId": "1c6e77fa-7484-5929-938b-c90ef8917f79"
+            }
+          ]
+        },
+        {
+          "id": "c9b905c8-8662-5e1b-87cb-10ad1db3aafc",
+          "nombre": "Convenio Carga 016",
+          "rubros": [
+            {
+              "id": "deab4994-ae40-5273-9df2-f831fcd61275",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c96bf479-1551-5c74-9dee-2b1648ac66e4",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "29b06fb2-cec3-5d78-b67c-2876ce161f61",
+              "estado": "Confirmado",
+              "rubroId": "deab4994-ae40-5273-9df2-f831fcd61275"
+            },
+            {
+              "id": "142f7283-19c8-5791-b660-e832bbf8c2e7",
+              "estado": "Confirmado",
+              "rubroId": "deab4994-ae40-5273-9df2-f831fcd61275"
+            },
+            {
+              "id": "f4b745fe-a4b7-53cb-9764-b711d8b49bd0",
+              "estado": "Confirmado",
+              "rubroId": "deab4994-ae40-5273-9df2-f831fcd61275"
+            },
+            {
+              "id": "3450f32b-a7c7-558a-9527-593edd1857ac",
+              "estado": "Propuesto",
+              "rubroId": "deab4994-ae40-5273-9df2-f831fcd61275"
+            },
+            {
+              "id": "718ea596-722b-5f09-bad7-4842b96a48fa",
+              "estado": "Propuesto",
+              "rubroId": "deab4994-ae40-5273-9df2-f831fcd61275"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3eebe4b2-fbb2-58e0-bd9f-3d3139c15574",
+      "nombre": "ESAL Carga 09",
+      "usuarioId": "5ba6d83c-6420-529c-a9a8-7ecbb102b388",
+      "convenios": [
+        {
+          "id": "2a02fe0f-2ff8-567d-a954-eea5c1c0811a",
+          "nombre": "Convenio Carga 017",
+          "rubros": [
+            {
+              "id": "4f49ccc4-3408-5f78-9050-a4f2c78bc349",
+              "codigo": "MAT"
+            },
+            {
+              "id": "3858ba64-953e-5a81-b03a-2f48e0cd374a",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "2ecbba69-37a9-5d02-a40e-5115d696a917",
+              "estado": "Confirmado",
+              "rubroId": "4f49ccc4-3408-5f78-9050-a4f2c78bc349"
+            },
+            {
+              "id": "86f98251-3318-5b4b-9132-b25c2dcf492e",
+              "estado": "Confirmado",
+              "rubroId": "4f49ccc4-3408-5f78-9050-a4f2c78bc349"
+            },
+            {
+              "id": "1581e3ae-6ec8-57ea-9e6f-5166189610b7",
+              "estado": "Confirmado",
+              "rubroId": "4f49ccc4-3408-5f78-9050-a4f2c78bc349"
+            },
+            {
+              "id": "1a0517d2-fb54-551b-b53f-ea42305dcfc5",
+              "estado": "Propuesto",
+              "rubroId": "4f49ccc4-3408-5f78-9050-a4f2c78bc349"
+            },
+            {
+              "id": "b5d699df-7b75-503d-91ad-16b6414f6fb6",
+              "estado": "Propuesto",
+              "rubroId": "4f49ccc4-3408-5f78-9050-a4f2c78bc349"
+            }
+          ]
+        },
+        {
+          "id": "4464cee0-65d6-5207-9653-4805ff1f1ec5",
+          "nombre": "Convenio Carga 018",
+          "rubros": [
+            {
+              "id": "8c1f9205-81de-5124-83b5-3594d858cf0d",
+              "codigo": "MAT"
+            },
+            {
+              "id": "7e28e2b8-e7dc-589f-9bef-5a6f425eae0f",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ef3436b8-a94c-5936-b845-43be9a9542c8",
+              "estado": "Confirmado",
+              "rubroId": "8c1f9205-81de-5124-83b5-3594d858cf0d"
+            },
+            {
+              "id": "9c331044-9df1-5fe3-be9c-b7c0417a499c",
+              "estado": "Confirmado",
+              "rubroId": "8c1f9205-81de-5124-83b5-3594d858cf0d"
+            },
+            {
+              "id": "37c8a40a-9434-5f53-a8bc-967614619b9b",
+              "estado": "Confirmado",
+              "rubroId": "8c1f9205-81de-5124-83b5-3594d858cf0d"
+            },
+            {
+              "id": "f4202374-bb64-521f-8ad8-c5b627cadad4",
+              "estado": "Propuesto",
+              "rubroId": "8c1f9205-81de-5124-83b5-3594d858cf0d"
+            },
+            {
+              "id": "780a3661-739b-52e9-b1df-cd9c620dc695",
+              "estado": "Propuesto",
+              "rubroId": "8c1f9205-81de-5124-83b5-3594d858cf0d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e6ad8bee-2970-59e1-a93c-1b6bb4365bb1",
+      "nombre": "ESAL Carga 10",
+      "usuarioId": "4a864396-64c4-57dd-a291-d9d293a29d66",
+      "convenios": [
+        {
+          "id": "9a672327-03a2-5d55-a27b-c87536468350",
+          "nombre": "Convenio Carga 019",
+          "rubros": [
+            {
+              "id": "586a9d48-7b01-54af-81d5-cd4ae0deb88d",
+              "codigo": "MAT"
+            },
+            {
+              "id": "45c74db9-22ea-58d9-867c-669a8cc4912c",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "a58110e1-3e1e-5a6c-baa6-868edbd7b7bf",
+              "estado": "Confirmado",
+              "rubroId": "586a9d48-7b01-54af-81d5-cd4ae0deb88d"
+            },
+            {
+              "id": "5f071609-1156-58fe-8bf7-9fdc9eeb1446",
+              "estado": "Confirmado",
+              "rubroId": "586a9d48-7b01-54af-81d5-cd4ae0deb88d"
+            },
+            {
+              "id": "3d81fa48-3f28-5fae-8df5-8ed4196bee05",
+              "estado": "Confirmado",
+              "rubroId": "586a9d48-7b01-54af-81d5-cd4ae0deb88d"
+            },
+            {
+              "id": "79ab64bc-7efb-54e8-93a5-a0a20ddb382f",
+              "estado": "Propuesto",
+              "rubroId": "586a9d48-7b01-54af-81d5-cd4ae0deb88d"
+            },
+            {
+              "id": "b6680a43-8cb7-5be7-b3bb-3ac01ae87df2",
+              "estado": "Propuesto",
+              "rubroId": "586a9d48-7b01-54af-81d5-cd4ae0deb88d"
+            }
+          ]
+        },
+        {
+          "id": "64da7495-8eba-58b7-9ffa-8ed21f56b121",
+          "nombre": "Convenio Carga 020",
+          "rubros": [
+            {
+              "id": "a99cb3ab-526c-5861-b311-baf521e50992",
+              "codigo": "MAT"
+            },
+            {
+              "id": "046f7c6e-8a59-569b-adf5-33bec6b3f61e",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "f6b895c5-1568-5b5e-84f9-cee2a3b1c2d7",
+              "estado": "Confirmado",
+              "rubroId": "a99cb3ab-526c-5861-b311-baf521e50992"
+            },
+            {
+              "id": "7f2fe5e1-ec30-589c-85b8-32a2443cbf87",
+              "estado": "Confirmado",
+              "rubroId": "a99cb3ab-526c-5861-b311-baf521e50992"
+            },
+            {
+              "id": "fbd8cefe-9920-53ae-964b-94996705f891",
+              "estado": "Confirmado",
+              "rubroId": "a99cb3ab-526c-5861-b311-baf521e50992"
+            },
+            {
+              "id": "5b9c1bf5-292a-5fa4-8d94-894846b545be",
+              "estado": "Propuesto",
+              "rubroId": "a99cb3ab-526c-5861-b311-baf521e50992"
+            },
+            {
+              "id": "ba90e92f-855b-50a9-9e08-8a56a5ddd099",
+              "estado": "Propuesto",
+              "rubroId": "a99cb3ab-526c-5861-b311-baf521e50992"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8478de6d-3af9-5bd6-9ef5-1403156b4bdb",
+      "nombre": "ESAL Carga 11",
+      "usuarioId": "c286e4c7-3cad-5383-8505-0162ce9bc9cc",
+      "convenios": [
+        {
+          "id": "8ac7f9f5-da63-5d56-8e7f-2d8035cca784",
+          "nombre": "Convenio Carga 021",
+          "rubros": [
+            {
+              "id": "0493587f-d012-5dfb-aecf-7c4c8343fa22",
+              "codigo": "MAT"
+            },
+            {
+              "id": "869dd43f-78bd-52f8-990d-200e31724347",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "c358741e-0c21-593d-a714-08eafbaf4dae",
+              "estado": "Confirmado",
+              "rubroId": "0493587f-d012-5dfb-aecf-7c4c8343fa22"
+            },
+            {
+              "id": "f8343e07-2117-5009-8b72-da0fd5e49ba3",
+              "estado": "Confirmado",
+              "rubroId": "0493587f-d012-5dfb-aecf-7c4c8343fa22"
+            },
+            {
+              "id": "2d2ae1ff-5b11-5452-a715-a99b26b4b8e5",
+              "estado": "Confirmado",
+              "rubroId": "0493587f-d012-5dfb-aecf-7c4c8343fa22"
+            },
+            {
+              "id": "6d761e3b-3c8a-5fbd-8cb4-d42d4662e5b7",
+              "estado": "Propuesto",
+              "rubroId": "0493587f-d012-5dfb-aecf-7c4c8343fa22"
+            },
+            {
+              "id": "5cb93c06-384f-52c6-b4e2-5aa780cb5d13",
+              "estado": "Propuesto",
+              "rubroId": "0493587f-d012-5dfb-aecf-7c4c8343fa22"
+            }
+          ]
+        },
+        {
+          "id": "e4c0e599-146f-5d2b-b44f-845cf3fec2a2",
+          "nombre": "Convenio Carga 022",
+          "rubros": [
+            {
+              "id": "66a2ad9d-b3a5-5b82-87d8-462173905c07",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f72ef259-a4b7-58c7-8bb0-ca5a67855b6b",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "b259d3ee-4a11-5d42-a582-4c16715aa4c5",
+              "estado": "Confirmado",
+              "rubroId": "66a2ad9d-b3a5-5b82-87d8-462173905c07"
+            },
+            {
+              "id": "e7932fca-d6de-5b9d-8424-039dfe6a9ff4",
+              "estado": "Confirmado",
+              "rubroId": "66a2ad9d-b3a5-5b82-87d8-462173905c07"
+            },
+            {
+              "id": "998d5e0f-6197-592a-9e21-3008b0f8b62a",
+              "estado": "Confirmado",
+              "rubroId": "66a2ad9d-b3a5-5b82-87d8-462173905c07"
+            },
+            {
+              "id": "a22e78ce-5f82-5177-a16f-43741941bb0a",
+              "estado": "Propuesto",
+              "rubroId": "66a2ad9d-b3a5-5b82-87d8-462173905c07"
+            },
+            {
+              "id": "29f21e00-b70f-52ae-9166-36f216ded156",
+              "estado": "Propuesto",
+              "rubroId": "66a2ad9d-b3a5-5b82-87d8-462173905c07"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8c6543f3-7a18-5453-b69e-075d34e61cd6",
+      "nombre": "ESAL Carga 12",
+      "usuarioId": "c0ffd074-f983-5696-9aee-85164f2f89b5",
+      "convenios": [
+        {
+          "id": "088e469e-3c57-5a94-aa0e-be797256ffa5",
+          "nombre": "Convenio Carga 023",
+          "rubros": [
+            {
+              "id": "d6f15a49-5809-5b3a-b389-bdd984e5d0d6",
+              "codigo": "MAT"
+            },
+            {
+              "id": "128c4429-2fd3-5c10-960a-bf21f4e77662",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "741c0991-9b0e-5176-975f-366dbf390286",
+              "estado": "Confirmado",
+              "rubroId": "d6f15a49-5809-5b3a-b389-bdd984e5d0d6"
+            },
+            {
+              "id": "b8afea72-330f-5e5b-b00d-33c16ea813d2",
+              "estado": "Confirmado",
+              "rubroId": "d6f15a49-5809-5b3a-b389-bdd984e5d0d6"
+            },
+            {
+              "id": "39a01984-a7e1-59e5-aced-473d34ef72b5",
+              "estado": "Confirmado",
+              "rubroId": "d6f15a49-5809-5b3a-b389-bdd984e5d0d6"
+            },
+            {
+              "id": "bb5411a3-e6ee-557a-810e-6309b5b8b005",
+              "estado": "Propuesto",
+              "rubroId": "d6f15a49-5809-5b3a-b389-bdd984e5d0d6"
+            },
+            {
+              "id": "2fa7745a-11c9-51f5-ac23-80f19f335442",
+              "estado": "Propuesto",
+              "rubroId": "d6f15a49-5809-5b3a-b389-bdd984e5d0d6"
+            }
+          ]
+        },
+        {
+          "id": "88af3cad-1c6d-574c-bfa1-4cc683121646",
+          "nombre": "Convenio Carga 024",
+          "rubros": [
+            {
+              "id": "31fe9249-55ec-5d1c-aaa5-0f1ab038b475",
+              "codigo": "MAT"
+            },
+            {
+              "id": "d3414962-e678-5f5b-bc44-b9722db9a0e1",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "cf75e671-3c32-560c-ac97-7c7d4ed4b4e7",
+              "estado": "Confirmado",
+              "rubroId": "31fe9249-55ec-5d1c-aaa5-0f1ab038b475"
+            },
+            {
+              "id": "eb02eafe-c150-529a-a8ca-530634e33b9c",
+              "estado": "Confirmado",
+              "rubroId": "31fe9249-55ec-5d1c-aaa5-0f1ab038b475"
+            },
+            {
+              "id": "cef94128-1eaa-5b7e-a511-5432399e1a55",
+              "estado": "Confirmado",
+              "rubroId": "31fe9249-55ec-5d1c-aaa5-0f1ab038b475"
+            },
+            {
+              "id": "dc16acff-018d-56a3-ad12-09f8b96c15f9",
+              "estado": "Propuesto",
+              "rubroId": "31fe9249-55ec-5d1c-aaa5-0f1ab038b475"
+            },
+            {
+              "id": "e05f0cd2-dbf2-510e-a239-e4cca3057bff",
+              "estado": "Propuesto",
+              "rubroId": "31fe9249-55ec-5d1c-aaa5-0f1ab038b475"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6b0829f5-9706-5a74-a78e-9698c70966b4",
+      "nombre": "ESAL Carga 13",
+      "usuarioId": "8b9bed44-8aea-5af3-a87d-64dde4e21e4a",
+      "convenios": [
+        {
+          "id": "42769e60-6705-5577-b577-e015e2e02c06",
+          "nombre": "Convenio Carga 025",
+          "rubros": [
+            {
+              "id": "73fa7279-18d3-55ce-a6f7-c583cdb516c8",
+              "codigo": "MAT"
+            },
+            {
+              "id": "2c9e6c3f-15b6-5c74-8475-debdc588fdb0",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "9b7f9b4a-2656-532d-82bb-355d91e5142c",
+              "estado": "Confirmado",
+              "rubroId": "73fa7279-18d3-55ce-a6f7-c583cdb516c8"
+            },
+            {
+              "id": "e4ece1c1-5175-5bbb-8687-c66edc191f08",
+              "estado": "Confirmado",
+              "rubroId": "73fa7279-18d3-55ce-a6f7-c583cdb516c8"
+            },
+            {
+              "id": "d5153400-37a1-5649-90e7-71e1cdcae131",
+              "estado": "Confirmado",
+              "rubroId": "73fa7279-18d3-55ce-a6f7-c583cdb516c8"
+            },
+            {
+              "id": "53227e1d-181b-5303-a352-24a9f6c04a70",
+              "estado": "Propuesto",
+              "rubroId": "73fa7279-18d3-55ce-a6f7-c583cdb516c8"
+            },
+            {
+              "id": "feb3412c-ba62-57a1-9f19-9a5c2028ff23",
+              "estado": "Propuesto",
+              "rubroId": "73fa7279-18d3-55ce-a6f7-c583cdb516c8"
+            }
+          ]
+        },
+        {
+          "id": "b50750de-f781-5377-924c-c6fc704f0b05",
+          "nombre": "Convenio Carga 026",
+          "rubros": [
+            {
+              "id": "7407d772-5787-500b-993f-fe145474eff6",
+              "codigo": "MAT"
+            },
+            {
+              "id": "305cd8cb-6415-58b6-88c4-e04589474183",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "803040f6-989d-5491-a945-ecd2c1d8f717",
+              "estado": "Confirmado",
+              "rubroId": "7407d772-5787-500b-993f-fe145474eff6"
+            },
+            {
+              "id": "cd79e851-4ee0-56f4-ace0-26dc897b5b4f",
+              "estado": "Confirmado",
+              "rubroId": "7407d772-5787-500b-993f-fe145474eff6"
+            },
+            {
+              "id": "100bc2a7-c477-5137-9acd-da5c2fc607ee",
+              "estado": "Confirmado",
+              "rubroId": "7407d772-5787-500b-993f-fe145474eff6"
+            },
+            {
+              "id": "288445bd-9a64-528e-813c-655e14c2f0d2",
+              "estado": "Propuesto",
+              "rubroId": "7407d772-5787-500b-993f-fe145474eff6"
+            },
+            {
+              "id": "477324bf-5150-5429-bfc9-c4535c339bb4",
+              "estado": "Propuesto",
+              "rubroId": "7407d772-5787-500b-993f-fe145474eff6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f2ce4e2b-777f-562d-a06a-1c0d62f50a65",
+      "nombre": "ESAL Carga 14",
+      "usuarioId": "c059c7a0-ff3c-5bb6-8605-7bc396dea0cd",
+      "convenios": [
+        {
+          "id": "7f5cc76d-74c3-5746-b186-073a5790f00e",
+          "nombre": "Convenio Carga 027",
+          "rubros": [
+            {
+              "id": "763d8c39-2d48-54e2-8c0b-a2fb943468ee",
+              "codigo": "MAT"
+            },
+            {
+              "id": "15036629-2b5f-5da1-ae03-7dbefe90de98",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d043405d-4b61-5808-be88-82f05e9519b8",
+              "estado": "Confirmado",
+              "rubroId": "763d8c39-2d48-54e2-8c0b-a2fb943468ee"
+            },
+            {
+              "id": "e229e4aa-b506-5d42-90c3-bdd6269c5594",
+              "estado": "Confirmado",
+              "rubroId": "763d8c39-2d48-54e2-8c0b-a2fb943468ee"
+            },
+            {
+              "id": "899b0dce-3bab-5ab5-9c51-84f3be8e7650",
+              "estado": "Confirmado",
+              "rubroId": "763d8c39-2d48-54e2-8c0b-a2fb943468ee"
+            },
+            {
+              "id": "a0b60b70-d93b-5c43-ae55-ca4f25586462",
+              "estado": "Propuesto",
+              "rubroId": "763d8c39-2d48-54e2-8c0b-a2fb943468ee"
+            },
+            {
+              "id": "ca8a2561-2e7b-5f52-b455-112a607d1390",
+              "estado": "Propuesto",
+              "rubroId": "763d8c39-2d48-54e2-8c0b-a2fb943468ee"
+            }
+          ]
+        },
+        {
+          "id": "7374c6f0-2282-51d9-ae87-427e567fadf3",
+          "nombre": "Convenio Carga 028",
+          "rubros": [
+            {
+              "id": "d2f1c376-9c3e-5423-bad3-5874ec3bc0fb",
+              "codigo": "MAT"
+            },
+            {
+              "id": "084457cb-dd57-5807-8c5c-bce5080d2800",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d20595a2-911d-5f6e-8b5b-e8c0d59fc2c6",
+              "estado": "Confirmado",
+              "rubroId": "d2f1c376-9c3e-5423-bad3-5874ec3bc0fb"
+            },
+            {
+              "id": "89e42a1c-2e36-5e89-b10c-22772a0e1554",
+              "estado": "Confirmado",
+              "rubroId": "d2f1c376-9c3e-5423-bad3-5874ec3bc0fb"
+            },
+            {
+              "id": "bedacb45-7ed5-555f-9983-46580e31b900",
+              "estado": "Confirmado",
+              "rubroId": "d2f1c376-9c3e-5423-bad3-5874ec3bc0fb"
+            },
+            {
+              "id": "ccedbb4b-907a-543a-a0a9-6893a0bc94fe",
+              "estado": "Propuesto",
+              "rubroId": "d2f1c376-9c3e-5423-bad3-5874ec3bc0fb"
+            },
+            {
+              "id": "ef65f698-a2cd-55b9-8505-9bba0f6641ea",
+              "estado": "Propuesto",
+              "rubroId": "d2f1c376-9c3e-5423-bad3-5874ec3bc0fb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "616384f6-a3d3-5774-b90e-d201d8a2b2ad",
+      "nombre": "ESAL Carga 15",
+      "usuarioId": "42ca8253-f609-5696-a0a5-c5605fa09643",
+      "convenios": [
+        {
+          "id": "7306f05c-d95f-5fc6-a1c4-0a97a1b26a56",
+          "nombre": "Convenio Carga 029",
+          "rubros": [
+            {
+              "id": "2896f4e8-73e7-5618-8bd6-dc6ef14485d4",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c071ca8a-d5de-5119-9e19-7a210d55749e",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "953a9f9e-3f01-587a-a955-fd470d76487f",
+              "estado": "Confirmado",
+              "rubroId": "2896f4e8-73e7-5618-8bd6-dc6ef14485d4"
+            },
+            {
+              "id": "aeef487c-2888-55a7-9d57-3181a1024aed",
+              "estado": "Confirmado",
+              "rubroId": "2896f4e8-73e7-5618-8bd6-dc6ef14485d4"
+            },
+            {
+              "id": "43f3cdfe-400f-5c26-be88-2ada02f82458",
+              "estado": "Confirmado",
+              "rubroId": "2896f4e8-73e7-5618-8bd6-dc6ef14485d4"
+            },
+            {
+              "id": "a7b75bc2-0b41-52e9-8ea3-6b00928643b1",
+              "estado": "Propuesto",
+              "rubroId": "2896f4e8-73e7-5618-8bd6-dc6ef14485d4"
+            },
+            {
+              "id": "7e4a3a2e-0e40-5224-a47f-e456cb228de1",
+              "estado": "Propuesto",
+              "rubroId": "2896f4e8-73e7-5618-8bd6-dc6ef14485d4"
+            }
+          ]
+        },
+        {
+          "id": "6c6bfd6f-6e07-517c-8264-3b9c695d30ef",
+          "nombre": "Convenio Carga 030",
+          "rubros": [
+            {
+              "id": "e9cdaee7-3d21-51a9-b545-266681a2a986",
+              "codigo": "MAT"
+            },
+            {
+              "id": "8af4ec3e-d91d-519a-8598-93d9d9905f82",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "c6f8e344-b648-5e5c-963e-f620861c2aca",
+              "estado": "Confirmado",
+              "rubroId": "e9cdaee7-3d21-51a9-b545-266681a2a986"
+            },
+            {
+              "id": "ad561134-34af-582a-815f-51799f692087",
+              "estado": "Confirmado",
+              "rubroId": "e9cdaee7-3d21-51a9-b545-266681a2a986"
+            },
+            {
+              "id": "c0f95a62-3f98-5266-b18a-03f906cb0ccb",
+              "estado": "Confirmado",
+              "rubroId": "e9cdaee7-3d21-51a9-b545-266681a2a986"
+            },
+            {
+              "id": "e7767ab9-b315-5fc5-ac15-fb059dac89e6",
+              "estado": "Propuesto",
+              "rubroId": "e9cdaee7-3d21-51a9-b545-266681a2a986"
+            },
+            {
+              "id": "ce32dede-d9d2-5058-ad78-1e9c4d58fd06",
+              "estado": "Propuesto",
+              "rubroId": "e9cdaee7-3d21-51a9-b545-266681a2a986"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "863af3d8-bc73-5a6f-b8cf-9ca1f3ea405f",
+      "nombre": "ESAL Carga 16",
+      "usuarioId": "f5ae22b6-2f12-5daf-b0ea-c7c34c391037",
+      "convenios": [
+        {
+          "id": "d6b29744-6db6-51d8-95c1-c4dfb10f36f0",
+          "nombre": "Convenio Carga 031",
+          "rubros": [
+            {
+              "id": "2bdd1333-1eba-5691-91e4-986835198bc0",
+              "codigo": "MAT"
+            },
+            {
+              "id": "88d40276-731e-566d-855a-b34bba3baeda",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "dd7f4508-e1cb-561a-9b7a-1f96efa6b357",
+              "estado": "Confirmado",
+              "rubroId": "2bdd1333-1eba-5691-91e4-986835198bc0"
+            },
+            {
+              "id": "4118d2a3-a190-5381-b2e1-c1d98c860ca1",
+              "estado": "Confirmado",
+              "rubroId": "2bdd1333-1eba-5691-91e4-986835198bc0"
+            },
+            {
+              "id": "d9461ded-df42-55f9-b1a5-2bd3ecd4ecd8",
+              "estado": "Confirmado",
+              "rubroId": "2bdd1333-1eba-5691-91e4-986835198bc0"
+            },
+            {
+              "id": "84e4369b-044e-58d3-90d8-fa712b61fe12",
+              "estado": "Propuesto",
+              "rubroId": "2bdd1333-1eba-5691-91e4-986835198bc0"
+            },
+            {
+              "id": "78c758aa-24e4-5cc0-9cea-e03ed64f41c2",
+              "estado": "Propuesto",
+              "rubroId": "2bdd1333-1eba-5691-91e4-986835198bc0"
+            }
+          ]
+        },
+        {
+          "id": "22cfec1f-d7a5-56b2-9ba8-a1560c082825",
+          "nombre": "Convenio Carga 032",
+          "rubros": [
+            {
+              "id": "b3628863-7c24-5794-b13d-3c338a0a02f7",
+              "codigo": "MAT"
+            },
+            {
+              "id": "14ed0471-b3cb-5455-920b-72b720593393",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "e5169072-b036-5022-88dc-2f266a2b02d4",
+              "estado": "Confirmado",
+              "rubroId": "b3628863-7c24-5794-b13d-3c338a0a02f7"
+            },
+            {
+              "id": "502a5129-5d19-57c2-a7af-7c8bd2f529ed",
+              "estado": "Confirmado",
+              "rubroId": "b3628863-7c24-5794-b13d-3c338a0a02f7"
+            },
+            {
+              "id": "064430d7-9db4-5d6d-bc99-0450ea569ea8",
+              "estado": "Confirmado",
+              "rubroId": "b3628863-7c24-5794-b13d-3c338a0a02f7"
+            },
+            {
+              "id": "bcc40aad-4182-566f-8bd2-75cdd354f455",
+              "estado": "Propuesto",
+              "rubroId": "b3628863-7c24-5794-b13d-3c338a0a02f7"
+            },
+            {
+              "id": "4dbae3fa-9d58-5384-a69a-1457a548b8aa",
+              "estado": "Propuesto",
+              "rubroId": "b3628863-7c24-5794-b13d-3c338a0a02f7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4cbe1fb2-1537-54d5-b725-23415ba89f2c",
+      "nombre": "ESAL Carga 17",
+      "usuarioId": "e5fcc6f9-1825-5b5a-8798-136dde032bbd",
+      "convenios": [
+        {
+          "id": "36797a09-9574-5fd0-9fe2-2e14b0fd0e35",
+          "nombre": "Convenio Carga 033",
+          "rubros": [
+            {
+              "id": "e026b1dd-73d3-594a-89a6-5338bbf8781b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f6ea33ab-2050-56c2-bf60-f9d5f904ed93",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "9eaad76a-0438-5116-b342-c577bc6c419a",
+              "estado": "Confirmado",
+              "rubroId": "e026b1dd-73d3-594a-89a6-5338bbf8781b"
+            },
+            {
+              "id": "331a54de-8798-5a91-a211-06a3e889e1df",
+              "estado": "Confirmado",
+              "rubroId": "e026b1dd-73d3-594a-89a6-5338bbf8781b"
+            },
+            {
+              "id": "256b0be2-36d3-5a62-8982-9d060696ed8c",
+              "estado": "Confirmado",
+              "rubroId": "e026b1dd-73d3-594a-89a6-5338bbf8781b"
+            },
+            {
+              "id": "744baad4-26c2-5dde-8250-30d1b0358040",
+              "estado": "Propuesto",
+              "rubroId": "e026b1dd-73d3-594a-89a6-5338bbf8781b"
+            },
+            {
+              "id": "7e965e54-0d2b-5d03-ab12-018c9966c014",
+              "estado": "Propuesto",
+              "rubroId": "e026b1dd-73d3-594a-89a6-5338bbf8781b"
+            }
+          ]
+        },
+        {
+          "id": "3d1db723-86f6-531e-91bc-13670b06da9b",
+          "nombre": "Convenio Carga 034",
+          "rubros": [
+            {
+              "id": "8eaa71c6-4871-5522-8e2f-b422488cfa07",
+              "codigo": "MAT"
+            },
+            {
+              "id": "688a5c8e-3d54-54df-8f72-aa3a5408324b",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "a8efac72-2638-5937-801a-df5a13ce67d8",
+              "estado": "Confirmado",
+              "rubroId": "8eaa71c6-4871-5522-8e2f-b422488cfa07"
+            },
+            {
+              "id": "a0209eeb-3ed1-5670-a571-a3a8b1797ded",
+              "estado": "Confirmado",
+              "rubroId": "8eaa71c6-4871-5522-8e2f-b422488cfa07"
+            },
+            {
+              "id": "9690f849-1317-5f71-ba20-9b35b209e765",
+              "estado": "Confirmado",
+              "rubroId": "8eaa71c6-4871-5522-8e2f-b422488cfa07"
+            },
+            {
+              "id": "5bf7a8de-79d4-5b8b-91da-4f6f25059ca6",
+              "estado": "Propuesto",
+              "rubroId": "8eaa71c6-4871-5522-8e2f-b422488cfa07"
+            },
+            {
+              "id": "41b44e42-b20c-54d3-8928-2b6138b52db3",
+              "estado": "Propuesto",
+              "rubroId": "8eaa71c6-4871-5522-8e2f-b422488cfa07"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "203e4f25-0594-5b0e-b19d-cf584b23bf18",
+      "nombre": "ESAL Carga 18",
+      "usuarioId": "159f3eca-cde2-56c7-88d6-a78f23cb2152",
+      "convenios": [
+        {
+          "id": "e2f32051-6f39-58f9-81dd-fc46456a07b9",
+          "nombre": "Convenio Carga 035",
+          "rubros": [
+            {
+              "id": "decda16d-db13-588b-a5a9-0650cead8364",
+              "codigo": "MAT"
+            },
+            {
+              "id": "dc8ce356-c00f-5b00-889f-127f7c79f8bd",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "cb100953-31ab-55c7-92f1-19f367d4b44d",
+              "estado": "Confirmado",
+              "rubroId": "decda16d-db13-588b-a5a9-0650cead8364"
+            },
+            {
+              "id": "92112d2d-6a00-5aa7-9880-c287cf628fa6",
+              "estado": "Confirmado",
+              "rubroId": "decda16d-db13-588b-a5a9-0650cead8364"
+            },
+            {
+              "id": "9d46af59-9c90-5756-8b56-029d39985e4f",
+              "estado": "Confirmado",
+              "rubroId": "decda16d-db13-588b-a5a9-0650cead8364"
+            },
+            {
+              "id": "b7bddd8f-1a12-57e3-a9fa-3d4ccd6e7cff",
+              "estado": "Propuesto",
+              "rubroId": "decda16d-db13-588b-a5a9-0650cead8364"
+            },
+            {
+              "id": "dd942f73-945e-5b71-9af3-74305d85b8cf",
+              "estado": "Propuesto",
+              "rubroId": "decda16d-db13-588b-a5a9-0650cead8364"
+            }
+          ]
+        },
+        {
+          "id": "12b1c848-0616-510a-bf1b-1278ab8af2c0",
+          "nombre": "Convenio Carga 036",
+          "rubros": [
+            {
+              "id": "aef2d653-e83b-5660-b649-d2637315b1c8",
+              "codigo": "MAT"
+            },
+            {
+              "id": "324eb977-490e-54cb-95e3-4b7908f2f739",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "02df5d6b-fcea-5c05-ac8a-72776f5bcde2",
+              "estado": "Confirmado",
+              "rubroId": "aef2d653-e83b-5660-b649-d2637315b1c8"
+            },
+            {
+              "id": "0fe23337-eedd-5e0d-9147-3bc8a9969dca",
+              "estado": "Confirmado",
+              "rubroId": "aef2d653-e83b-5660-b649-d2637315b1c8"
+            },
+            {
+              "id": "0aed69d5-c5eb-5f41-a9ef-e3df2ee7d67e",
+              "estado": "Confirmado",
+              "rubroId": "aef2d653-e83b-5660-b649-d2637315b1c8"
+            },
+            {
+              "id": "bfdc5fd8-5984-5462-8116-2bfc648b6303",
+              "estado": "Propuesto",
+              "rubroId": "aef2d653-e83b-5660-b649-d2637315b1c8"
+            },
+            {
+              "id": "80b29b3a-053f-5287-9fa1-6a9034b010a8",
+              "estado": "Propuesto",
+              "rubroId": "aef2d653-e83b-5660-b649-d2637315b1c8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de2bc661-7fd0-5e0c-b634-e587856c466b",
+      "nombre": "ESAL Carga 19",
+      "usuarioId": "97382464-353b-5a96-be34-d516772ebdd7",
+      "convenios": [
+        {
+          "id": "596069cd-2ef2-53f3-bad0-f95d18e95d61",
+          "nombre": "Convenio Carga 037",
+          "rubros": [
+            {
+              "id": "5c1a0a68-758e-572a-83cc-5f4efefacf40",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f102ca5c-2bdc-566a-9fcb-fc733d867592",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "e5a776dc-66de-5b94-81c0-1d6c3c66d656",
+              "estado": "Confirmado",
+              "rubroId": "5c1a0a68-758e-572a-83cc-5f4efefacf40"
+            },
+            {
+              "id": "54d14649-992a-594e-8b06-1ba2661ca522",
+              "estado": "Confirmado",
+              "rubroId": "5c1a0a68-758e-572a-83cc-5f4efefacf40"
+            },
+            {
+              "id": "61a04db3-8c9b-50e2-a459-824b76a22ab7",
+              "estado": "Confirmado",
+              "rubroId": "5c1a0a68-758e-572a-83cc-5f4efefacf40"
+            },
+            {
+              "id": "0304f275-d8a5-53af-abfc-7adb6a40d4e3",
+              "estado": "Propuesto",
+              "rubroId": "5c1a0a68-758e-572a-83cc-5f4efefacf40"
+            },
+            {
+              "id": "a88fa758-e277-56e3-b21e-2e7e9cd481f5",
+              "estado": "Propuesto",
+              "rubroId": "5c1a0a68-758e-572a-83cc-5f4efefacf40"
+            }
+          ]
+        },
+        {
+          "id": "54a7355d-1a4d-504d-adca-f026cd69d40c",
+          "nombre": "Convenio Carga 038",
+          "rubros": [
+            {
+              "id": "2f2ee9ba-4c51-5a03-886a-5d281d9bc89e",
+              "codigo": "MAT"
+            },
+            {
+              "id": "60928404-0cdb-5e7f-bf79-7275c4e7bb87",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "b38225c6-e8cf-5b16-9069-57d6999d41a7",
+              "estado": "Confirmado",
+              "rubroId": "2f2ee9ba-4c51-5a03-886a-5d281d9bc89e"
+            },
+            {
+              "id": "edeac61e-b4fc-5acc-bab4-99d9ea9ae91e",
+              "estado": "Confirmado",
+              "rubroId": "2f2ee9ba-4c51-5a03-886a-5d281d9bc89e"
+            },
+            {
+              "id": "6664440c-83eb-5cf3-b629-564a3fd93188",
+              "estado": "Confirmado",
+              "rubroId": "2f2ee9ba-4c51-5a03-886a-5d281d9bc89e"
+            },
+            {
+              "id": "4d97ac32-6759-5af2-bf4c-3beecd303316",
+              "estado": "Propuesto",
+              "rubroId": "2f2ee9ba-4c51-5a03-886a-5d281d9bc89e"
+            },
+            {
+              "id": "8f19e1a6-2b7f-5534-8c1f-c5cf94236546",
+              "estado": "Propuesto",
+              "rubroId": "2f2ee9ba-4c51-5a03-886a-5d281d9bc89e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4ad7a3c3-260f-52e5-ba68-1df4ccedd31e",
+      "nombre": "ESAL Carga 20",
+      "usuarioId": "06bfd133-8293-5d9c-a3ac-68617c56079f",
+      "convenios": [
+        {
+          "id": "590619fe-51da-5bfb-a5dd-8d8745333709",
+          "nombre": "Convenio Carga 039",
+          "rubros": [
+            {
+              "id": "db17ad5f-abc3-5fb0-bf42-8794974dbf49",
+              "codigo": "MAT"
+            },
+            {
+              "id": "200711bc-ddaf-517d-b013-4da23e5acd07",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d8e20630-929f-5481-a953-627ed5191418",
+              "estado": "Confirmado",
+              "rubroId": "db17ad5f-abc3-5fb0-bf42-8794974dbf49"
+            },
+            {
+              "id": "07ba0534-55b1-59eb-ad54-eaa469e41e13",
+              "estado": "Confirmado",
+              "rubroId": "db17ad5f-abc3-5fb0-bf42-8794974dbf49"
+            },
+            {
+              "id": "12c78f95-f085-5315-a5e6-27abca2ad2f6",
+              "estado": "Confirmado",
+              "rubroId": "db17ad5f-abc3-5fb0-bf42-8794974dbf49"
+            },
+            {
+              "id": "d047c254-7839-519c-84c4-e5af1789e461",
+              "estado": "Propuesto",
+              "rubroId": "db17ad5f-abc3-5fb0-bf42-8794974dbf49"
+            },
+            {
+              "id": "584e6d0f-e030-5a0e-bd8b-ad1e84386f50",
+              "estado": "Propuesto",
+              "rubroId": "db17ad5f-abc3-5fb0-bf42-8794974dbf49"
+            }
+          ]
+        },
+        {
+          "id": "b28b6034-8452-5fcf-a2a1-5d7df1bd4b32",
+          "nombre": "Convenio Carga 040",
+          "rubros": [
+            {
+              "id": "c8d7b3e1-b07c-58e1-aed5-2e2d589bb9b7",
+              "codigo": "MAT"
+            },
+            {
+              "id": "a909d103-487a-5737-ad77-fb43364af8ab",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ddb68db4-1c94-5478-a558-32706371efdc",
+              "estado": "Confirmado",
+              "rubroId": "c8d7b3e1-b07c-58e1-aed5-2e2d589bb9b7"
+            },
+            {
+              "id": "de19a0bd-74a1-5b7e-9c92-0d20f10bf4a3",
+              "estado": "Confirmado",
+              "rubroId": "c8d7b3e1-b07c-58e1-aed5-2e2d589bb9b7"
+            },
+            {
+              "id": "b7070d2f-648e-5af2-bb21-ba6c4e67e3ac",
+              "estado": "Confirmado",
+              "rubroId": "c8d7b3e1-b07c-58e1-aed5-2e2d589bb9b7"
+            },
+            {
+              "id": "efc99972-edda-5896-8224-f544e772efb7",
+              "estado": "Propuesto",
+              "rubroId": "c8d7b3e1-b07c-58e1-aed5-2e2d589bb9b7"
+            },
+            {
+              "id": "ef51e977-6357-52ea-9930-18abdf127a75",
+              "estado": "Propuesto",
+              "rubroId": "c8d7b3e1-b07c-58e1-aed5-2e2d589bb9b7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4b0426d6-cc51-50ac-9d30-cfd7c1797db8",
+      "nombre": "ESAL Carga 21",
+      "usuarioId": "95ef934e-8524-57c1-b481-4d0a73951412",
+      "convenios": [
+        {
+          "id": "7db1c3b8-2fd5-575e-b928-8c42896b4819",
+          "nombre": "Convenio Carga 041",
+          "rubros": [
+            {
+              "id": "b00285aa-71a4-5809-b2a7-a97ce063523c",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1927c549-1a59-58d9-a61b-1fb02f87f454",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "4717f323-3a84-54f6-bd2b-a60f525f058b",
+              "estado": "Confirmado",
+              "rubroId": "b00285aa-71a4-5809-b2a7-a97ce063523c"
+            },
+            {
+              "id": "3e7eb783-04d1-56c0-8a76-c58a0f318ba1",
+              "estado": "Confirmado",
+              "rubroId": "b00285aa-71a4-5809-b2a7-a97ce063523c"
+            },
+            {
+              "id": "14f2e422-3e88-556f-8abd-9a9f920d18d6",
+              "estado": "Confirmado",
+              "rubroId": "b00285aa-71a4-5809-b2a7-a97ce063523c"
+            },
+            {
+              "id": "dd47a1a1-b0fa-52e8-a8f5-bca00243eae5",
+              "estado": "Propuesto",
+              "rubroId": "b00285aa-71a4-5809-b2a7-a97ce063523c"
+            },
+            {
+              "id": "234a4e1a-2b88-539f-993f-561eed792535",
+              "estado": "Propuesto",
+              "rubroId": "b00285aa-71a4-5809-b2a7-a97ce063523c"
+            }
+          ]
+        },
+        {
+          "id": "d537616f-79e7-5961-906f-2668bcaf18eb",
+          "nombre": "Convenio Carga 042",
+          "rubros": [
+            {
+              "id": "044cc144-d84e-5fc5-ac71-9cef752ba128",
+              "codigo": "MAT"
+            },
+            {
+              "id": "d886984e-f6a1-5e40-a46d-1f6765ae133c",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "fbce99d3-31ae-5617-8e40-f801b21a5c37",
+              "estado": "Confirmado",
+              "rubroId": "044cc144-d84e-5fc5-ac71-9cef752ba128"
+            },
+            {
+              "id": "e009545d-55ee-5ae9-969b-29c0b7863fe8",
+              "estado": "Confirmado",
+              "rubroId": "044cc144-d84e-5fc5-ac71-9cef752ba128"
+            },
+            {
+              "id": "e6482235-1236-5bd3-97d8-f6985aedcc15",
+              "estado": "Confirmado",
+              "rubroId": "044cc144-d84e-5fc5-ac71-9cef752ba128"
+            },
+            {
+              "id": "bb9e0e16-c521-5657-a355-37fcc6b15d69",
+              "estado": "Propuesto",
+              "rubroId": "044cc144-d84e-5fc5-ac71-9cef752ba128"
+            },
+            {
+              "id": "58db0b89-3134-5fb6-aeb0-1db841eae43a",
+              "estado": "Propuesto",
+              "rubroId": "044cc144-d84e-5fc5-ac71-9cef752ba128"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5f32a605-f9ca-5d9a-902a-6b0420844eec",
+      "nombre": "ESAL Carga 22",
+      "usuarioId": "0d390372-55c3-5ce6-8357-329558c626a2",
+      "convenios": [
+        {
+          "id": "1517a920-cd9f-5b14-9815-4eebc8b20afd",
+          "nombre": "Convenio Carga 043",
+          "rubros": [
+            {
+              "id": "11ee6069-a010-5051-a443-b89f9d43e612",
+              "codigo": "MAT"
+            },
+            {
+              "id": "90ffb188-0d80-5ec9-8d84-be0a3f2793fa",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "453de620-beef-59d5-98e3-86aa0620facf",
+              "estado": "Confirmado",
+              "rubroId": "11ee6069-a010-5051-a443-b89f9d43e612"
+            },
+            {
+              "id": "787dc096-a89c-5ec5-bb46-46de0e1df86e",
+              "estado": "Confirmado",
+              "rubroId": "11ee6069-a010-5051-a443-b89f9d43e612"
+            },
+            {
+              "id": "301613b5-a85f-55d5-b936-e635369433f4",
+              "estado": "Confirmado",
+              "rubroId": "11ee6069-a010-5051-a443-b89f9d43e612"
+            },
+            {
+              "id": "06002548-906c-5143-899b-d9d097deb1fb",
+              "estado": "Propuesto",
+              "rubroId": "11ee6069-a010-5051-a443-b89f9d43e612"
+            },
+            {
+              "id": "d2c041a7-c717-5238-88e7-891270d1c47d",
+              "estado": "Propuesto",
+              "rubroId": "11ee6069-a010-5051-a443-b89f9d43e612"
+            }
+          ]
+        },
+        {
+          "id": "3dd04f92-f14c-586f-b747-012fec00b9e5",
+          "nombre": "Convenio Carga 044",
+          "rubros": [
+            {
+              "id": "b7055123-ff9a-55c6-af2c-f7328e4a1f62",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1b227489-7f09-53fb-acaa-d1533a15a23f",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "64036531-6c3b-5ba1-84d4-aa93b81c283a",
+              "estado": "Confirmado",
+              "rubroId": "b7055123-ff9a-55c6-af2c-f7328e4a1f62"
+            },
+            {
+              "id": "a40dc685-ee01-5720-9b89-b3028b247ffd",
+              "estado": "Confirmado",
+              "rubroId": "b7055123-ff9a-55c6-af2c-f7328e4a1f62"
+            },
+            {
+              "id": "deca5b1c-fedd-58de-9db6-4ef5d0edba39",
+              "estado": "Confirmado",
+              "rubroId": "b7055123-ff9a-55c6-af2c-f7328e4a1f62"
+            },
+            {
+              "id": "ebfd0701-dc24-5b16-a376-1431eff987d4",
+              "estado": "Propuesto",
+              "rubroId": "b7055123-ff9a-55c6-af2c-f7328e4a1f62"
+            },
+            {
+              "id": "aa988e73-9ed3-5025-9d51-93a4a7da471d",
+              "estado": "Propuesto",
+              "rubroId": "b7055123-ff9a-55c6-af2c-f7328e4a1f62"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1ba86c73-f505-5053-b96f-41a2edd44176",
+      "nombre": "ESAL Carga 23",
+      "usuarioId": "1fdc78d6-3558-5a3c-a74e-73439f59c676",
+      "convenios": [
+        {
+          "id": "faacb5fe-caf4-5281-91fe-4be4343b6ddc",
+          "nombre": "Convenio Carga 045",
+          "rubros": [
+            {
+              "id": "91d799ab-15ca-55ec-9c72-179d71c4a279",
+              "codigo": "MAT"
+            },
+            {
+              "id": "32c3c55d-4d41-5ab0-b26d-4b21537356df",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d46d63b9-df79-5533-ab3a-0c74f1cf7821",
+              "estado": "Confirmado",
+              "rubroId": "91d799ab-15ca-55ec-9c72-179d71c4a279"
+            },
+            {
+              "id": "3e616c95-7cd1-5deb-9314-bf7e62e8c6d9",
+              "estado": "Confirmado",
+              "rubroId": "91d799ab-15ca-55ec-9c72-179d71c4a279"
+            },
+            {
+              "id": "cb2683e9-d60f-5184-953a-a53a490cbdf9",
+              "estado": "Confirmado",
+              "rubroId": "91d799ab-15ca-55ec-9c72-179d71c4a279"
+            },
+            {
+              "id": "bdd05e16-f761-50b0-b1e2-fae7bfa5a6d3",
+              "estado": "Propuesto",
+              "rubroId": "91d799ab-15ca-55ec-9c72-179d71c4a279"
+            },
+            {
+              "id": "54a45f03-41d9-5661-8182-eee86001945c",
+              "estado": "Propuesto",
+              "rubroId": "91d799ab-15ca-55ec-9c72-179d71c4a279"
+            }
+          ]
+        },
+        {
+          "id": "572f23da-8769-5172-b56a-6e3add167653",
+          "nombre": "Convenio Carga 046",
+          "rubros": [
+            {
+              "id": "cd004e1f-a03b-5275-89cf-0abef91be1ad",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c81aab0b-363c-5d6d-aca1-bb8e78a9fd29",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "a628cf62-6316-5dfd-8e72-f065ea30ec9b",
+              "estado": "Confirmado",
+              "rubroId": "cd004e1f-a03b-5275-89cf-0abef91be1ad"
+            },
+            {
+              "id": "ca7af2a3-d834-5c1b-b386-9f42b9294ca0",
+              "estado": "Confirmado",
+              "rubroId": "cd004e1f-a03b-5275-89cf-0abef91be1ad"
+            },
+            {
+              "id": "09ed7471-5bd1-5e68-aa92-8a84c1247e92",
+              "estado": "Confirmado",
+              "rubroId": "cd004e1f-a03b-5275-89cf-0abef91be1ad"
+            },
+            {
+              "id": "7225c0fe-9aa3-5ccf-b5dc-07fbdfb96b66",
+              "estado": "Propuesto",
+              "rubroId": "cd004e1f-a03b-5275-89cf-0abef91be1ad"
+            },
+            {
+              "id": "f0558ac6-3812-52f5-b255-2a5c7c990ccc",
+              "estado": "Propuesto",
+              "rubroId": "cd004e1f-a03b-5275-89cf-0abef91be1ad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3ff2c052-51e1-50b7-8ec7-54359518d25b",
+      "nombre": "ESAL Carga 24",
+      "usuarioId": "c5fa6ea8-38b5-5c60-8769-033917744d21",
+      "convenios": [
+        {
+          "id": "d1967563-592e-5d98-b9a1-9794357502a0",
+          "nombre": "Convenio Carga 047",
+          "rubros": [
+            {
+              "id": "71c9a54b-a53f-5500-99a0-6c22e4fef793",
+              "codigo": "MAT"
+            },
+            {
+              "id": "22714739-6c61-5257-88d5-b5b36d536dac",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "80b4070a-e1e1-566e-8db3-d50a5954c4c1",
+              "estado": "Confirmado",
+              "rubroId": "71c9a54b-a53f-5500-99a0-6c22e4fef793"
+            },
+            {
+              "id": "3f079bad-4f14-5225-ab4b-06835d8c4b6b",
+              "estado": "Confirmado",
+              "rubroId": "71c9a54b-a53f-5500-99a0-6c22e4fef793"
+            },
+            {
+              "id": "3cd1093d-1ae2-5868-b58a-3edf058c1fd8",
+              "estado": "Confirmado",
+              "rubroId": "71c9a54b-a53f-5500-99a0-6c22e4fef793"
+            },
+            {
+              "id": "e8bc7ac4-1b66-5aea-8890-9b3caced3861",
+              "estado": "Propuesto",
+              "rubroId": "71c9a54b-a53f-5500-99a0-6c22e4fef793"
+            },
+            {
+              "id": "4dd90fcb-a379-528e-b427-fa4e8098dc3d",
+              "estado": "Propuesto",
+              "rubroId": "71c9a54b-a53f-5500-99a0-6c22e4fef793"
+            }
+          ]
+        },
+        {
+          "id": "a837610c-5f00-5488-8609-665213780b69",
+          "nombre": "Convenio Carga 048",
+          "rubros": [
+            {
+              "id": "55288361-f893-558f-b623-148a85a30fbf",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1d6cbd7b-bd76-54bc-b1d0-d6b45205dea1",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "90892432-3db9-573f-ab16-0f98a3b57255",
+              "estado": "Confirmado",
+              "rubroId": "55288361-f893-558f-b623-148a85a30fbf"
+            },
+            {
+              "id": "ca30e88e-1532-5592-bc8d-d9645f76da28",
+              "estado": "Confirmado",
+              "rubroId": "55288361-f893-558f-b623-148a85a30fbf"
+            },
+            {
+              "id": "a519a235-f9b9-563f-bca5-b8debcd4ebf4",
+              "estado": "Confirmado",
+              "rubroId": "55288361-f893-558f-b623-148a85a30fbf"
+            },
+            {
+              "id": "28e90ad3-94ab-55b3-92f8-465eaa96cd0e",
+              "estado": "Propuesto",
+              "rubroId": "55288361-f893-558f-b623-148a85a30fbf"
+            },
+            {
+              "id": "e5a38e8a-6554-53d0-9c87-a79d02e34304",
+              "estado": "Propuesto",
+              "rubroId": "55288361-f893-558f-b623-148a85a30fbf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1cecf308-c113-5232-bab9-64a148863701",
+      "nombre": "ESAL Carga 25",
+      "usuarioId": "de1f15e5-6cc7-58ab-969e-e91e45b3bed6",
+      "convenios": [
+        {
+          "id": "c0eaff63-14ec-5f23-806b-78f0980fa013",
+          "nombre": "Convenio Carga 049",
+          "rubros": [
+            {
+              "id": "29b7539c-5f35-5790-b89b-6c99d01d9fc6",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1ca73f37-6d93-52aa-b9c6-755d77a3a8fe",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "5d7ea72b-c497-5351-969a-9759411a46a9",
+              "estado": "Confirmado",
+              "rubroId": "29b7539c-5f35-5790-b89b-6c99d01d9fc6"
+            },
+            {
+              "id": "48a0b0e2-9c4f-53b2-9fcb-184b39acc045",
+              "estado": "Confirmado",
+              "rubroId": "29b7539c-5f35-5790-b89b-6c99d01d9fc6"
+            },
+            {
+              "id": "721b258f-4587-58a0-9bbc-1272e3492b89",
+              "estado": "Confirmado",
+              "rubroId": "29b7539c-5f35-5790-b89b-6c99d01d9fc6"
+            },
+            {
+              "id": "707aacbb-d9e6-5150-8474-ac76def4d72a",
+              "estado": "Propuesto",
+              "rubroId": "29b7539c-5f35-5790-b89b-6c99d01d9fc6"
+            },
+            {
+              "id": "5c54490e-2a33-543d-8740-fd472f3dd762",
+              "estado": "Propuesto",
+              "rubroId": "29b7539c-5f35-5790-b89b-6c99d01d9fc6"
+            }
+          ]
+        },
+        {
+          "id": "6174404c-6cf1-5d7d-9145-3624ee93aeb4",
+          "nombre": "Convenio Carga 050",
+          "rubros": [
+            {
+              "id": "cc66c5f9-772e-5163-be90-77beb7be25b6",
+              "codigo": "MAT"
+            },
+            {
+              "id": "382cbd4e-00ce-530c-9c9a-9ebad1ee8140",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "e75e9315-e8d8-5600-900d-ed07920cbcdc",
+              "estado": "Confirmado",
+              "rubroId": "cc66c5f9-772e-5163-be90-77beb7be25b6"
+            },
+            {
+              "id": "da2a37e9-4d55-586e-9c53-db4ef3af746d",
+              "estado": "Confirmado",
+              "rubroId": "cc66c5f9-772e-5163-be90-77beb7be25b6"
+            },
+            {
+              "id": "b9dda616-a3e5-51d1-addc-ad147c313a19",
+              "estado": "Confirmado",
+              "rubroId": "cc66c5f9-772e-5163-be90-77beb7be25b6"
+            },
+            {
+              "id": "54d84f01-2070-5456-9173-6beccc3db2a1",
+              "estado": "Propuesto",
+              "rubroId": "cc66c5f9-772e-5163-be90-77beb7be25b6"
+            },
+            {
+              "id": "75179e5c-93db-5ea0-bfa7-79f9e5aaa6be",
+              "estado": "Propuesto",
+              "rubroId": "cc66c5f9-772e-5163-be90-77beb7be25b6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9f6b8e45-4d04-5a88-8e10-401626433b8f",
+      "nombre": "ESAL Carga 26",
+      "usuarioId": "b5ce28ec-6091-5935-9ad5-03281237b3e0",
+      "convenios": [
+        {
+          "id": "7279401d-3d63-5647-a702-a754afed1032",
+          "nombre": "Convenio Carga 051",
+          "rubros": [
+            {
+              "id": "e3aa3fcd-508c-5e61-b549-4a7c02d953c9",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f080f695-2acf-5b3f-b1b5-6fb62696aba4",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "585295a6-6a3a-5192-966a-ca98c982a6ee",
+              "estado": "Confirmado",
+              "rubroId": "e3aa3fcd-508c-5e61-b549-4a7c02d953c9"
+            },
+            {
+              "id": "0d80838b-ede9-5547-9fb0-d267d2d58d07",
+              "estado": "Confirmado",
+              "rubroId": "e3aa3fcd-508c-5e61-b549-4a7c02d953c9"
+            },
+            {
+              "id": "186b6632-0e7d-5c55-ba67-4ce0d7673b1b",
+              "estado": "Confirmado",
+              "rubroId": "e3aa3fcd-508c-5e61-b549-4a7c02d953c9"
+            },
+            {
+              "id": "317a7839-67a9-545b-a6b3-d1abe4c7e8d6",
+              "estado": "Propuesto",
+              "rubroId": "e3aa3fcd-508c-5e61-b549-4a7c02d953c9"
+            },
+            {
+              "id": "71bd728e-d4cd-50fe-b83c-a94828319c4e",
+              "estado": "Propuesto",
+              "rubroId": "e3aa3fcd-508c-5e61-b549-4a7c02d953c9"
+            }
+          ]
+        },
+        {
+          "id": "40f99e75-db44-5806-9f10-80d3b1e631c0",
+          "nombre": "Convenio Carga 052",
+          "rubros": [
+            {
+              "id": "d9556249-7527-59f2-8102-c8dff5cf32fc",
+              "codigo": "MAT"
+            },
+            {
+              "id": "215cc61d-fae0-5eb8-891e-b9631b0c34ae",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "16c0824c-2fce-5551-9b49-868302232c9a",
+              "estado": "Confirmado",
+              "rubroId": "d9556249-7527-59f2-8102-c8dff5cf32fc"
+            },
+            {
+              "id": "c847229f-8173-5da5-986f-c27808c6a0a9",
+              "estado": "Confirmado",
+              "rubroId": "d9556249-7527-59f2-8102-c8dff5cf32fc"
+            },
+            {
+              "id": "9dc2e0a8-622a-55b1-a614-82fa945f699b",
+              "estado": "Confirmado",
+              "rubroId": "d9556249-7527-59f2-8102-c8dff5cf32fc"
+            },
+            {
+              "id": "0711500e-d30f-5672-b109-2ba9f009f0ff",
+              "estado": "Propuesto",
+              "rubroId": "d9556249-7527-59f2-8102-c8dff5cf32fc"
+            },
+            {
+              "id": "b8492661-be8e-527e-b126-058bff2e8c80",
+              "estado": "Propuesto",
+              "rubroId": "d9556249-7527-59f2-8102-c8dff5cf32fc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3204dc8b-c85e-5de1-8c59-325fd3f13f02",
+      "nombre": "ESAL Carga 27",
+      "usuarioId": "e9c630ac-784f-5b3f-974c-b87da3d90a55",
+      "convenios": [
+        {
+          "id": "271b84ee-6f60-5f5f-98fc-c0b7a230a645",
+          "nombre": "Convenio Carga 053",
+          "rubros": [
+            {
+              "id": "006f0abc-3c13-5d34-a3a7-95518f6c0f06",
+              "codigo": "MAT"
+            },
+            {
+              "id": "0eae1bbf-a4ec-556e-8985-e1efa20575f8",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "a984613c-ccd9-5fd9-96c8-0e27e87742a2",
+              "estado": "Confirmado",
+              "rubroId": "006f0abc-3c13-5d34-a3a7-95518f6c0f06"
+            },
+            {
+              "id": "0ba6314e-861e-5373-b593-bf34c66b5326",
+              "estado": "Confirmado",
+              "rubroId": "006f0abc-3c13-5d34-a3a7-95518f6c0f06"
+            },
+            {
+              "id": "760cfb5b-6a58-5ede-b161-3c5fe62ecabc",
+              "estado": "Confirmado",
+              "rubroId": "006f0abc-3c13-5d34-a3a7-95518f6c0f06"
+            },
+            {
+              "id": "bf0788d4-e5a4-5e85-9bb9-8e5929138ba6",
+              "estado": "Propuesto",
+              "rubroId": "006f0abc-3c13-5d34-a3a7-95518f6c0f06"
+            },
+            {
+              "id": "3ef4777b-367e-5d8c-b451-8000e5d0e3c4",
+              "estado": "Propuesto",
+              "rubroId": "006f0abc-3c13-5d34-a3a7-95518f6c0f06"
+            }
+          ]
+        },
+        {
+          "id": "2d84eeed-d78f-5e09-91bc-8022d7dabfed",
+          "nombre": "Convenio Carga 054",
+          "rubros": [
+            {
+              "id": "40b9ce73-ae33-5944-b644-3ddc86798c1b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "b7415e63-c10a-5318-a6c4-f42436759fca",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d2d86f86-454a-555a-afb3-8eeb230e10c5",
+              "estado": "Confirmado",
+              "rubroId": "40b9ce73-ae33-5944-b644-3ddc86798c1b"
+            },
+            {
+              "id": "08aa8238-6080-5bbe-b4c0-8ce42e2c339e",
+              "estado": "Confirmado",
+              "rubroId": "40b9ce73-ae33-5944-b644-3ddc86798c1b"
+            },
+            {
+              "id": "cb9e3c75-145b-5330-bf5f-609f0d55bd9e",
+              "estado": "Confirmado",
+              "rubroId": "40b9ce73-ae33-5944-b644-3ddc86798c1b"
+            },
+            {
+              "id": "066193c2-4cfb-5400-aec0-703c12140b41",
+              "estado": "Propuesto",
+              "rubroId": "40b9ce73-ae33-5944-b644-3ddc86798c1b"
+            },
+            {
+              "id": "fabe9867-514f-5ec6-b3a9-c3d756b87188",
+              "estado": "Propuesto",
+              "rubroId": "40b9ce73-ae33-5944-b644-3ddc86798c1b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5027049e-9207-55d3-ab72-e3ceca659d8b",
+      "nombre": "ESAL Carga 28",
+      "usuarioId": "52d12367-eb1d-568b-9fbf-b99d55bbb10d",
+      "convenios": [
+        {
+          "id": "28efb8b0-5bc8-5f09-939f-22763ef623f6",
+          "nombre": "Convenio Carga 055",
+          "rubros": [
+            {
+              "id": "0b7a918d-067a-533c-846b-6249060955f4",
+              "codigo": "MAT"
+            },
+            {
+              "id": "45bdd7ff-fb95-537e-8f3e-06991596bd43",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "cc4f1f91-22cc-5175-8793-0d73b0309304",
+              "estado": "Confirmado",
+              "rubroId": "0b7a918d-067a-533c-846b-6249060955f4"
+            },
+            {
+              "id": "d52e984a-cb92-5eb1-b8b7-a6ce32dc3fdc",
+              "estado": "Confirmado",
+              "rubroId": "0b7a918d-067a-533c-846b-6249060955f4"
+            },
+            {
+              "id": "ae54b8f9-6a5d-534d-bcd6-3ed4ea48d153",
+              "estado": "Confirmado",
+              "rubroId": "0b7a918d-067a-533c-846b-6249060955f4"
+            },
+            {
+              "id": "e3bd0734-39ab-53fc-baf8-a250e3cdd570",
+              "estado": "Propuesto",
+              "rubroId": "0b7a918d-067a-533c-846b-6249060955f4"
+            },
+            {
+              "id": "91071e21-d191-58c0-8b41-9f6036a03143",
+              "estado": "Propuesto",
+              "rubroId": "0b7a918d-067a-533c-846b-6249060955f4"
+            }
+          ]
+        },
+        {
+          "id": "bdf5d98e-bdd5-5fe0-9010-a01a44ec0748",
+          "nombre": "Convenio Carga 056",
+          "rubros": [
+            {
+              "id": "9373f15d-eea6-5a5d-a15d-f8f83bbc4284",
+              "codigo": "MAT"
+            },
+            {
+              "id": "4bc6d64b-2333-5f41-af37-e6abf9cc7353",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "5210485d-5ded-57e7-b80f-be21942af03b",
+              "estado": "Confirmado",
+              "rubroId": "9373f15d-eea6-5a5d-a15d-f8f83bbc4284"
+            },
+            {
+              "id": "527e662d-a3e6-5c07-8d16-221518660d40",
+              "estado": "Confirmado",
+              "rubroId": "9373f15d-eea6-5a5d-a15d-f8f83bbc4284"
+            },
+            {
+              "id": "1d89dd7d-954d-50d9-b2af-bb974840d9a7",
+              "estado": "Confirmado",
+              "rubroId": "9373f15d-eea6-5a5d-a15d-f8f83bbc4284"
+            },
+            {
+              "id": "f6b6b81c-4175-566c-b409-e67bb5f3817f",
+              "estado": "Propuesto",
+              "rubroId": "9373f15d-eea6-5a5d-a15d-f8f83bbc4284"
+            },
+            {
+              "id": "482c7175-633d-56a6-816e-5e7180c2cd7c",
+              "estado": "Propuesto",
+              "rubroId": "9373f15d-eea6-5a5d-a15d-f8f83bbc4284"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7cb872e0-d30b-5e26-b8f0-bd23d841bb1e",
+      "nombre": "ESAL Carga 29",
+      "usuarioId": "120a04b9-be65-5dcc-8693-8d59877abd6f",
+      "convenios": [
+        {
+          "id": "417182eb-f5a3-50c1-b3a8-62b8f640fe42",
+          "nombre": "Convenio Carga 057",
+          "rubros": [
+            {
+              "id": "747b5dd7-53db-55ce-bc4d-991f077d9750",
+              "codigo": "MAT"
+            },
+            {
+              "id": "e8ea6d0b-974d-5361-9f25-2afff5d6b84b",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "e5512517-b2f7-5964-8a67-1d9d4cc02c50",
+              "estado": "Confirmado",
+              "rubroId": "747b5dd7-53db-55ce-bc4d-991f077d9750"
+            },
+            {
+              "id": "10291aa6-98e0-5b73-b116-ca1ca54ae0dd",
+              "estado": "Confirmado",
+              "rubroId": "747b5dd7-53db-55ce-bc4d-991f077d9750"
+            },
+            {
+              "id": "cfff79dd-b17b-509b-84dc-71cd7f112e09",
+              "estado": "Confirmado",
+              "rubroId": "747b5dd7-53db-55ce-bc4d-991f077d9750"
+            },
+            {
+              "id": "4ddf5cba-03bc-5f56-bead-228f0f3a8a10",
+              "estado": "Propuesto",
+              "rubroId": "747b5dd7-53db-55ce-bc4d-991f077d9750"
+            },
+            {
+              "id": "bafa2286-dbad-5a6c-bd78-9ca981968f26",
+              "estado": "Propuesto",
+              "rubroId": "747b5dd7-53db-55ce-bc4d-991f077d9750"
+            }
+          ]
+        },
+        {
+          "id": "b41418f5-f9f7-5472-b5ba-6ae81ef6286d",
+          "nombre": "Convenio Carga 058",
+          "rubros": [
+            {
+              "id": "ec2f71e4-92be-585e-bc7f-d9eaaca08cab",
+              "codigo": "MAT"
+            },
+            {
+              "id": "81367e5a-15c4-5b06-8e53-0fef139d8e13",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "08676c3f-53be-581a-ba1e-6ffbe3c95fa8",
+              "estado": "Confirmado",
+              "rubroId": "ec2f71e4-92be-585e-bc7f-d9eaaca08cab"
+            },
+            {
+              "id": "d6a57363-a569-5c27-b8d4-60c0c7400926",
+              "estado": "Confirmado",
+              "rubroId": "ec2f71e4-92be-585e-bc7f-d9eaaca08cab"
+            },
+            {
+              "id": "e524fd82-11e5-506f-8e13-46ad46f2b816",
+              "estado": "Confirmado",
+              "rubroId": "ec2f71e4-92be-585e-bc7f-d9eaaca08cab"
+            },
+            {
+              "id": "27849ac4-82c0-5344-b6d9-85d63a589141",
+              "estado": "Propuesto",
+              "rubroId": "ec2f71e4-92be-585e-bc7f-d9eaaca08cab"
+            },
+            {
+              "id": "03379b0f-db46-5ebb-b3c2-36bdf49a452b",
+              "estado": "Propuesto",
+              "rubroId": "ec2f71e4-92be-585e-bc7f-d9eaaca08cab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d165529c-0c73-5f90-82dd-0d8e48d21adf",
+      "nombre": "ESAL Carga 30",
+      "usuarioId": "b65f344b-236b-5148-94f5-f708dc5e5199",
+      "convenios": [
+        {
+          "id": "33b95d72-6599-56c2-bdc6-986a8a34a32b",
+          "nombre": "Convenio Carga 059",
+          "rubros": [
+            {
+              "id": "a5d7f569-15e3-5690-bc4c-ef73f4636e52",
+              "codigo": "MAT"
+            },
+            {
+              "id": "7b866b63-a807-5900-a1a2-481fc2486a89",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "8cfbb5bb-b541-57a4-83c4-fea0690e713d",
+              "estado": "Confirmado",
+              "rubroId": "a5d7f569-15e3-5690-bc4c-ef73f4636e52"
+            },
+            {
+              "id": "c2b71d92-5442-53e4-beff-6f540c578c36",
+              "estado": "Confirmado",
+              "rubroId": "a5d7f569-15e3-5690-bc4c-ef73f4636e52"
+            },
+            {
+              "id": "2f9403f4-3e28-5758-baa4-50e26ee3ea98",
+              "estado": "Confirmado",
+              "rubroId": "a5d7f569-15e3-5690-bc4c-ef73f4636e52"
+            },
+            {
+              "id": "8a20e451-b9b1-5e3a-856b-db68f4627c6e",
+              "estado": "Propuesto",
+              "rubroId": "a5d7f569-15e3-5690-bc4c-ef73f4636e52"
+            },
+            {
+              "id": "7ee06be1-2f2b-50a5-8340-cd1d457a1cb5",
+              "estado": "Propuesto",
+              "rubroId": "a5d7f569-15e3-5690-bc4c-ef73f4636e52"
+            }
+          ]
+        },
+        {
+          "id": "71094021-f6e1-580e-a14b-65155c29726e",
+          "nombre": "Convenio Carga 060",
+          "rubros": [
+            {
+              "id": "0d62c57b-28a5-59df-801c-2da177f9110d",
+              "codigo": "MAT"
+            },
+            {
+              "id": "7ba13849-fb0c-5c28-a447-6d439b237e6d",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "1039e737-e30c-5b98-bfdd-b8220f4729aa",
+              "estado": "Confirmado",
+              "rubroId": "0d62c57b-28a5-59df-801c-2da177f9110d"
+            },
+            {
+              "id": "6034f4c5-a89d-5b82-97b4-6cf25c8c15ca",
+              "estado": "Confirmado",
+              "rubroId": "0d62c57b-28a5-59df-801c-2da177f9110d"
+            },
+            {
+              "id": "3749ce62-a887-52a2-90e3-37c23c261d80",
+              "estado": "Confirmado",
+              "rubroId": "0d62c57b-28a5-59df-801c-2da177f9110d"
+            },
+            {
+              "id": "8d2d6685-357a-587a-8ca9-eb618b85881b",
+              "estado": "Propuesto",
+              "rubroId": "0d62c57b-28a5-59df-801c-2da177f9110d"
+            },
+            {
+              "id": "b5c75061-fdc2-5656-b850-7d061e543b1c",
+              "estado": "Propuesto",
+              "rubroId": "0d62c57b-28a5-59df-801c-2da177f9110d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4d82cb40-6aca-52e2-8b72-1b025627d372",
+      "nombre": "ESAL Carga 31",
+      "usuarioId": "3c626212-ceba-5244-a9f1-8648e009730e",
+      "convenios": [
+        {
+          "id": "3fcf8f2d-0f5f-5e4a-8c56-75f63ebca402",
+          "nombre": "Convenio Carga 061",
+          "rubros": [
+            {
+              "id": "ddc708c8-cc0e-5853-8572-95e05fd69992",
+              "codigo": "MAT"
+            },
+            {
+              "id": "069fc114-db45-5c18-8229-09817aa4a4aa",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "9a093c28-694e-5f02-89af-49465ddaf7d9",
+              "estado": "Confirmado",
+              "rubroId": "ddc708c8-cc0e-5853-8572-95e05fd69992"
+            },
+            {
+              "id": "d582875c-257a-5707-af5b-444d7e294880",
+              "estado": "Confirmado",
+              "rubroId": "ddc708c8-cc0e-5853-8572-95e05fd69992"
+            },
+            {
+              "id": "2589bba9-a942-5f34-a7c9-9a1864aa6593",
+              "estado": "Confirmado",
+              "rubroId": "ddc708c8-cc0e-5853-8572-95e05fd69992"
+            },
+            {
+              "id": "29601f74-cd3b-54f3-a8d9-33c43c95cef2",
+              "estado": "Propuesto",
+              "rubroId": "ddc708c8-cc0e-5853-8572-95e05fd69992"
+            },
+            {
+              "id": "bd1a7915-f767-5bfd-8d68-f82a93eb8abb",
+              "estado": "Propuesto",
+              "rubroId": "ddc708c8-cc0e-5853-8572-95e05fd69992"
+            }
+          ]
+        },
+        {
+          "id": "aaa4c9d1-1348-5500-8a06-d6a0b0bdc790",
+          "nombre": "Convenio Carga 062",
+          "rubros": [
+            {
+              "id": "17d7cd72-0007-5ec0-8a6c-89c2df2503b6",
+              "codigo": "MAT"
+            },
+            {
+              "id": "32ba0435-13a6-5b79-9579-c5262d7f97b2",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "37778c7a-4a66-50c9-bfbc-7bf7c6b3b673",
+              "estado": "Confirmado",
+              "rubroId": "17d7cd72-0007-5ec0-8a6c-89c2df2503b6"
+            },
+            {
+              "id": "377b3f4e-51e0-58a2-8842-ffe21d929ad8",
+              "estado": "Confirmado",
+              "rubroId": "17d7cd72-0007-5ec0-8a6c-89c2df2503b6"
+            },
+            {
+              "id": "e1751d82-2247-5eb6-b184-0160d4c71ffd",
+              "estado": "Confirmado",
+              "rubroId": "17d7cd72-0007-5ec0-8a6c-89c2df2503b6"
+            },
+            {
+              "id": "deb64882-0b2a-5ed7-81fd-898762ddc9cf",
+              "estado": "Propuesto",
+              "rubroId": "17d7cd72-0007-5ec0-8a6c-89c2df2503b6"
+            },
+            {
+              "id": "3dd7c07f-e37a-5f98-accc-f2aa18d5573b",
+              "estado": "Propuesto",
+              "rubroId": "17d7cd72-0007-5ec0-8a6c-89c2df2503b6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "86c26493-ee53-5e38-8d35-0a4a5398ac08",
+      "nombre": "ESAL Carga 32",
+      "usuarioId": "0d872fe0-1b80-52a2-a3ea-013ed63bb05f",
+      "convenios": [
+        {
+          "id": "4ffa6c38-9425-542c-929b-6896fd1290a2",
+          "nombre": "Convenio Carga 063",
+          "rubros": [
+            {
+              "id": "1b5dc8e7-f59e-5d83-b3b6-148843128b9b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "ce9ad145-4ee7-572c-aeb2-1264a04f36e5",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "2e455ae0-6693-5af1-99b2-5e77c908a514",
+              "estado": "Confirmado",
+              "rubroId": "1b5dc8e7-f59e-5d83-b3b6-148843128b9b"
+            },
+            {
+              "id": "4377a5e9-2e12-565a-8ec2-294b9a5d1f25",
+              "estado": "Confirmado",
+              "rubroId": "1b5dc8e7-f59e-5d83-b3b6-148843128b9b"
+            },
+            {
+              "id": "d1d18a13-7f8f-5cd2-937b-b9dbfd3d8072",
+              "estado": "Confirmado",
+              "rubroId": "1b5dc8e7-f59e-5d83-b3b6-148843128b9b"
+            },
+            {
+              "id": "cfefc7e4-fea2-57b7-bbb8-90d37bd1d92e",
+              "estado": "Propuesto",
+              "rubroId": "1b5dc8e7-f59e-5d83-b3b6-148843128b9b"
+            },
+            {
+              "id": "d253d28a-e4a1-5267-8a31-458f3ae15eca",
+              "estado": "Propuesto",
+              "rubroId": "1b5dc8e7-f59e-5d83-b3b6-148843128b9b"
+            }
+          ]
+        },
+        {
+          "id": "86ab2f43-86c7-5905-aa53-5657203f1b6b",
+          "nombre": "Convenio Carga 064",
+          "rubros": [
+            {
+              "id": "97a0c7a6-da0a-530a-bea8-c89e819372be",
+              "codigo": "MAT"
+            },
+            {
+              "id": "3b09735b-e0ca-550f-8e2f-2e539561e483",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "c62c45df-eda9-5a8b-8ccb-6be52c3477ed",
+              "estado": "Confirmado",
+              "rubroId": "97a0c7a6-da0a-530a-bea8-c89e819372be"
+            },
+            {
+              "id": "c1a9124b-6ced-55e1-bf88-6d971756694a",
+              "estado": "Confirmado",
+              "rubroId": "97a0c7a6-da0a-530a-bea8-c89e819372be"
+            },
+            {
+              "id": "1d9ebc21-5c15-5811-81a3-ff8365e9bcf9",
+              "estado": "Confirmado",
+              "rubroId": "97a0c7a6-da0a-530a-bea8-c89e819372be"
+            },
+            {
+              "id": "e97acc6f-09e1-5f35-b2f7-f665628ecf6f",
+              "estado": "Propuesto",
+              "rubroId": "97a0c7a6-da0a-530a-bea8-c89e819372be"
+            },
+            {
+              "id": "6dc1039f-4e9d-522f-a4f5-55687924cdc5",
+              "estado": "Propuesto",
+              "rubroId": "97a0c7a6-da0a-530a-bea8-c89e819372be"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3616408c-9170-571b-8d39-51da36578612",
+      "nombre": "ESAL Carga 33",
+      "usuarioId": "193c4b7b-c5a9-56ef-9ae0-2760a86a55ee",
+      "convenios": [
+        {
+          "id": "84b7d08e-78a9-5c3b-8240-e7a6c6183a1a",
+          "nombre": "Convenio Carga 065",
+          "rubros": [
+            {
+              "id": "d2eed3ee-01ce-5b5c-8858-ef93bb740413",
+              "codigo": "MAT"
+            },
+            {
+              "id": "be78ae4e-684a-5867-86b3-70ad8ed7e887",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "2faefc36-33ef-5053-9648-3125e2db2d7a",
+              "estado": "Confirmado",
+              "rubroId": "d2eed3ee-01ce-5b5c-8858-ef93bb740413"
+            },
+            {
+              "id": "a5bcd01a-b64d-5c4e-beec-b8a866c1333c",
+              "estado": "Confirmado",
+              "rubroId": "d2eed3ee-01ce-5b5c-8858-ef93bb740413"
+            },
+            {
+              "id": "f64739f7-fb35-5ef4-9152-5be69ee2aecc",
+              "estado": "Confirmado",
+              "rubroId": "d2eed3ee-01ce-5b5c-8858-ef93bb740413"
+            },
+            {
+              "id": "75e3c8cb-1c3e-593d-a229-f2b05f8cb697",
+              "estado": "Propuesto",
+              "rubroId": "d2eed3ee-01ce-5b5c-8858-ef93bb740413"
+            },
+            {
+              "id": "4373f258-5435-5085-91b9-f1e334523486",
+              "estado": "Propuesto",
+              "rubroId": "d2eed3ee-01ce-5b5c-8858-ef93bb740413"
+            }
+          ]
+        },
+        {
+          "id": "f43b2aa2-cd32-5908-9d4d-aba9e63f9ca6",
+          "nombre": "Convenio Carga 066",
+          "rubros": [
+            {
+              "id": "643eb50b-f0b4-5e77-b5de-f73997a36e45",
+              "codigo": "MAT"
+            },
+            {
+              "id": "fc8b685a-35f6-5969-b8da-11cb105c60ce",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "580d93f3-d236-555f-8ce5-96a9653d308c",
+              "estado": "Confirmado",
+              "rubroId": "643eb50b-f0b4-5e77-b5de-f73997a36e45"
+            },
+            {
+              "id": "3f0463de-fc89-5766-8f78-be65f81099b0",
+              "estado": "Confirmado",
+              "rubroId": "643eb50b-f0b4-5e77-b5de-f73997a36e45"
+            },
+            {
+              "id": "75626a8a-188a-5f58-97ed-2eda714b50f7",
+              "estado": "Confirmado",
+              "rubroId": "643eb50b-f0b4-5e77-b5de-f73997a36e45"
+            },
+            {
+              "id": "c3405e13-f8a0-59f4-bc3e-3a19b97c95dd",
+              "estado": "Propuesto",
+              "rubroId": "643eb50b-f0b4-5e77-b5de-f73997a36e45"
+            },
+            {
+              "id": "113febbd-28b6-55e2-8d86-0ae7e9f1db7d",
+              "estado": "Propuesto",
+              "rubroId": "643eb50b-f0b4-5e77-b5de-f73997a36e45"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db262e8a-c972-5b39-b678-0ab68c9dfcdd",
+      "nombre": "ESAL Carga 34",
+      "usuarioId": "5d011474-4de3-5ce5-996c-1c343ccd09f6",
+      "convenios": [
+        {
+          "id": "25cd2c71-39e2-5b23-9afb-74f10a416ccc",
+          "nombre": "Convenio Carga 067",
+          "rubros": [
+            {
+              "id": "3b8f24ff-ab80-5c08-a7fd-f90de553ddb9",
+              "codigo": "MAT"
+            },
+            {
+              "id": "4642d9b3-73e3-574e-9366-52ff41e675f7",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "16a44472-bd6d-5a61-9987-329b0ff20694",
+              "estado": "Confirmado",
+              "rubroId": "3b8f24ff-ab80-5c08-a7fd-f90de553ddb9"
+            },
+            {
+              "id": "ee65e262-55db-527c-af7f-19ceff151efe",
+              "estado": "Confirmado",
+              "rubroId": "3b8f24ff-ab80-5c08-a7fd-f90de553ddb9"
+            },
+            {
+              "id": "c1c22ec4-cda8-596e-a144-f2edecff2c88",
+              "estado": "Confirmado",
+              "rubroId": "3b8f24ff-ab80-5c08-a7fd-f90de553ddb9"
+            },
+            {
+              "id": "01680607-e210-5c41-8b4a-3067092566cf",
+              "estado": "Propuesto",
+              "rubroId": "3b8f24ff-ab80-5c08-a7fd-f90de553ddb9"
+            },
+            {
+              "id": "76334920-9082-5006-82bd-d3a93fbc2e20",
+              "estado": "Propuesto",
+              "rubroId": "3b8f24ff-ab80-5c08-a7fd-f90de553ddb9"
+            }
+          ]
+        },
+        {
+          "id": "5a4d86de-5f65-5507-b002-46f7c9d620a2",
+          "nombre": "Convenio Carga 068",
+          "rubros": [
+            {
+              "id": "d1aa5bcd-0493-54d6-82b8-f924259e5803",
+              "codigo": "MAT"
+            },
+            {
+              "id": "9d577645-d2d2-5c15-b1df-01af2decbc43",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "3a779cd3-7253-5c39-98ea-692dbc335c29",
+              "estado": "Confirmado",
+              "rubroId": "d1aa5bcd-0493-54d6-82b8-f924259e5803"
+            },
+            {
+              "id": "49ebc393-1bf5-5547-9ead-d6a01d8dd532",
+              "estado": "Confirmado",
+              "rubroId": "d1aa5bcd-0493-54d6-82b8-f924259e5803"
+            },
+            {
+              "id": "bd41adfb-557b-5d4f-a926-62d13a722778",
+              "estado": "Confirmado",
+              "rubroId": "d1aa5bcd-0493-54d6-82b8-f924259e5803"
+            },
+            {
+              "id": "710f3467-9753-566a-9033-11956446aa01",
+              "estado": "Propuesto",
+              "rubroId": "d1aa5bcd-0493-54d6-82b8-f924259e5803"
+            },
+            {
+              "id": "7e8735f8-fe5d-5168-bef6-cadf585dfc36",
+              "estado": "Propuesto",
+              "rubroId": "d1aa5bcd-0493-54d6-82b8-f924259e5803"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "68351249-ebf1-56bf-975b-d07173bd708f",
+      "nombre": "ESAL Carga 35",
+      "usuarioId": "f980991d-719d-55a9-aee1-0bb4d8a42531",
+      "convenios": [
+        {
+          "id": "ba6497e4-6906-5291-88b5-f8bc9fee6d79",
+          "nombre": "Convenio Carga 069",
+          "rubros": [
+            {
+              "id": "5f1704cb-1ffe-5465-81cb-e7c37e093586",
+              "codigo": "MAT"
+            },
+            {
+              "id": "a9efe0b8-4587-559f-8ae3-39a558218ca6",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "80fe7999-b363-589f-aac8-cb938876e418",
+              "estado": "Confirmado",
+              "rubroId": "5f1704cb-1ffe-5465-81cb-e7c37e093586"
+            },
+            {
+              "id": "ee3b28d0-5be6-54a3-9dc3-82c701918ea7",
+              "estado": "Confirmado",
+              "rubroId": "5f1704cb-1ffe-5465-81cb-e7c37e093586"
+            },
+            {
+              "id": "ef2a9cf9-684e-5644-a5bc-9e50ae211455",
+              "estado": "Confirmado",
+              "rubroId": "5f1704cb-1ffe-5465-81cb-e7c37e093586"
+            },
+            {
+              "id": "cefa75dd-ea3e-5014-b0cd-05854a9995ec",
+              "estado": "Propuesto",
+              "rubroId": "5f1704cb-1ffe-5465-81cb-e7c37e093586"
+            },
+            {
+              "id": "0c347ca7-b58f-5c38-9bcc-e944e9f62e34",
+              "estado": "Propuesto",
+              "rubroId": "5f1704cb-1ffe-5465-81cb-e7c37e093586"
+            }
+          ]
+        },
+        {
+          "id": "adf0782e-5139-5939-9d39-da3a2c7c1c58",
+          "nombre": "Convenio Carga 070",
+          "rubros": [
+            {
+              "id": "a733a2b9-1382-523a-92a5-f048de30dbaa",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f42845d9-e5db-5d88-afd4-2303b9c586a3",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "0a28ce55-6b5f-59ed-b024-865c027e5632",
+              "estado": "Confirmado",
+              "rubroId": "a733a2b9-1382-523a-92a5-f048de30dbaa"
+            },
+            {
+              "id": "75effd9c-13b3-58a4-abcf-bfa5a75094af",
+              "estado": "Confirmado",
+              "rubroId": "a733a2b9-1382-523a-92a5-f048de30dbaa"
+            },
+            {
+              "id": "73cff801-3ab2-5f9d-b283-7553ebc9eaf3",
+              "estado": "Confirmado",
+              "rubroId": "a733a2b9-1382-523a-92a5-f048de30dbaa"
+            },
+            {
+              "id": "aac79f0f-77e7-53c7-b71e-5d4485e47bfc",
+              "estado": "Propuesto",
+              "rubroId": "a733a2b9-1382-523a-92a5-f048de30dbaa"
+            },
+            {
+              "id": "a7070fe1-17b3-5810-b55d-7c181a863b7b",
+              "estado": "Propuesto",
+              "rubroId": "a733a2b9-1382-523a-92a5-f048de30dbaa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1d7dae58-dfac-5700-aa3b-0cc54d1a52f9",
+      "nombre": "ESAL Carga 36",
+      "usuarioId": "ce491300-990e-57e5-9eec-e6d3ab0c9a4f",
+      "convenios": [
+        {
+          "id": "86d6dfe5-e72d-53ef-aeed-71c93712738d",
+          "nombre": "Convenio Carga 071",
+          "rubros": [
+            {
+              "id": "8ebabe02-3a10-5229-981e-196d9c0d175f",
+              "codigo": "MAT"
+            },
+            {
+              "id": "214f7841-7db3-57f1-b45d-cc22b8ddfa7d",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ee1ff06a-fed1-5b40-8551-02a6267efc24",
+              "estado": "Confirmado",
+              "rubroId": "8ebabe02-3a10-5229-981e-196d9c0d175f"
+            },
+            {
+              "id": "88bc12bd-47dd-5f81-871e-245ba15a0031",
+              "estado": "Confirmado",
+              "rubroId": "8ebabe02-3a10-5229-981e-196d9c0d175f"
+            },
+            {
+              "id": "7eb781e7-eb07-5be7-985e-3d20af0a271d",
+              "estado": "Confirmado",
+              "rubroId": "8ebabe02-3a10-5229-981e-196d9c0d175f"
+            },
+            {
+              "id": "51b92651-806b-5413-9ea7-245b51a930a2",
+              "estado": "Propuesto",
+              "rubroId": "8ebabe02-3a10-5229-981e-196d9c0d175f"
+            },
+            {
+              "id": "cfeaf87e-ba51-5e90-9dc9-60d26e26147c",
+              "estado": "Propuesto",
+              "rubroId": "8ebabe02-3a10-5229-981e-196d9c0d175f"
+            }
+          ]
+        },
+        {
+          "id": "f91e371b-0d2f-50f6-9d35-cfb5ae7d609f",
+          "nombre": "Convenio Carga 072",
+          "rubros": [
+            {
+              "id": "3fad21dc-0792-58d2-8e0d-a2970ac23211",
+              "codigo": "MAT"
+            },
+            {
+              "id": "b6f7575a-4207-5f8e-91b8-6d2c7eefc26d",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "cb320d54-308a-5688-af01-4db4c6310e00",
+              "estado": "Confirmado",
+              "rubroId": "3fad21dc-0792-58d2-8e0d-a2970ac23211"
+            },
+            {
+              "id": "b54fdb2c-857c-5b13-adc8-fbc80e4daaed",
+              "estado": "Confirmado",
+              "rubroId": "3fad21dc-0792-58d2-8e0d-a2970ac23211"
+            },
+            {
+              "id": "90ca0f15-7410-5295-8878-15f56ce54b24",
+              "estado": "Confirmado",
+              "rubroId": "3fad21dc-0792-58d2-8e0d-a2970ac23211"
+            },
+            {
+              "id": "c448bbf0-535b-51e9-85d6-d05b9196ff3d",
+              "estado": "Propuesto",
+              "rubroId": "3fad21dc-0792-58d2-8e0d-a2970ac23211"
+            },
+            {
+              "id": "2b59a67b-884c-5486-9683-a0470878f745",
+              "estado": "Propuesto",
+              "rubroId": "3fad21dc-0792-58d2-8e0d-a2970ac23211"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a8f6ceae-d1af-5c9c-be82-a2a157e30432",
+      "nombre": "ESAL Carga 37",
+      "usuarioId": "98b8e75c-c4e7-566f-a9c0-b54700a98cf9",
+      "convenios": [
+        {
+          "id": "2836ed7c-2886-5c61-9573-f69e358d2d97",
+          "nombre": "Convenio Carga 073",
+          "rubros": [
+            {
+              "id": "ee081c99-69ce-5e26-88bd-fa8aa111a3c2",
+              "codigo": "MAT"
+            },
+            {
+              "id": "8cf3a626-7219-5cfe-b21c-80cc2310113f",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "325cdce0-e335-5512-9978-a76b3fbc02e0",
+              "estado": "Confirmado",
+              "rubroId": "ee081c99-69ce-5e26-88bd-fa8aa111a3c2"
+            },
+            {
+              "id": "7981464b-47da-5878-b57f-f588efff706c",
+              "estado": "Confirmado",
+              "rubroId": "ee081c99-69ce-5e26-88bd-fa8aa111a3c2"
+            },
+            {
+              "id": "d1f41a5a-4b23-534c-a906-7089a311eefb",
+              "estado": "Confirmado",
+              "rubroId": "ee081c99-69ce-5e26-88bd-fa8aa111a3c2"
+            },
+            {
+              "id": "110bf7a0-d559-5b21-ab58-a4e263fdaaad",
+              "estado": "Propuesto",
+              "rubroId": "ee081c99-69ce-5e26-88bd-fa8aa111a3c2"
+            },
+            {
+              "id": "fa4d99c3-5b9f-5a4b-bc16-69cf896694ba",
+              "estado": "Propuesto",
+              "rubroId": "ee081c99-69ce-5e26-88bd-fa8aa111a3c2"
+            }
+          ]
+        },
+        {
+          "id": "a86f58a4-b286-59e9-b0a3-e936ed16b951",
+          "nombre": "Convenio Carga 074",
+          "rubros": [
+            {
+              "id": "9b0bbec8-9405-514c-aa1a-6b477936da8e",
+              "codigo": "MAT"
+            },
+            {
+              "id": "4d1ced9d-9c9a-5fc1-8ad5-83d141007c48",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "2b2670ef-794b-50bb-9c24-12a6732de6ab",
+              "estado": "Confirmado",
+              "rubroId": "9b0bbec8-9405-514c-aa1a-6b477936da8e"
+            },
+            {
+              "id": "5481e986-d089-5c48-9b92-db0843dd0429",
+              "estado": "Confirmado",
+              "rubroId": "9b0bbec8-9405-514c-aa1a-6b477936da8e"
+            },
+            {
+              "id": "cb83a5dd-994d-5e54-8aa6-342e2fc0c915",
+              "estado": "Confirmado",
+              "rubroId": "9b0bbec8-9405-514c-aa1a-6b477936da8e"
+            },
+            {
+              "id": "afee24e8-e5bb-5af5-a849-4d0b9cc3905b",
+              "estado": "Propuesto",
+              "rubroId": "9b0bbec8-9405-514c-aa1a-6b477936da8e"
+            },
+            {
+              "id": "bd37688a-ed29-55b5-9b37-ac4afe1d99a3",
+              "estado": "Propuesto",
+              "rubroId": "9b0bbec8-9405-514c-aa1a-6b477936da8e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d06f63ba-c228-53fb-a36f-5545366db9d5",
+      "nombre": "ESAL Carga 38",
+      "usuarioId": "62cb0781-a27a-5e3e-b170-b2d7f9056447",
+      "convenios": [
+        {
+          "id": "da72cfe5-a500-597a-915c-c3c0fb5de8db",
+          "nombre": "Convenio Carga 075",
+          "rubros": [
+            {
+              "id": "13ac5f2e-6391-546d-9c66-5a949d46d3ab",
+              "codigo": "MAT"
+            },
+            {
+              "id": "59f3d572-0148-5d54-ba33-7ee0684cafb7",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "2f9cd4b9-cca4-5450-ba85-4079cb85f743",
+              "estado": "Confirmado",
+              "rubroId": "13ac5f2e-6391-546d-9c66-5a949d46d3ab"
+            },
+            {
+              "id": "73364653-9204-5b08-a204-2b758ef16364",
+              "estado": "Confirmado",
+              "rubroId": "13ac5f2e-6391-546d-9c66-5a949d46d3ab"
+            },
+            {
+              "id": "d3d03e41-e8c1-5278-b7ee-ca06a386e5c6",
+              "estado": "Confirmado",
+              "rubroId": "13ac5f2e-6391-546d-9c66-5a949d46d3ab"
+            },
+            {
+              "id": "042c1849-96b5-5e5b-a70e-798795c4223e",
+              "estado": "Propuesto",
+              "rubroId": "13ac5f2e-6391-546d-9c66-5a949d46d3ab"
+            },
+            {
+              "id": "42ec0461-d7b9-5297-b8c5-53d2414516ef",
+              "estado": "Propuesto",
+              "rubroId": "13ac5f2e-6391-546d-9c66-5a949d46d3ab"
+            }
+          ]
+        },
+        {
+          "id": "3c295a71-16a6-581c-898f-9c35168c0a0e",
+          "nombre": "Convenio Carga 076",
+          "rubros": [
+            {
+              "id": "2020348c-7b1d-5820-8b94-a9c8c6a09da4",
+              "codigo": "MAT"
+            },
+            {
+              "id": "213c7339-9a35-5343-9051-2133cd9c2461",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "9b4fff74-6092-5cad-8dc6-77c64c05c3ad",
+              "estado": "Confirmado",
+              "rubroId": "2020348c-7b1d-5820-8b94-a9c8c6a09da4"
+            },
+            {
+              "id": "3dfb6381-ad53-5ba7-8fde-810d97fae3b3",
+              "estado": "Confirmado",
+              "rubroId": "2020348c-7b1d-5820-8b94-a9c8c6a09da4"
+            },
+            {
+              "id": "116d80d2-fe04-549e-8f1d-2605d80bbd96",
+              "estado": "Confirmado",
+              "rubroId": "2020348c-7b1d-5820-8b94-a9c8c6a09da4"
+            },
+            {
+              "id": "d2a492be-6e1a-5255-9a9f-b65d0d2c38a8",
+              "estado": "Propuesto",
+              "rubroId": "2020348c-7b1d-5820-8b94-a9c8c6a09da4"
+            },
+            {
+              "id": "fe14f289-1b22-53ac-b2a2-711aea854c91",
+              "estado": "Propuesto",
+              "rubroId": "2020348c-7b1d-5820-8b94-a9c8c6a09da4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef81d38c-f52c-57b3-b0fd-bec401c6389c",
+      "nombre": "ESAL Carga 39",
+      "usuarioId": "6eae3b8e-bce9-577d-91ad-f3ee24fb3553",
+      "convenios": [
+        {
+          "id": "63f7d582-7604-572d-9a2e-8806316b8807",
+          "nombre": "Convenio Carga 077",
+          "rubros": [
+            {
+              "id": "33031ddf-c7d6-5533-9bb8-ea248212596b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "b5afe749-69e7-5558-bd04-e715f9fdee17",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "4994944d-1481-5fb8-8b2c-d686a757aca7",
+              "estado": "Confirmado",
+              "rubroId": "33031ddf-c7d6-5533-9bb8-ea248212596b"
+            },
+            {
+              "id": "4ca820d9-db05-5292-912c-7caa3b6a29b0",
+              "estado": "Confirmado",
+              "rubroId": "33031ddf-c7d6-5533-9bb8-ea248212596b"
+            },
+            {
+              "id": "acfc757e-e199-5160-91db-519e3ff0b2e6",
+              "estado": "Confirmado",
+              "rubroId": "33031ddf-c7d6-5533-9bb8-ea248212596b"
+            },
+            {
+              "id": "eba625f9-5893-5841-ab7d-192bf38bb938",
+              "estado": "Propuesto",
+              "rubroId": "33031ddf-c7d6-5533-9bb8-ea248212596b"
+            },
+            {
+              "id": "f9910c0d-00ab-529b-82d8-14b387d0287f",
+              "estado": "Propuesto",
+              "rubroId": "33031ddf-c7d6-5533-9bb8-ea248212596b"
+            }
+          ]
+        },
+        {
+          "id": "57b12065-c55a-5adf-b6c8-2a4d095e73b8",
+          "nombre": "Convenio Carga 078",
+          "rubros": [
+            {
+              "id": "47e057a4-9d71-51fa-ae1a-9eb80c793492",
+              "codigo": "MAT"
+            },
+            {
+              "id": "7ba26a15-b0ac-5680-b88b-d548f91d3e74",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d2eaa7c5-3b00-5e01-837f-dd8f1a8b3913",
+              "estado": "Confirmado",
+              "rubroId": "47e057a4-9d71-51fa-ae1a-9eb80c793492"
+            },
+            {
+              "id": "d1ed3dd6-fdc3-5c0b-a5a7-7056736ca3ef",
+              "estado": "Confirmado",
+              "rubroId": "47e057a4-9d71-51fa-ae1a-9eb80c793492"
+            },
+            {
+              "id": "8c54d746-11eb-542e-a61b-cc31b2e25382",
+              "estado": "Confirmado",
+              "rubroId": "47e057a4-9d71-51fa-ae1a-9eb80c793492"
+            },
+            {
+              "id": "57825d10-1fec-5b71-92a3-de4d40d41f24",
+              "estado": "Propuesto",
+              "rubroId": "47e057a4-9d71-51fa-ae1a-9eb80c793492"
+            },
+            {
+              "id": "cdafe631-ac74-5c96-8622-a021510ae3f0",
+              "estado": "Propuesto",
+              "rubroId": "47e057a4-9d71-51fa-ae1a-9eb80c793492"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "112c9add-7e9c-5f0b-a456-418989f775f5",
+      "nombre": "ESAL Carga 40",
+      "usuarioId": "cb579dbe-16c3-5abe-9c58-f551606b3667",
+      "convenios": [
+        {
+          "id": "dbe83a67-b978-5f2a-91f8-b153df12e3d4",
+          "nombre": "Convenio Carga 079",
+          "rubros": [
+            {
+              "id": "cf073a5e-56d4-52b0-bd1e-b46f7f225fff",
+              "codigo": "MAT"
+            },
+            {
+              "id": "3522304e-35ac-5716-b0de-74690e575f8b",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "621a5795-6253-5b11-8a4d-de8d628be9d4",
+              "estado": "Confirmado",
+              "rubroId": "cf073a5e-56d4-52b0-bd1e-b46f7f225fff"
+            },
+            {
+              "id": "bc379b34-5cd7-53bd-bf0e-fc36e4f2151c",
+              "estado": "Confirmado",
+              "rubroId": "cf073a5e-56d4-52b0-bd1e-b46f7f225fff"
+            },
+            {
+              "id": "6a3bebe5-bb0e-532a-803a-679d1ba62983",
+              "estado": "Confirmado",
+              "rubroId": "cf073a5e-56d4-52b0-bd1e-b46f7f225fff"
+            },
+            {
+              "id": "cdbd9a90-5a46-5831-a637-94d59ea1647e",
+              "estado": "Propuesto",
+              "rubroId": "cf073a5e-56d4-52b0-bd1e-b46f7f225fff"
+            },
+            {
+              "id": "20bddaba-3a21-5149-90e5-d6cdb8e7db6d",
+              "estado": "Propuesto",
+              "rubroId": "cf073a5e-56d4-52b0-bd1e-b46f7f225fff"
+            }
+          ]
+        },
+        {
+          "id": "bb39d240-4aa1-571d-acbe-75f81a54f131",
+          "nombre": "Convenio Carga 080",
+          "rubros": [
+            {
+              "id": "d8f31414-daab-563e-af40-cb62f24ddb21",
+              "codigo": "MAT"
+            },
+            {
+              "id": "bc80e790-f313-56cc-8bdd-96353a7e69d4",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ec577dda-3abe-5f4e-8e5f-1b96a9f93f4a",
+              "estado": "Confirmado",
+              "rubroId": "d8f31414-daab-563e-af40-cb62f24ddb21"
+            },
+            {
+              "id": "e6c08972-aab3-5004-b2b9-c63fe47dd8ba",
+              "estado": "Confirmado",
+              "rubroId": "d8f31414-daab-563e-af40-cb62f24ddb21"
+            },
+            {
+              "id": "c1bf73fa-e1f2-5880-8992-1e69ab66e32f",
+              "estado": "Confirmado",
+              "rubroId": "d8f31414-daab-563e-af40-cb62f24ddb21"
+            },
+            {
+              "id": "950c239b-8524-5997-9200-1e9e14a29248",
+              "estado": "Propuesto",
+              "rubroId": "d8f31414-daab-563e-af40-cb62f24ddb21"
+            },
+            {
+              "id": "eaa90a36-9084-5692-be4f-fea3713519d7",
+              "estado": "Propuesto",
+              "rubroId": "d8f31414-daab-563e-af40-cb62f24ddb21"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6e7e6c76-c9be-55ea-9d03-3c9f96a26b76",
+      "nombre": "ESAL Carga 41",
+      "usuarioId": "8838b120-6e76-5362-98d9-89cb8e883878",
+      "convenios": [
+        {
+          "id": "1fd4adb5-431e-5e7b-9d87-cfac62d127ae",
+          "nombre": "Convenio Carga 081",
+          "rubros": [
+            {
+              "id": "d7959a15-b855-5dd9-9f09-cfbe8e15b821",
+              "codigo": "MAT"
+            },
+            {
+              "id": "e88d0184-2ccf-5b8a-a62d-ca30d9babab1",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "62254295-0bca-5f2c-b35d-5973db5ec5ec",
+              "estado": "Confirmado",
+              "rubroId": "d7959a15-b855-5dd9-9f09-cfbe8e15b821"
+            },
+            {
+              "id": "71081688-7cb7-5acd-ac40-65cb4cb1013c",
+              "estado": "Confirmado",
+              "rubroId": "d7959a15-b855-5dd9-9f09-cfbe8e15b821"
+            },
+            {
+              "id": "259a0f8b-1950-589c-899f-988bce2e4788",
+              "estado": "Confirmado",
+              "rubroId": "d7959a15-b855-5dd9-9f09-cfbe8e15b821"
+            },
+            {
+              "id": "a3468f90-69c5-5fe3-942d-4404d4762e1a",
+              "estado": "Propuesto",
+              "rubroId": "d7959a15-b855-5dd9-9f09-cfbe8e15b821"
+            },
+            {
+              "id": "25a65e6d-2e08-5ce1-9011-0e231a3b5d5f",
+              "estado": "Propuesto",
+              "rubroId": "d7959a15-b855-5dd9-9f09-cfbe8e15b821"
+            }
+          ]
+        },
+        {
+          "id": "a826b74b-aa3b-59d1-bd65-fdc8bf54ef04",
+          "nombre": "Convenio Carga 082",
+          "rubros": [
+            {
+              "id": "c73e3991-6a1b-5351-8812-d348a0ba1faa",
+              "codigo": "MAT"
+            },
+            {
+              "id": "6d4dc165-c0f0-5158-b35c-92954af5f91d",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "76e86f5b-05cf-56d6-957c-5b83d074b5cb",
+              "estado": "Confirmado",
+              "rubroId": "c73e3991-6a1b-5351-8812-d348a0ba1faa"
+            },
+            {
+              "id": "54f3a8c2-d084-5c9d-a389-30ae2343d8eb",
+              "estado": "Confirmado",
+              "rubroId": "c73e3991-6a1b-5351-8812-d348a0ba1faa"
+            },
+            {
+              "id": "38005073-3032-54bb-a8fa-0736c19f8d34",
+              "estado": "Confirmado",
+              "rubroId": "c73e3991-6a1b-5351-8812-d348a0ba1faa"
+            },
+            {
+              "id": "315ea1e1-bda3-56aa-a4f6-2ac17e29d501",
+              "estado": "Propuesto",
+              "rubroId": "c73e3991-6a1b-5351-8812-d348a0ba1faa"
+            },
+            {
+              "id": "057fc46d-245f-5034-bfe1-b03b130855f0",
+              "estado": "Propuesto",
+              "rubroId": "c73e3991-6a1b-5351-8812-d348a0ba1faa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "37317121-05cd-548a-b540-b8278284a1e4",
+      "nombre": "ESAL Carga 42",
+      "usuarioId": "ef508462-3a7e-5b69-b165-3fb16850acf9",
+      "convenios": [
+        {
+          "id": "bdecfd8e-3032-54f3-92e0-3f2523d52d99",
+          "nombre": "Convenio Carga 083",
+          "rubros": [
+            {
+              "id": "acec1418-de9f-597b-bace-cc61204b9cd3",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c2e8623d-738e-5d6f-b31b-f3478f1361f0",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "d8a09c09-5b2d-5594-aa41-8e086ae5fce2",
+              "estado": "Confirmado",
+              "rubroId": "acec1418-de9f-597b-bace-cc61204b9cd3"
+            },
+            {
+              "id": "038035ce-3ec0-5b6b-9c87-d2826ad2c955",
+              "estado": "Confirmado",
+              "rubroId": "acec1418-de9f-597b-bace-cc61204b9cd3"
+            },
+            {
+              "id": "a8ab5fdf-9ab5-552c-8edc-f7cfd312a872",
+              "estado": "Confirmado",
+              "rubroId": "acec1418-de9f-597b-bace-cc61204b9cd3"
+            },
+            {
+              "id": "51b2676f-9fc1-5332-9143-61b5a4a0000e",
+              "estado": "Propuesto",
+              "rubroId": "acec1418-de9f-597b-bace-cc61204b9cd3"
+            },
+            {
+              "id": "2e9f1a54-1646-5d07-b86f-1055d4d9b04c",
+              "estado": "Propuesto",
+              "rubroId": "acec1418-de9f-597b-bace-cc61204b9cd3"
+            }
+          ]
+        },
+        {
+          "id": "003f6039-8917-5a65-a78c-17cb8950c101",
+          "nombre": "Convenio Carga 084",
+          "rubros": [
+            {
+              "id": "388c2a0e-e5e7-59b9-9815-60d8aadb921c",
+              "codigo": "MAT"
+            },
+            {
+              "id": "dccf6a58-1cf2-5776-a6b1-1daaba51d68e",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "6e5b87b4-b7d7-5fca-998b-b21cd4ad2efc",
+              "estado": "Confirmado",
+              "rubroId": "388c2a0e-e5e7-59b9-9815-60d8aadb921c"
+            },
+            {
+              "id": "48d5cafa-7ca5-57a5-bd21-a8d623978f14",
+              "estado": "Confirmado",
+              "rubroId": "388c2a0e-e5e7-59b9-9815-60d8aadb921c"
+            },
+            {
+              "id": "90ea396e-54db-597a-8419-2162375571fe",
+              "estado": "Confirmado",
+              "rubroId": "388c2a0e-e5e7-59b9-9815-60d8aadb921c"
+            },
+            {
+              "id": "3657fed3-12ce-53d7-81b3-469457c64a80",
+              "estado": "Propuesto",
+              "rubroId": "388c2a0e-e5e7-59b9-9815-60d8aadb921c"
+            },
+            {
+              "id": "ac443243-4ee0-519a-bc32-fa56b9271c16",
+              "estado": "Propuesto",
+              "rubroId": "388c2a0e-e5e7-59b9-9815-60d8aadb921c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1830fd4a-7a07-584d-8d28-7dc2a4b2be19",
+      "nombre": "ESAL Carga 43",
+      "usuarioId": "b0c70c68-833b-5e2a-99b7-e964280f7c2a",
+      "convenios": [
+        {
+          "id": "93e17f12-44a0-5c5e-b12b-fc72def87b02",
+          "nombre": "Convenio Carga 085",
+          "rubros": [
+            {
+              "id": "5fef7b04-f173-5b5e-8a12-8529440a62d7",
+              "codigo": "MAT"
+            },
+            {
+              "id": "2031f16a-9f3b-553d-8355-ad1067829600",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "01880bec-222f-5b07-b78e-5c4c12404ba4",
+              "estado": "Confirmado",
+              "rubroId": "5fef7b04-f173-5b5e-8a12-8529440a62d7"
+            },
+            {
+              "id": "c31b6a4a-3cea-516b-af5f-7409aacbd2f4",
+              "estado": "Confirmado",
+              "rubroId": "5fef7b04-f173-5b5e-8a12-8529440a62d7"
+            },
+            {
+              "id": "6d46e296-1de7-540a-8f2d-3febb2f8e2de",
+              "estado": "Confirmado",
+              "rubroId": "5fef7b04-f173-5b5e-8a12-8529440a62d7"
+            },
+            {
+              "id": "c853576b-891d-57a0-81f9-ccf88526fcca",
+              "estado": "Propuesto",
+              "rubroId": "5fef7b04-f173-5b5e-8a12-8529440a62d7"
+            },
+            {
+              "id": "ba4790e4-fe78-51f8-93ff-3f96a6bcdd4b",
+              "estado": "Propuesto",
+              "rubroId": "5fef7b04-f173-5b5e-8a12-8529440a62d7"
+            }
+          ]
+        },
+        {
+          "id": "56276641-402b-58ad-bc8b-152b9a78035d",
+          "nombre": "Convenio Carga 086",
+          "rubros": [
+            {
+              "id": "7ff59531-386e-5cd3-b6d2-1f8b847eac5e",
+              "codigo": "MAT"
+            },
+            {
+              "id": "9e129eed-90c3-5fd2-a5f5-b9edaa26d3ef",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "89fe30a3-937f-5dc7-95a5-cb88f5c5348a",
+              "estado": "Confirmado",
+              "rubroId": "7ff59531-386e-5cd3-b6d2-1f8b847eac5e"
+            },
+            {
+              "id": "e6c64f48-3da5-5526-a37e-36a502122322",
+              "estado": "Confirmado",
+              "rubroId": "7ff59531-386e-5cd3-b6d2-1f8b847eac5e"
+            },
+            {
+              "id": "4c9f00f7-6906-5d9a-b84e-8a473a46516b",
+              "estado": "Confirmado",
+              "rubroId": "7ff59531-386e-5cd3-b6d2-1f8b847eac5e"
+            },
+            {
+              "id": "a4b9c203-b61c-5bd5-9ecf-5f0cb8c98448",
+              "estado": "Propuesto",
+              "rubroId": "7ff59531-386e-5cd3-b6d2-1f8b847eac5e"
+            },
+            {
+              "id": "5395cf4e-2d6a-559a-a865-50811fd39895",
+              "estado": "Propuesto",
+              "rubroId": "7ff59531-386e-5cd3-b6d2-1f8b847eac5e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7ea0050b-7daf-5a69-a0b4-8809d44ac790",
+      "nombre": "ESAL Carga 44",
+      "usuarioId": "bd15569c-f097-5097-b47a-19d15a882448",
+      "convenios": [
+        {
+          "id": "b804df7b-23b5-5997-8971-801d6220bc76",
+          "nombre": "Convenio Carga 087",
+          "rubros": [
+            {
+              "id": "9b0ffcd5-ab21-59b2-ac3d-097aaa42c521",
+              "codigo": "MAT"
+            },
+            {
+              "id": "06c0c194-4279-5688-b73e-93ced5b847bd",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "4c5149ed-4bd4-52c9-b223-f2b7a4918d9a",
+              "estado": "Confirmado",
+              "rubroId": "9b0ffcd5-ab21-59b2-ac3d-097aaa42c521"
+            },
+            {
+              "id": "ab5d512e-02f0-5667-a21e-0b10697da53c",
+              "estado": "Confirmado",
+              "rubroId": "9b0ffcd5-ab21-59b2-ac3d-097aaa42c521"
+            },
+            {
+              "id": "2b29a641-fba3-52b8-81d0-46cde793e140",
+              "estado": "Confirmado",
+              "rubroId": "9b0ffcd5-ab21-59b2-ac3d-097aaa42c521"
+            },
+            {
+              "id": "af607ecf-51f7-5b47-97e4-d530a40e9a13",
+              "estado": "Propuesto",
+              "rubroId": "9b0ffcd5-ab21-59b2-ac3d-097aaa42c521"
+            },
+            {
+              "id": "4be196b1-320b-564e-87f5-7cb141ef073b",
+              "estado": "Propuesto",
+              "rubroId": "9b0ffcd5-ab21-59b2-ac3d-097aaa42c521"
+            }
+          ]
+        },
+        {
+          "id": "b98cdb81-aa73-57fd-85d0-6e0fe0edb157",
+          "nombre": "Convenio Carga 088",
+          "rubros": [
+            {
+              "id": "81654de7-b0c7-52d2-b2f0-1b33d0d4ce2e",
+              "codigo": "MAT"
+            },
+            {
+              "id": "2f6f5d80-3736-5ee4-a9ea-03f829c57e4f",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "4eb38621-31c4-5975-9945-5a288b601a08",
+              "estado": "Confirmado",
+              "rubroId": "81654de7-b0c7-52d2-b2f0-1b33d0d4ce2e"
+            },
+            {
+              "id": "e03242a3-afa3-56d8-89c5-a41cf4428d09",
+              "estado": "Confirmado",
+              "rubroId": "81654de7-b0c7-52d2-b2f0-1b33d0d4ce2e"
+            },
+            {
+              "id": "7e9f6d43-3084-5f37-9954-3a6a78b05d52",
+              "estado": "Confirmado",
+              "rubroId": "81654de7-b0c7-52d2-b2f0-1b33d0d4ce2e"
+            },
+            {
+              "id": "b8346fb5-9826-5256-8eb7-df3f44c2b66d",
+              "estado": "Propuesto",
+              "rubroId": "81654de7-b0c7-52d2-b2f0-1b33d0d4ce2e"
+            },
+            {
+              "id": "e00c9dcc-8c8c-577b-aeec-b04c7d466ba1",
+              "estado": "Propuesto",
+              "rubroId": "81654de7-b0c7-52d2-b2f0-1b33d0d4ce2e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "92094fc8-bdb8-5a3d-b0e5-a5efae4a8815",
+      "nombre": "ESAL Carga 45",
+      "usuarioId": "e38cf0a3-18c4-5e4d-bbb9-ee31b7fb90ca",
+      "convenios": [
+        {
+          "id": "09bc40a5-a370-5119-8499-0a7e159c5ef3",
+          "nombre": "Convenio Carga 089",
+          "rubros": [
+            {
+              "id": "a323577e-0f36-5d2a-9ac8-b5278500c724",
+              "codigo": "MAT"
+            },
+            {
+              "id": "1b715b82-5e53-5fb4-98f9-d8781675d5fb",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ea00f4a3-da92-5cfe-b89f-7d9290be8acb",
+              "estado": "Confirmado",
+              "rubroId": "a323577e-0f36-5d2a-9ac8-b5278500c724"
+            },
+            {
+              "id": "553143a1-2fe2-5313-8426-9a00ee4d9b28",
+              "estado": "Confirmado",
+              "rubroId": "a323577e-0f36-5d2a-9ac8-b5278500c724"
+            },
+            {
+              "id": "300490dd-5dc2-5da5-a568-dfad0771d92e",
+              "estado": "Confirmado",
+              "rubroId": "a323577e-0f36-5d2a-9ac8-b5278500c724"
+            },
+            {
+              "id": "9c186baa-d2bc-597a-8107-3739645ca52d",
+              "estado": "Propuesto",
+              "rubroId": "a323577e-0f36-5d2a-9ac8-b5278500c724"
+            },
+            {
+              "id": "bcc557ce-1665-53e4-882f-f0ad4544e9cf",
+              "estado": "Propuesto",
+              "rubroId": "a323577e-0f36-5d2a-9ac8-b5278500c724"
+            }
+          ]
+        },
+        {
+          "id": "fae60bc8-48e0-5d91-bc45-13e34a0bdef8",
+          "nombre": "Convenio Carga 090",
+          "rubros": [
+            {
+              "id": "c7164e16-7ce4-5bee-829a-3d51939ad15f",
+              "codigo": "MAT"
+            },
+            {
+              "id": "2f877cdd-2bba-54d3-a648-7048750cf721",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "dcaa3034-dc14-5442-9e25-21e62b8332c1",
+              "estado": "Confirmado",
+              "rubroId": "c7164e16-7ce4-5bee-829a-3d51939ad15f"
+            },
+            {
+              "id": "064c7786-bf77-5654-8c36-4d33ab389407",
+              "estado": "Confirmado",
+              "rubroId": "c7164e16-7ce4-5bee-829a-3d51939ad15f"
+            },
+            {
+              "id": "194a61f1-883e-518a-aa6a-ea6f78a384c6",
+              "estado": "Confirmado",
+              "rubroId": "c7164e16-7ce4-5bee-829a-3d51939ad15f"
+            },
+            {
+              "id": "6f4f2ccd-353b-58ff-9f6c-30861bf1932a",
+              "estado": "Propuesto",
+              "rubroId": "c7164e16-7ce4-5bee-829a-3d51939ad15f"
+            },
+            {
+              "id": "b6f55e0e-aa5d-5481-b481-8b1c38965028",
+              "estado": "Propuesto",
+              "rubroId": "c7164e16-7ce4-5bee-829a-3d51939ad15f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c50c20c3-f502-5c37-9ff3-c61669cad8b7",
+      "nombre": "ESAL Carga 46",
+      "usuarioId": "6bf082cc-f576-5869-9657-94bb3d3f1266",
+      "convenios": [
+        {
+          "id": "6fc1090d-6d0e-56b6-b3e2-b1a85c77eecd",
+          "nombre": "Convenio Carga 091",
+          "rubros": [
+            {
+              "id": "1eeb4bdd-b819-5477-b3f6-890eb376d80b",
+              "codigo": "MAT"
+            },
+            {
+              "id": "09222303-9ec3-5cce-8512-bdd3c893fb27",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "857f67f1-3b95-5bd0-a84e-eb3e8abbb2ce",
+              "estado": "Confirmado",
+              "rubroId": "1eeb4bdd-b819-5477-b3f6-890eb376d80b"
+            },
+            {
+              "id": "eedb6b74-ec32-5fa0-af96-4927c9b3cbc3",
+              "estado": "Confirmado",
+              "rubroId": "1eeb4bdd-b819-5477-b3f6-890eb376d80b"
+            },
+            {
+              "id": "742b8201-313f-5800-9841-07c1fdf3b132",
+              "estado": "Confirmado",
+              "rubroId": "1eeb4bdd-b819-5477-b3f6-890eb376d80b"
+            },
+            {
+              "id": "8d63e0f4-2380-5674-b56b-a2233f257a5e",
+              "estado": "Propuesto",
+              "rubroId": "1eeb4bdd-b819-5477-b3f6-890eb376d80b"
+            },
+            {
+              "id": "32a9fca3-c10a-5a69-8aa0-65897f6ec595",
+              "estado": "Propuesto",
+              "rubroId": "1eeb4bdd-b819-5477-b3f6-890eb376d80b"
+            }
+          ]
+        },
+        {
+          "id": "53693b7f-b424-5ad4-ae5b-69d6d33bb378",
+          "nombre": "Convenio Carga 092",
+          "rubros": [
+            {
+              "id": "f9c0f2e2-c6f1-5b88-a581-c946c8222085",
+              "codigo": "MAT"
+            },
+            {
+              "id": "37fc1084-6e9c-5d9a-a6f3-9202724f5c1d",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "31110a7e-0f7c-5d38-aa0f-3e794aea421b",
+              "estado": "Confirmado",
+              "rubroId": "f9c0f2e2-c6f1-5b88-a581-c946c8222085"
+            },
+            {
+              "id": "56f04a46-84dc-536f-9252-4bd920626469",
+              "estado": "Confirmado",
+              "rubroId": "f9c0f2e2-c6f1-5b88-a581-c946c8222085"
+            },
+            {
+              "id": "7d4cfb5c-d3bb-5708-b9fa-f07744c229bb",
+              "estado": "Confirmado",
+              "rubroId": "f9c0f2e2-c6f1-5b88-a581-c946c8222085"
+            },
+            {
+              "id": "8971d6e2-62e1-52ec-95f2-70f38f032ce3",
+              "estado": "Propuesto",
+              "rubroId": "f9c0f2e2-c6f1-5b88-a581-c946c8222085"
+            },
+            {
+              "id": "85d06775-9c4f-51e3-b039-b665048ceaab",
+              "estado": "Propuesto",
+              "rubroId": "f9c0f2e2-c6f1-5b88-a581-c946c8222085"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6b93c5a9-f7e8-5ad9-926a-17ee224cfe9f",
+      "nombre": "ESAL Carga 47",
+      "usuarioId": "f8ab572b-a41d-5dac-9674-eb1230872501",
+      "convenios": [
+        {
+          "id": "7aa833f1-08c1-5a00-aeab-ba113bc8b5a4",
+          "nombre": "Convenio Carga 093",
+          "rubros": [
+            {
+              "id": "b0e6f2e0-59fc-58d6-b4f0-9d65e104f683",
+              "codigo": "MAT"
+            },
+            {
+              "id": "09da6471-f4ed-54f1-a7cc-da5e9f5449bb",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "71ae3402-ca00-56ae-8b42-23188987487b",
+              "estado": "Confirmado",
+              "rubroId": "b0e6f2e0-59fc-58d6-b4f0-9d65e104f683"
+            },
+            {
+              "id": "eece068c-b1ce-5d03-a4cb-85b6ccc788b2",
+              "estado": "Confirmado",
+              "rubroId": "b0e6f2e0-59fc-58d6-b4f0-9d65e104f683"
+            },
+            {
+              "id": "783952c0-552d-5bdb-a5bd-184cf5610101",
+              "estado": "Confirmado",
+              "rubroId": "b0e6f2e0-59fc-58d6-b4f0-9d65e104f683"
+            },
+            {
+              "id": "3b1c47ce-c382-5c5e-bf21-0db5a3d25ff3",
+              "estado": "Propuesto",
+              "rubroId": "b0e6f2e0-59fc-58d6-b4f0-9d65e104f683"
+            },
+            {
+              "id": "4590312d-2cc9-5913-9dcc-5ad86bae7dbb",
+              "estado": "Propuesto",
+              "rubroId": "b0e6f2e0-59fc-58d6-b4f0-9d65e104f683"
+            }
+          ]
+        },
+        {
+          "id": "2403712f-ad33-55c8-807f-c3016f75cbca",
+          "nombre": "Convenio Carga 094",
+          "rubros": [
+            {
+              "id": "b83fc16c-87d8-5525-bfae-af2d0b70f4b0",
+              "codigo": "MAT"
+            },
+            {
+              "id": "ef15ea6f-931b-5c9f-98c9-8b051148d4cb",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "c8911a86-06ac-5f9b-8599-339a55918197",
+              "estado": "Confirmado",
+              "rubroId": "b83fc16c-87d8-5525-bfae-af2d0b70f4b0"
+            },
+            {
+              "id": "3ea0cdc3-12e3-532a-9363-aef94a8e88f4",
+              "estado": "Confirmado",
+              "rubroId": "b83fc16c-87d8-5525-bfae-af2d0b70f4b0"
+            },
+            {
+              "id": "1a5a5261-dddb-5a4d-a600-80c8677d2e68",
+              "estado": "Confirmado",
+              "rubroId": "b83fc16c-87d8-5525-bfae-af2d0b70f4b0"
+            },
+            {
+              "id": "fa9405f6-0ca5-551f-bd54-64b681f519a6",
+              "estado": "Propuesto",
+              "rubroId": "b83fc16c-87d8-5525-bfae-af2d0b70f4b0"
+            },
+            {
+              "id": "3bd9576b-fe46-5906-acf1-6f8091f4e229",
+              "estado": "Propuesto",
+              "rubroId": "b83fc16c-87d8-5525-bfae-af2d0b70f4b0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7bc6c58d-3992-5800-88b0-b7e1b9eed61a",
+      "nombre": "ESAL Carga 48",
+      "usuarioId": "8217a36c-e26d-5cc7-9158-a781d24fc1da",
+      "convenios": [
+        {
+          "id": "c3945915-45ed-5801-a400-7853d7b3a672",
+          "nombre": "Convenio Carga 095",
+          "rubros": [
+            {
+              "id": "258f03dc-a4c3-573a-9f0f-0d27c8f3e0cf",
+              "codigo": "MAT"
+            },
+            {
+              "id": "d917aac1-1647-5319-8a16-2b1a946dca90",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ae369f59-59a8-5cda-9baf-da6b9a72ce8d",
+              "estado": "Confirmado",
+              "rubroId": "258f03dc-a4c3-573a-9f0f-0d27c8f3e0cf"
+            },
+            {
+              "id": "3b6c8962-5447-5c3e-b745-c1b043df27ca",
+              "estado": "Confirmado",
+              "rubroId": "258f03dc-a4c3-573a-9f0f-0d27c8f3e0cf"
+            },
+            {
+              "id": "24bf8b2d-89f6-5a06-b6f8-698b0663ae01",
+              "estado": "Confirmado",
+              "rubroId": "258f03dc-a4c3-573a-9f0f-0d27c8f3e0cf"
+            },
+            {
+              "id": "948ed55b-4dff-578d-b55e-8f369cf574f7",
+              "estado": "Propuesto",
+              "rubroId": "258f03dc-a4c3-573a-9f0f-0d27c8f3e0cf"
+            },
+            {
+              "id": "49cec069-142f-5118-95a8-fda9036d1f30",
+              "estado": "Propuesto",
+              "rubroId": "258f03dc-a4c3-573a-9f0f-0d27c8f3e0cf"
+            }
+          ]
+        },
+        {
+          "id": "db53cf00-2363-5df7-b97d-0aebb7738026",
+          "nombre": "Convenio Carga 096",
+          "rubros": [
+            {
+              "id": "1fbf749d-8768-5a6f-8929-6cae948cec59",
+              "codigo": "MAT"
+            },
+            {
+              "id": "f61d1c8d-75cd-5699-ba44-e1395935c828",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "a4ea7b92-9a38-5eec-b28c-1ec05854e36e",
+              "estado": "Confirmado",
+              "rubroId": "1fbf749d-8768-5a6f-8929-6cae948cec59"
+            },
+            {
+              "id": "38cbfac1-7fd2-5a19-b6da-0d030b387e35",
+              "estado": "Confirmado",
+              "rubroId": "1fbf749d-8768-5a6f-8929-6cae948cec59"
+            },
+            {
+              "id": "dea33c03-12ee-5169-87f5-68a970cce6eb",
+              "estado": "Confirmado",
+              "rubroId": "1fbf749d-8768-5a6f-8929-6cae948cec59"
+            },
+            {
+              "id": "b9fcd992-e1be-5518-b0f8-145311f0c5ba",
+              "estado": "Propuesto",
+              "rubroId": "1fbf749d-8768-5a6f-8929-6cae948cec59"
+            },
+            {
+              "id": "5b9881a3-23e7-5c22-a9ae-d0ac3158fed2",
+              "estado": "Propuesto",
+              "rubroId": "1fbf749d-8768-5a6f-8929-6cae948cec59"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "697eebb5-4c85-5b9e-ac25-3aa9781daf2a",
+      "nombre": "ESAL Carga 49",
+      "usuarioId": "9aa50f61-6ed8-5aee-8d49-4c3e21ee1651",
+      "convenios": [
+        {
+          "id": "e5740b4a-90ca-5389-8c4f-882b80953aae",
+          "nombre": "Convenio Carga 097",
+          "rubros": [
+            {
+              "id": "28db689c-0199-5a6d-82b1-902a64f72f6e",
+              "codigo": "MAT"
+            },
+            {
+              "id": "01d9f340-f114-5cd6-8f20-abdb35318492",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "4fcd7032-7af9-51f4-ae88-6f11f401648d",
+              "estado": "Confirmado",
+              "rubroId": "28db689c-0199-5a6d-82b1-902a64f72f6e"
+            },
+            {
+              "id": "f49b4101-3408-5138-94e0-a9a068d4d99e",
+              "estado": "Confirmado",
+              "rubroId": "28db689c-0199-5a6d-82b1-902a64f72f6e"
+            },
+            {
+              "id": "1ab25f59-0d73-5192-8fe2-4bf36e748a3e",
+              "estado": "Confirmado",
+              "rubroId": "28db689c-0199-5a6d-82b1-902a64f72f6e"
+            },
+            {
+              "id": "12d2a61b-599c-59bb-acca-5c9995cf37e2",
+              "estado": "Propuesto",
+              "rubroId": "28db689c-0199-5a6d-82b1-902a64f72f6e"
+            },
+            {
+              "id": "ea27ad22-ae2b-53b4-b836-81d8d25f6229",
+              "estado": "Propuesto",
+              "rubroId": "28db689c-0199-5a6d-82b1-902a64f72f6e"
+            }
+          ]
+        },
+        {
+          "id": "704cfd6f-7dab-5ff5-b0c2-a4eb02691558",
+          "nombre": "Convenio Carga 098",
+          "rubros": [
+            {
+              "id": "af3317dd-7db3-58cb-97cb-f2b3e2a31a2a",
+              "codigo": "MAT"
+            },
+            {
+              "id": "ab27068e-d8fa-5fde-a214-bae8402efa1f",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "f020f1b4-c9e7-5e75-98ad-6347cd489ca7",
+              "estado": "Confirmado",
+              "rubroId": "af3317dd-7db3-58cb-97cb-f2b3e2a31a2a"
+            },
+            {
+              "id": "e0bf68e7-3e90-5b88-85ec-20aca175d537",
+              "estado": "Confirmado",
+              "rubroId": "af3317dd-7db3-58cb-97cb-f2b3e2a31a2a"
+            },
+            {
+              "id": "3bf31b1d-4bc3-5808-9371-8118e0f3e76d",
+              "estado": "Confirmado",
+              "rubroId": "af3317dd-7db3-58cb-97cb-f2b3e2a31a2a"
+            },
+            {
+              "id": "0c7a2258-489b-56d0-987a-ca7e79448a6a",
+              "estado": "Propuesto",
+              "rubroId": "af3317dd-7db3-58cb-97cb-f2b3e2a31a2a"
+            },
+            {
+              "id": "4c818103-31c3-503f-b67d-48cc7e7c148c",
+              "estado": "Propuesto",
+              "rubroId": "af3317dd-7db3-58cb-97cb-f2b3e2a31a2a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "250ef03f-5238-5776-bfc4-2b72e8454ff2",
+      "nombre": "ESAL Carga 50",
+      "usuarioId": "bc920873-000b-5faf-9796-9f58f0489619",
+      "convenios": [
+        {
+          "id": "63eda08c-65a8-5259-8968-a36c7084c6c7",
+          "nombre": "Convenio Carga 099",
+          "rubros": [
+            {
+              "id": "17b360be-5170-5100-acc3-2d2e44052c98",
+              "codigo": "MAT"
+            },
+            {
+              "id": "d298dd20-1262-5db8-aaaa-08d22ceabd83",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "9bd38755-67bd-5ea3-8442-97b472012629",
+              "estado": "Confirmado",
+              "rubroId": "17b360be-5170-5100-acc3-2d2e44052c98"
+            },
+            {
+              "id": "66f78a1c-8919-5f33-a3ee-9db25977c38b",
+              "estado": "Confirmado",
+              "rubroId": "17b360be-5170-5100-acc3-2d2e44052c98"
+            },
+            {
+              "id": "fd137df6-4b7e-5cde-a215-3157a9c320e0",
+              "estado": "Confirmado",
+              "rubroId": "17b360be-5170-5100-acc3-2d2e44052c98"
+            },
+            {
+              "id": "5d49c3a8-598c-5697-be0d-daccd110c587",
+              "estado": "Propuesto",
+              "rubroId": "17b360be-5170-5100-acc3-2d2e44052c98"
+            },
+            {
+              "id": "430b3f66-a1be-55b4-b5f2-a78eccaa149a",
+              "estado": "Propuesto",
+              "rubroId": "17b360be-5170-5100-acc3-2d2e44052c98"
+            }
+          ]
+        },
+        {
+          "id": "4ab8d408-643c-5020-8568-a6aa00070c5b",
+          "nombre": "Convenio Carga 100",
+          "rubros": [
+            {
+              "id": "95a02c0f-e27a-5e1a-94d7-868b9fbb229d",
+              "codigo": "MAT"
+            },
+            {
+              "id": "c1bd6c5c-78ee-59a1-a123-5c7b62a20e98",
+              "codigo": "TRA"
+            }
+          ],
+          "gastos": [
+            {
+              "id": "ab56c9d9-2acb-5ae3-b4a0-28a5b7c50de5",
+              "estado": "Confirmado",
+              "rubroId": "95a02c0f-e27a-5e1a-94d7-868b9fbb229d"
+            },
+            {
+              "id": "3977ec57-fa2f-59c4-8d9e-8fb7bbddb441",
+              "estado": "Confirmado",
+              "rubroId": "95a02c0f-e27a-5e1a-94d7-868b9fbb229d"
+            },
+            {
+              "id": "a359f00c-8820-5ed2-9fab-91ead21ef4ea",
+              "estado": "Confirmado",
+              "rubroId": "95a02c0f-e27a-5e1a-94d7-868b9fbb229d"
+            },
+            {
+              "id": "6144a0bd-0bac-5103-a52c-5b756dca5ba5",
+              "estado": "Propuesto",
+              "rubroId": "95a02c0f-e27a-5e1a-94d7-868b9fbb229d"
+            },
+            {
+              "id": "6c971ad5-2acb-5b5f-82aa-1e904d4618ec",
+              "estado": "Propuesto",
+              "rubroId": "95a02c0f-e27a-5e1a-94d7-868b9fbb229d"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "generadoAt": "2026-12-07T18:34:05.676225+00:00",
+  "fechaSoporte": "2026-06-15"
+}

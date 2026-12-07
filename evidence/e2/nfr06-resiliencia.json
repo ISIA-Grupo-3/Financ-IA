@@ -1,0 +1,41 @@
+{
+  "inicio": "2026-12-07T18:39:51.649788+00:00",
+  "esperas_reintento_solicitadas_segundos": [
+    1.0,
+    2.0,
+    4.0
+  ],
+  "esperas_reales_entre_intentos_segundos": [
+    1.009,
+    2.015,
+    4.007,
+    0.001
+  ],
+  "marcas_tiempo_relativas_segundos": [
+    0.0,
+    1.009,
+    3.024,
+    7.031,
+    7.032,
+    7.033
+  ],
+  "llamadas_primera_operacion": 4,
+  "duracion_primera_operacion_segundos": 7.031,
+  "llamadas_despues_segunda_operacion": 5,
+  "duracion_segunda_operacion_segundos": 0.001,
+  "circuito_abierto": true,
+  "fallos_en_ventana": 5,
+  "circuito_abierto_restante_segundos": 29.998,
+  "aviso_circuito_abierto_ms": 1.115,
+  "eventos_evidencia": 6,
+  "resultados": [
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "circuito_abierto"
+  ],
+  "evidencia": "evidence\\e2\\llm-calls.jsonl",
+  "json": "evidence\\e2\\nfr06-resiliencia.json"
+}

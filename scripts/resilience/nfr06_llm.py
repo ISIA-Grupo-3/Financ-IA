@@ -12,10 +12,12 @@ Deja cada intento en `evidence/e2/llm-calls.jsonl` y verifica:
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 _RAIZ = Path(__file__).resolve().parents[2]
@@ -67,7 +69,7 @@ class Proveedor503:
         )
 
 
-async def main() -> dict:
+async def main(json_out: Path | None = None) -> dict:
     raiz = Path(__file__).resolve().parents[2]
     evidencia = raiz / "evidence" / "e2" / "llm-calls.jsonl"
     cache = raiz / ".cache" / "nfr06"
@@ -121,28 +123,74 @@ async def main() -> dict:
         json.loads(linea)
         for linea in evidencia.read_text(encoding="utf-8").splitlines()
     ]
+    marcas = [datetime.fromisoformat(linea["ts"]) for linea in lineas]
+    inicio_traza = marcas[0] if marcas else None
+    relativas = (
+        [round((marca - inicio_traza).total_seconds(), 3) for marca in marcas]
+        if inicio_traza is not None
+        else []
+    )
+    ahora = time.monotonic()
+    restante = (
+        round(estado.abierto_hasta - ahora, 3)
+        if estado.abierto_hasta is not None
+        else None
+    )
     resumen = {
-        "esperas_reintento_segundos": esperas,
+        "inicio": datetime.now(UTC).isoformat(),
+        "esperas_reintento_solicitadas_segundos": esperas,
+        "esperas_reales_entre_intentos_segundos": [
+            round(relativas[i] - relativas[i - 1], 3)
+            for i in range(1, min(len(relativas), 5))
+        ],
+        "marcas_tiempo_relativas_segundos": relativas,
         "llamadas_primera_operacion": llamadas_primera,
         "duracion_primera_operacion_segundos": round(primera_duracion, 3),
         "llamadas_despues_segunda_operacion": llamadas_segunda,
         "duracion_segunda_operacion_segundos": round(segunda_duracion, 3),
         "circuito_abierto": estado.abierto,
         "fallos_en_ventana": estado.fallos_en_ventana,
+        "circuito_abierto_restante_segundos": restante,
         "aviso_circuito_abierto_ms": round(aviso_ms, 3),
         "eventos_evidencia": len(lineas),
         "resultados": [linea["resultado"] for linea in lineas],
         "evidencia": str(evidencia.relative_to(raiz)),
     }
+    if json_out is not None:
+        try:
+            resumen["json"] = str(json_out.resolve().relative_to(raiz))
+        except ValueError:
+            resumen["json"] = str(json_out)
+        json_out.parent.mkdir(parents=True, exist_ok=True)
+        json_out.write_text(
+            json.dumps(resumen, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     print(json.dumps(resumen, ensure_ascii=False, indent=2))
     return resumen
 
 
-if __name__ == "__main__":
-    resultado = asyncio.run(main())
-    assert resultado["esperas_reintento_segundos"] == [1.0, 2.0, 4.0]
+def _cli() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--json-out",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[2]
+            / "evidence"
+            / "e2"
+            / "nfr06-resiliencia.json"
+        ),
+    )
+    args = parser.parse_args()
+    resultado = asyncio.run(main(args.json_out))
+    assert resultado["esperas_reintento_solicitadas_segundos"] == [1.0, 2.0, 4.0]
     assert resultado["llamadas_primera_operacion"] == 4
     assert resultado["llamadas_despues_segunda_operacion"] == 5
     assert resultado["circuito_abierto"] is True
     assert resultado["fallos_en_ventana"] >= 5
     assert resultado["aviso_circuito_abierto_ms"] < 1000
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

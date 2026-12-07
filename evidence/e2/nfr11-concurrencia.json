@@ -1,0 +1,366 @@
+{
+  "inicio": "2026-12-07T18:35:21.460246+00:00",
+  "baseUrl": "http://127.0.0.1:8000",
+  "organizacionId": "5ff0fef0-565b-4282-8791-5444a4669fe4",
+  "convenioId": "1d8cc812-f560-4a79-8120-7fdbcab3213c",
+  "rubroId": "42ae19d8-7a2b-4a59-bbf2-90fc3a986e26",
+  "configuracion": {
+    "confirmacionesSimultaneas": 50,
+    "saldoPara": 10,
+    "valorGasto": "100000.00",
+    "topeRubro": "1000000.00"
+  },
+  "duracionTotalS": 0.794,
+  "skewInicioMs": 25.565,
+  "aceptadas": 10,
+  "rechazadas": 40,
+  "codigos": {
+    "null": 10,
+    "SOBRE_EJECUCION": 40
+  },
+  "latenciaMs": {
+    "p50": 420.19,
+    "p95": 644.24,
+    "p99": 662.5,
+    "max": 662.5
+  },
+  "saldoFinal": {
+    "convenioId": "1d8cc812-f560-4a79-8120-7fdbcab3213c",
+    "rubroId": "42ae19d8-7a2b-4a59-bbf2-90fc3a986e26",
+    "codigo": "MAT",
+    "nombre": "Materiales",
+    "tope": "1000000.00",
+    "ejecutado": "1000000.00",
+    "saldoDisponible": "0.00",
+    "ejecutadoAdministrativo": "0.00",
+    "limiteAdministrativo": "100000.00",
+    "vigenciaInicio": "2026-01-01",
+    "vigenciaFin": "2026-12-31",
+    "version": 10
+  },
+  "conteos": {
+    "eventosGastoConfirmado": 10,
+    "auditoriasConfirmacion": 10
+  },
+  "asserts": {
+    "aceptadas10": true,
+    "rechazadas40": true,
+    "todasRechazadas409": true,
+    "todasSobreEjecucion": true,
+    "saldoFinalCero": true,
+    "ejecutadoIgualTope": true,
+    "version10": true,
+    "eventos10": true,
+    "auditorias10": true,
+    "sin5xx": true
+  },
+  "muestraRechazo": {
+    "indice": 10,
+    "estado": 409,
+    "latenciaMs": 275.9424000105355,
+    "codigo": "SOBRE_EJECUCION",
+    "detalle": "El Rubro MAT solo tiene 0.00 disponible; se intentó ejecutar 100000.00"
+  },
+  "respuestas": [
+    {
+      "indice": 0,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 105.66
+    },
+    {
+      "indice": 1,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 118.13
+    },
+    {
+      "indice": 2,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 128.12
+    },
+    {
+      "indice": 3,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 145.33
+    },
+    {
+      "indice": 4,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 165.6
+    },
+    {
+      "indice": 5,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 186.98
+    },
+    {
+      "indice": 6,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 206.62
+    },
+    {
+      "indice": 7,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 225.06
+    },
+    {
+      "indice": 8,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 240.85
+    },
+    {
+      "indice": 9,
+      "estado": 200,
+      "codigo": null,
+      "latenciaMs": 263.91
+    },
+    {
+      "indice": 10,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 275.94
+    },
+    {
+      "indice": 11,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 285.82
+    },
+    {
+      "indice": 12,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 296.85
+    },
+    {
+      "indice": 13,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 304.21
+    },
+    {
+      "indice": 14,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 314.42
+    },
+    {
+      "indice": 15,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 325.15
+    },
+    {
+      "indice": 16,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 337.08
+    },
+    {
+      "indice": 17,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 348.16
+    },
+    {
+      "indice": 18,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 357.57
+    },
+    {
+      "indice": 19,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 367.94
+    },
+    {
+      "indice": 20,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 378.01
+    },
+    {
+      "indice": 21,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 388.96
+    },
+    {
+      "indice": 22,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 400.69
+    },
+    {
+      "indice": 23,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 409.65
+    },
+    {
+      "indice": 24,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 420.19
+    },
+    {
+      "indice": 25,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 432.43
+    },
+    {
+      "indice": 26,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 444.34
+    },
+    {
+      "indice": 27,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 455.63
+    },
+    {
+      "indice": 28,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 463.32
+    },
+    {
+      "indice": 29,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 474.52
+    },
+    {
+      "indice": 30,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 485.86
+    },
+    {
+      "indice": 31,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 497.27
+    },
+    {
+      "indice": 32,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 508.68
+    },
+    {
+      "indice": 33,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 520.84
+    },
+    {
+      "indice": 34,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 534.56
+    },
+    {
+      "indice": 35,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 546.69
+    },
+    {
+      "indice": 36,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 556.51
+    },
+    {
+      "indice": 37,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 564.42
+    },
+    {
+      "indice": 38,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 572.7
+    },
+    {
+      "indice": 39,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 576.08
+    },
+    {
+      "indice": 40,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 585.18
+    },
+    {
+      "indice": 41,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 595.61
+    },
+    {
+      "indice": 42,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 603.92
+    },
+    {
+      "indice": 43,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 614.3
+    },
+    {
+      "indice": 44,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 620.7
+    },
+    {
+      "indice": 45,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 626.92
+    },
+    {
+      "indice": 46,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 633.82
+    },
+    {
+      "indice": 47,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 644.24
+    },
+    {
+      "indice": 48,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 662.5
+    },
+    {
+      "indice": 49,
+      "estado": 409,
+      "codigo": "SOBRE_EJECUCION",
+      "latenciaMs": 651.82
+    }
+  ]
+}
