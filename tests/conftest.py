@@ -42,8 +42,11 @@ def _database_url_de_pruebas() -> str:
 
 os.environ["DATABASE_URL"] = _database_url_de_pruebas()
 os.environ.setdefault("FINANCIA_SERVICE_TOKEN", "test-service-token")
-os.environ.setdefault("GEMINI_MODEL", "gemini-2.5-flash")
+os.environ.setdefault("GEMINI_MODEL", "gemini-3.5-flash-lite")
 os.environ.setdefault("LLM_MODE", "simulated")
+os.environ.setdefault("EMBEDDING_MODE", "simulated")
+os.environ.setdefault("EMBEDDING_MODEL", "gemini-embedding-001")
+os.environ.setdefault("EMBEDDING_DIMENSIONS", "768")
 os.environ.setdefault(
     "LLM_CACHE_DIR",
     str(Path(tempfile.gettempdir()) / "financia-llm-cache-tests"),

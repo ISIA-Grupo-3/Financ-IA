@@ -21,6 +21,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-03 | Esqueleto ejecutable C3: estructura, settings, logging JSON, Problem Details, `/health`, `/ready` y Compose | La misión pedía `/health` y `/ready`, pero el contrato, `plan.md` y `tasks.md` T020 definían `/api/v1/salud` y `/api/v1/listo`; no existía `.env`; la sonda de pgvector no estaba especificada | Se preguntó y se acordó implementar `/health` y `/ready` en la raíz, añadirlos al OpenAPI y dejar `/salud`/`listo` para T020; `.env` local ignorado y pruebas sin credenciales versionadas | 4/4 contenedores `healthy`, 3/3 pruebas, `rtm-audit` 0 errores |
 | PL-04 | Modelo de dominio DDD, persistencia async, puertos/repositorios, seed y pruebas de C4 | `registrar_ejecucion(rubro, valor)` no podía cumplir INV-CON-03 sin la fecha del Soporte; el NIT 900.123.456-6 solo valida con pesos de izquierda a derecha; `Gasto.anular` no puede mutar Convenio por ser otro agregado; `create_all` no crea esquemas | Se añadió `fecha_soporte` obligatoria y `es_administrativo`; se fijó el algoritmo del DV y se probó; la anulación emite evento y el caso de uso libera el saldo; `crear_esquema` crea los siete esquemas y pgvector | 43/43 pruebas, 19 tablas en `\dt`, seed con saldos coherentes, `ruff` limpio y `rtm-audit` 0 errores |
 | PL-05 | API C5 de donantes, convenios, gastos, confirmación, anulación y auditoría | "Crear desde soporte ya cargado" no define una ruta distinta del multipart de `POST /gastos`; NFR-11 exige exactamente 10/40 con 50 concurrentes mientras AD-06 fija 3 reintentos; la auditoría debía ser middleware y a la vez transaccional | Se respetó el contrato multipart; el middleware serializa mutaciones por organización y es dueño de la sesión/commit, con `version` optimista y 3 reintentos para conflicto entre procesos; el agente recibe solo lectura y `gastos:propose` | `pytest -q` 67 passed; concurrencia 10 aceptadas/40 `SOBRE_EJECUCION`; `ruff` limpio; `rtm-audit` 0 errores; `/docs` 200 con 13 rutas |
+| PL-07 | Consulta normativa C7 con corpus versionado, citas verificables y SinFundamento | La misión pedía `POST /asistente/consulta` y un umbral configurable; el contrato fija `POST /consultas-normativas` y el umbral exacto 0,750; `text-embedding-004` devuelve 404 en la cuenta; `corpus_fragmentos` no existe en `data-model.md` | Se preguntó y se acordó respetar el contrato y la invariante; la configurabilidad se prueba parametrizando el recuperador; se usó `gemini-embedding-001` con 768 dimensiones y `normativa.fragmentos`; la página se conserva en `seccion` | `pytest -q` 96 passed/1 skipped; ingesta real de 3 documentos y reingesta idempotente; 9 consultas reales con cita y P95 4.285,42 ms; 4 preguntas fuera del corpus SinFundamento; `ruff` limpio; `rtm-audit` 0 errores |
 
 ## 2. Sesiones
 
@@ -327,6 +328,66 @@ con un verificador determinista externo y el resultado real se guarda en
   `tests/integration/test_c6_{soportes_propuesta,llm_real}.py`,
   `tests/fixtures/soportes/*`,
   `evidence/e2/{pl-06-c6-llm.md,llm-calls.jsonl}` y esta entrada.
+
+**PL-07 — Consulta normativa con citas verificables (C7)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA)
+- **Técnica:** contexto anclado en la fuente de verdad + puerto/adaptadores
+  (embeddings y LLM) + TDD con recuperación léxica determinista y corrida real
+  contra Google AI Studio.
+- **Prompt (resumen):**
+  > "Implementa C7: corpus versionado con apartes del Estatuto Tributario
+  > (arts. 19, 356-2, 356-3 y 364-5) y una guía DIAN; ingesta idempotente con
+  > chunking por artículo, embeddings de Google AI Studio y tabla pgvector;
+  > degradación registrada a búsqueda léxica si el embedding falla; recuperación
+  > con umbral 0,75, SinFundamento sin conclusión y citas con documento, versión
+  > y artículo; versionado que conserva la versión citada; endpoint con
+  > streaming opcional apagado por defecto y latencia por etapa; 10 preguntas
+  > dentro, 4 fuera y prueba de umbral configurable. Corre `pytest -q`, tres
+  > consultas reales con citas y pega el P95."
+- **Qué falló o quedó ambiguo:** (1) la misión pedía
+  `POST /asistente/consulta`, pero el OpenAPI, `plan.md`, `data-model.md` y la
+  herramienta MCP fijaban `POST /consultas-normativas`; (2) la misión pedía un
+  umbral configurable, mientras INV-NOR-01, el `CHECK umbral_relevancia = 0.750`
+  y `RAG_UMBRAL` lo fijan exacto; (3) `text-embedding-004` (T094) ya no existe
+  en Google AI Studio; (4) la misión habla de `corpus_fragmentos` y de página,
+  pero el modelo solo tiene `normativa.fragmentos` y `seccion`; (5) el corpus
+  oficial no está en el repositorio y hubo que curar texto público real.
+- **Refinamiento:** se preguntó y se acordó respetar el contrato
+  `/consultas-normativas` y la invariante 0,750. La prueba de configurabilidad
+  parametriza `seleccionar_por_umbral` (0,75 vs 0,90) sin alterar la Consulta
+  emitida. Se usó `gemini-embedding-001` con 768 dimensiones, verificado contra
+  la API real, y `EmbeddingProvider` con adaptador real y modo simulado que
+  fuerza la degradación léxica registrada. Se reutilizó `normativa.fragmentos`
+  con `vector(768)` e índice HNSW; la página se guarda como `…; p. N` dentro de
+  `seccion`. El corpus se curó desde `estatuto.co` y la compilación oficial de
+  la DIAN (Resolución 227 de 2025, Capítulo 6), con SHA-256 y versión por
+  documento. El streaming se declaró primero en el OpenAPI
+  (`ConsultaNormativaCreate.stream`, `text/event-stream`) y quedó apagado por
+  defecto.
+- **Verificación:** `pytest -q` → **96 passed, 1 skipped, 1 warning**;
+  `ruff check src tests scripts` → **All checks passed**; `rtm-audit --write` →
+  **0 errores**, 15 RF + 11 NFR, 42 escenarios, 100 % de cobertura; ingesta real
+  → **3 documentos, 8 fragmentos, degradado=False** y segunda corrida
+  **0 nuevos / 3 omitidos**; corrida real de 3 preguntas × 3 repeticiones →
+  **9/9 Fundamentadas con Cita**, P95 total **3.753,06 ms**, P95 recuperación
+  **1.433,51 ms**, P95 generación **2.851,91 ms**; 4 preguntas fuera del corpus
+  con embeddings reales → **SinFundamento, 0 citas**, mejor puntaje ≤ 0,6835.
+  Evidencia en `evidence/e2/{pl-07-c7-rag.md,pl-07-consultas.json,pl-07-fuera-corpus.json}`.
+- **Artefacto:** `corpus/{README.md,estatuto_tributario_art_19.md,estatuto_tributario_arts_356-2_356-3_364-5.md,guia_dian_sie_rte.md}`,
+  `prompts/normativa_v1.md`, `scripts/{ingest_corpus.py,rag/consultas_demo.py}`,
+  `src/financia/contexts/asesoria_normativa/application/{ports,lexico,rag_errors,indexar_corpus,responder_consulta}.py`,
+  `src/financia/contexts/asesoria_normativa/infrastructure/{corpus_loader,embeddings,rag_repository,generacion,normativa_prompt,repositories}.py`,
+  `src/financia/api/{app,composition,deps,serializers}.py`,
+  `src/financia/api/routers/normativa.py`,
+  `src/financia/api/schemas/normativa.py`,
+  `src/financia/shared/infrastructure/config.py`,
+  `specs/007-prototipo-financia/contracts/openapi.yaml`,
+  `tests/{unit,integration}/test_c7_*.py`,
+  `tests/integration/c7_helpers.py`,
+  `tests/fixtures/preguntas_normativas.py`,
+  `evidence/e2/pl-07-*` y esta entrada.
 
 ---
 

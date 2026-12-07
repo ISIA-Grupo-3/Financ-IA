@@ -926,7 +926,7 @@ paths:
                     estadoRespuesta: Fundamentada
                     umbralRelevancia: 0.75
                     mejorPuntaje: 0.9
-                    modelo: gemini-2.5-flash
+                    modelo: gemini-3.5-flash-lite
                     citas:
                       - id: 6b2c3d4e-0000-0000-0000-000000000001
                         documentoFuenteId: 7c3d4e5f-0000-0000-0000-000000000001
@@ -946,9 +946,16 @@ paths:
                     estadoRespuesta: SinFundamento
                     umbralRelevancia: 0.75
                     mejorPuntaje: 0.6
-                    modelo: gemini-2.5-flash
+                    modelo: gemini-3.5-flash-lite
                     citas: []
                     createdAt: '2026-12-06T10:01:00Z'
+            text/event-stream:
+              schema:
+                type: string
+              description: >-
+                Solo si `stream=true`: eventos `etapa` con la latencia de
+                recuperación y de generación, y evento `final` con la
+                ConsultaNormativa serializada.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1910,6 +1917,13 @@ components:
           type: string
           minLength: 1
           maxLength: 1000
+        stream:
+          type: boolean
+          default: false
+          description: >-
+            Si es `true`, la respuesta se entrega como Server-Sent Events con
+            las etapas recuperación y generación y el evento final. Por defecto
+            es `false` y la respuesta es JSON.
     Cita:
       type: object
       required:

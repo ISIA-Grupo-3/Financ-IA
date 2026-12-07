@@ -6,13 +6,14 @@ sección, fragmento y puntaje. INV-NOR-01 exige puntaje > 0,75.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from uuid import UUID
 
 from financia.contexts.asesoria_normativa.domain.relevancia import (
     validar_puntaje_cita,
 )
+from financia.shared.domain.ids import nuevo_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +27,8 @@ class Cita:
     puntaje: Decimal
     articulo: str | None = None
     seccion: str | None = None
+    id: UUID = field(default_factory=nuevo_id)
+    titulo_documento: str = ""
 
     def __post_init__(self) -> None:
         if self.version_documento < 1:

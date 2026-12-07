@@ -14,6 +14,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _NIVELES_LOG = {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}
 _MODOS_LLM = {"gemini", "simulated"}
+_MODOS_EMBEDDING = {"gemini", "simulated"}
 _UMBRAL_RAG = Decimal("0.75")
 
 
@@ -29,7 +30,12 @@ class Settings(BaseSettings):
 
     database_url: str = Field(..., min_length=1)
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = Field(default="gemini-2.5-flash", min_length=1)
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1)
+    embedding_model: str = Field(
+        default="gemini-embedding-001", min_length=1
+    )
+    embedding_dimensions: int = Field(default=768, gt=0)
+    embedding_mode: str = "gemini"
     llm_mode: str = "gemini"
     llm_timeout_seconds: float = Field(default=12.0, gt=0)
     llm_cache_dir: str = Field(default=".cache/llm", min_length=1)
@@ -51,6 +57,29 @@ class Settings(BaseSettings):
                 f"LLM_MODE debe ser uno de {sorted(_MODOS_LLM)}"
             )
         return normalizado
+
+    @field_validator("embedding_mode")
+    @classmethod
+    def _validar_embedding_mode(cls, valor: str) -> str:
+        normalizado = valor.strip().lower()
+        if not normalizado:
+            return "gemini"
+        if normalizado not in _MODOS_EMBEDDING:
+            raise ValueError(
+                "EMBEDDING_MODE debe ser uno de "
+                f"{sorted(_MODOS_EMBEDDING)}"
+            )
+        return normalizado
+
+    @field_validator("embedding_dimensions")
+    @classmethod
+    def _validar_dimensiones(cls, valor: int) -> int:
+        if valor != 768:
+            raise ValueError(
+                "EMBEDDING_DIMENSIONS debe ser 768 para coincidir con "
+                "normativa.fragmentos.embedding"
+            )
+        return valor
 
     @field_validator("database_url")
     @classmethod

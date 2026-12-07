@@ -17,6 +17,12 @@ from uuid import UUID
 from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from financia.contexts.asesoria_normativa.application.ports import (
+    EmbeddingProvider,
+)
+from financia.contexts.asesoria_normativa.application.ports import (
+    LLMProvider as NormativaLLMProvider,
+)
 from financia.contexts.asistencia_ia.application.ports import LLMProvider
 from financia.contexts.identidad_auditoria.domain.registro_auditoria import (
     ActorTipo,
@@ -208,9 +214,41 @@ async def obtener_llm_provider(request: Request) -> LLMProvider:
     return provider
 
 
+async def obtener_embedding_provider(request: Request) -> EmbeddingProvider:
+    """Proveedor de embeddings del proceso, creado perezosamente."""
+
+    provider = getattr(request.app.state, "embedding_provider", None)
+    if provider is None:
+        from financia.api.composition import crear_embedding_provider
+
+        provider = crear_embedding_provider(get_settings())
+        request.app.state.embedding_provider = provider
+    return provider
+
+
+async def obtener_generador_normativo(
+    request: Request,
+) -> NormativaLLMProvider:
+    """Generador de respuestas normativas del proceso."""
+
+    provider = getattr(request.app.state, "llm_normativo", None)
+    if provider is None:
+        from financia.api.composition import crear_generador_normativo
+
+        provider = crear_generador_normativo(get_settings())
+        request.app.state.llm_normativo = provider
+    return provider
+
+
 ActorDependencia = Annotated[Actor, Depends(obtener_actor)]
 SesionDependencia = Annotated[AsyncSession, Depends(obtener_sesion)]
 LLMDependencia = Annotated[LLMProvider, Depends(obtener_llm_provider)]
+EmbeddingDependencia = Annotated[
+    EmbeddingProvider, Depends(obtener_embedding_provider)
+]
+GeneradorNormativoDependencia = Annotated[
+    NormativaLLMProvider, Depends(obtener_generador_normativo)
+]
 IdempotencyKey = Annotated[
     str | None,
     Header(alias="Idempotency-Key", min_length=1, max_length=100),

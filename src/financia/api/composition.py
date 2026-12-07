@@ -15,6 +15,18 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from financia.contexts.asesoria_normativa.application.ports import (
+    EmbeddingProvider,
+    LLMProvider,
+)
+from financia.contexts.asesoria_normativa.infrastructure.embeddings import (
+    GeminiEmbeddingAdapter,
+    SimulatedEmbeddingAdapter,
+)
+from financia.contexts.asesoria_normativa.infrastructure.generacion import (
+    GeminiLLMAdapter,
+    SimulatedLLMAdapter,
+)
 from financia.contexts.asistencia_ia.application.llm_contracts import (
     SolicitudExtraccion,
 )
@@ -280,6 +292,42 @@ def crear_llm_provider(settings: Settings) -> ResilientProvider:
         proveedor=base,
         cache=ExtractionCache(settings.llm_cache_dir),
         logger=logger,
+        timeout_segundos=settings.llm_timeout_seconds,
+    )
+
+
+def crear_embedding_provider(settings: Settings) -> EmbeddingProvider:
+    """Selecciona embeddings reales o el modo sin red que degrada a léxico."""
+
+    if settings.embedding_mode == "simulated":
+        return SimulatedEmbeddingAdapter(
+            modelo=settings.embedding_model,
+            dimensiones=settings.embedding_dimensions,
+        )
+    return GeminiEmbeddingAdapter(
+        api_key=(
+            settings.gemini_api_key.get_secret_value()
+            if settings.gemini_api_key is not None
+            else None
+        ),
+        modelo=settings.embedding_model,
+        dimensiones=settings.embedding_dimensions,
+        timeout_segundos=settings.llm_timeout_seconds,
+    )
+
+
+def crear_generador_normativo(settings: Settings) -> LLMProvider:
+    """Selecciona Gemini o la respuesta extractiva determinista."""
+
+    if settings.llm_mode == "simulated":
+        return SimulatedLLMAdapter()
+    return GeminiLLMAdapter(
+        api_key=(
+            settings.gemini_api_key.get_secret_value()
+            if settings.gemini_api_key is not None
+            else None
+        ),
+        modelo=settings.gemini_model,
         timeout_segundos=settings.llm_timeout_seconds,
     )
 

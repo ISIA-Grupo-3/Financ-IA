@@ -21,6 +21,11 @@ from financia.api.schemas.gastos import (
     PropuestaExtraccionOut,
     SoporteMetaOut,
 )
+from financia.api.schemas.normativa import CitaOut, ConsultaNormativaOut
+from financia.contexts.asesoria_normativa.domain.cita import Cita
+from financia.contexts.asesoria_normativa.domain.consulta_normativa import (
+    ConsultaNormativa,
+)
 from financia.contexts.asistencia_ia.domain.campo_extraido import (
     UMBRAL_REVISION,
 )
@@ -198,6 +203,40 @@ async def gasto_out(session: AsyncSession, gasto: Gasto) -> GastoOut:
         propuesta=await _propuesta(
             session, gasto.organizacion_id, gasto.propuesta_id
         ),
+    )
+
+
+def cita_out(cita: Cita) -> CitaOut:
+    return CitaOut(
+        id=cita.id,
+        documentoFuenteId=cita.documento_fuente_id,
+        tituloDocumento=cita.titulo_documento,
+        versionDocumento=cita.version_documento,
+        articulo=cita.articulo,
+        seccion=cita.seccion,
+        fragmentoTexto=cita.fragmento_texto,
+        puntaje=float(cita.puntaje),
+    )
+
+
+def consulta_normativa_out(
+    consulta: ConsultaNormativa,
+) -> ConsultaNormativaOut:
+    return ConsultaNormativaOut(
+        id=consulta.id,
+        organizacionId=consulta.organizacion_id,
+        pregunta=consulta.pregunta,
+        respuesta=consulta.respuesta,
+        estadoRespuesta=consulta.estado_respuesta.value,
+        umbralRelevancia=float(consulta.umbral_relevancia),
+        mejorPuntaje=(
+            float(consulta.mejor_puntaje)
+            if consulta.mejor_puntaje is not None
+            else None
+        ),
+        modelo=consulta.modelo,
+        citas=[cita_out(cita) for cita in consulta.citas],
+        createdAt=consulta.created_at,
     )
 
 

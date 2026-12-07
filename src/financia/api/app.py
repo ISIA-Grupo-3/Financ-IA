@@ -17,6 +17,7 @@ from financia.api.routers import (
     convenios,
     donantes,
     gastos,
+    normativa,
     salud,
     soportes,
 )
@@ -34,9 +35,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.settings = settings
     app.state.db_engine = crear_engine(settings.database_url)
     app.state.sessionmaker = crear_sessionmaker(app.state.db_engine)
-    from financia.api.composition import crear_llm_provider
+    from financia.api.composition import (
+        crear_embedding_provider,
+        crear_generador_normativo,
+        crear_llm_provider,
+    )
 
     app.state.llm_provider = crear_llm_provider(settings)
+    app.state.embedding_provider = crear_embedding_provider(settings)
+    app.state.llm_normativo = crear_generador_normativo(settings)
     try:
         yield
     finally:
@@ -66,5 +73,6 @@ def create_app() -> FastAPI:
     app.include_router(convenios.router, prefix="/api/v1")
     app.include_router(gastos.router, prefix="/api/v1")
     app.include_router(soportes.router, prefix="/api/v1")
+    app.include_router(normativa.router, prefix="/api/v1")
     app.include_router(auditoria.router, prefix="/api/v1")
     return app

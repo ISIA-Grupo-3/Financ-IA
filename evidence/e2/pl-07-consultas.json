@@ -1,0 +1,314 @@
+{
+  "resumen": {
+    "muestras": 9,
+    "p50TotalMs": 3668.18,
+    "p95TotalMs": 4285.42,
+    "p95RecuperacionMs": 1433.51,
+    "p95GeneracionMs": 2851.91
+  },
+  "consultas": [
+    {
+      "repeticion": 1,
+      "consultaId": "37dbc94a-66dd-43a9-848c-46faf5797128",
+      "pregunta": "¿Qué entidades sin ánimo de lucro pueden solicitar la calificación al régimen tributario especial?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Todas las asociaciones, fundaciones y corporaciones constituidas como entidades sin ánimo de lucro pueden solicitar excepcionalmente su calificación como contribuyentes del Régimen Tributario Especial ante la administración tributaria, siempre que cumplan con los siguientes requisitos: estén legalmente constituidas; su objeto social sea de interés general en una o varias actividades meritorias establecidas en la ley a las cuales tenga acceso la comunidad; y ni sus aportes sean reembolsados ni sus excedentes distribuidos bajo ninguna modalidad ni durante su existencia ni en su disolución y liquidación [Estatuto Tributario, versión 1, Art. 19]. \n\nEsta calificación no aplica para las entidades determinadas como no contribuyentes o señaladas en el artículo 19-4 del Estatuto Tributario [Estatuto Tributario, versión 1, Art. 19]. Las entidades deben presentar la solicitud junto con los documentos establecidos mediante decreto ante la DIAN [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-2].\n\nLa respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.8205,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículo 19",
+          "version": 1,
+          "articulo": "Art. 19",
+          "seccion": "Libro I — Sujetos pasivos; p. 1",
+          "puntaje": 0.8205,
+          "fragmento": "Artículo 19. Contribuyentes del régimen tributario especial\n\nTodas las asociaciones, fundaciones y corporaciones constituidas como entidades sin ánimo de lucro, serán contribuyentes del impuesto sobre la renta y complementarios, conforme a "
+        },
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-2",
+          "seccion": "Libro I — Régimen tributario especial; p. 1",
+          "puntaje": 0.7866,
+          "fragmento": "Artículo 356-2. Calificación al régimen tributario especial\n\nLas entidades de que trata el artículo 19 deberán presentar ante la Dirección de Impuestos y Aduanas Nacionales (DIAN), mediante el sistema que esta defina, la solicitud de califi"
+        },
+        {
+          "documento": "Guía DIAN — Trámite del Régimen Tributario Especial (Resolución 227 de 2025)",
+          "version": 1,
+          "articulo": "Art. 1.1.6.1",
+          "seccion": "Capítulo 6 — Servicio informático electrónico del RTE; p. 1",
+          "puntaje": 0.7554,
+          "fragmento": "1. Servicio Informático Electrónico del RTE (SIE RTE)\n\nSe adopta el Servicio Informático Electrónico Régimen Tributario Especial (SIE RTE) para atender y gestionar las solicitudes de Calificación, Readmisión, Permanencia y Actualización pre"
+        }
+      ],
+      "latenciaRecuperacionMs": 7300.04,
+      "latenciaGeneracionMs": 3156.05
+    },
+    {
+      "repeticion": 1,
+      "consultaId": "3a9cf7dd-170b-46bd-91fe-6889488ca913",
+      "pregunta": "¿Cómo actualizan anualmente su calificación de contribuyentes del régimen tributario especial en el RUT?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Los contribuyentes del Régimen Tributario Especial actualizan anualmente su calificación en el RUT, por regla general, mediante la simple presentación de la declaración de renta [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3].\n\nPor su parte, las entidades con ingresos superiores a 160.000 UVT en el año anterior deben enviar a la DIAN una memoria económica sobre su gestión, junto con una manifestación del representante legal y el revisor fiscal que acompañe la declaración de renta, haciendo constar el cumplimiento de los requisitos de ley y actualizando la información en la plataforma de transparencia [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3]. Quienes no cumplan los requisitos serán determinados como sociedades comerciales del régimen general [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.7952,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-3",
+          "seccion": "Libro I — Régimen tributario especial; p. 2",
+          "puntaje": 0.7952,
+          "fragmento": "Artículo 356-3. Actualización del RUT para los contribuyentes del régimen tributario especial\n\nLos contribuyentes pertenecientes al Régimen Tributario Especial actualizarán anualmente su calificación de contribuyentes del Régimen Tributario"
+        }
+      ],
+      "latenciaRecuperacionMs": 1402.78,
+      "latenciaGeneracionMs": 2345.14
+    },
+    {
+      "repeticion": 1,
+      "consultaId": "1ba99373-d9d4-4d0a-94e4-f94c233eaae1",
+      "pregunta": "¿Qué entidades deben registrarse en el aplicativo web que señale la DIAN para ser calificadas en el régimen tributario especial?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Todas las entidades que pretendan ser calificadas en el Régimen Tributario Especial deben registrarse en el aplicativo web que para ello señale la DIAN [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 364-5]. Asimismo, las entidades de que trata el artículo 19 deberán presentar su solicitud de calificación ante la DIAN mediante el sistema que esta defina [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-2].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.8199,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-2",
+          "seccion": "Libro I — Régimen tributario especial; p. 1",
+          "puntaje": 0.8199,
+          "fragmento": "Artículo 356-2. Calificación al régimen tributario especial\n\nLas entidades de que trata el artículo 19 deberán presentar ante la Dirección de Impuestos y Aduanas Nacionales (DIAN), mediante el sistema que esta defina, la solicitud de califi"
+        },
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 364-5",
+          "seccion": "Libro I — Régimen tributario especial; p. 3",
+          "puntaje": 0.7962,
+          "fragmento": "Artículo 364-5. Registro web y remisión de comentarios de la sociedad civil\n\nTodas las entidades que pretendan ser calificadas en el Régimen Tributario Especial deberán registrarse en el aplicativo web que para ello señale la DIAN. El regis"
+        },
+        {
+          "documento": "Guía DIAN — Trámite del Régimen Tributario Especial (Resolución 227 de 2025)",
+          "version": 1,
+          "articulo": "Art. 1.1.6.4",
+          "seccion": "Capítulo 6 — Servicio informático electrónico del RTE; p. 2",
+          "puntaje": 0.7848,
+          "fragmento": "2. Presentación virtual de la solicitud\n\nTodas las solicitudes de calificación, readmisión, permanencia y actualización deberán presentarse únicamente de manera virtual, haciendo uso de la firma electrónica y a través del Servicio Informáti"
+        }
+      ],
+      "latenciaRecuperacionMs": 1427.14,
+      "latenciaGeneracionMs": 2241.04
+    },
+    {
+      "repeticion": 2,
+      "consultaId": "0fd86340-87a7-49fa-8751-750582eae419",
+      "pregunta": "¿Qué entidades sin ánimo de lucro pueden solicitar la calificación al régimen tributario especial?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Todas las asociaciones, fundaciones y corporaciones constituidas como entidades sin ánimo de lucro pueden solicitar excepcionalmente su calificación al Régimen Tributario Especial, siempre que estén legalmente constituidas, su objeto social sea de interés general en actividades meritorias a las que tenga acceso la comunidad, y ni sus aportes sean reembolsados ni sus excedentes distribuidos [Estatuto Tributario, versión 1, Art. 19]. No aplica para entidades no contribuyentes de los artículos 22, 23 y 19-4 [Estatuto Tributario, versión 1, Art. 19]. La solicitud se presenta ante la DIAN mediante el sistema definido, junto con los documentos establecidos [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-2].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.8205,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículo 19",
+          "version": 1,
+          "articulo": "Art. 19",
+          "seccion": "Libro I — Sujetos pasivos; p. 1",
+          "puntaje": 0.8205,
+          "fragmento": "Artículo 19. Contribuyentes del régimen tributario especial\n\nTodas las asociaciones, fundaciones y corporaciones constituidas como entidades sin ánimo de lucro, serán contribuyentes del impuesto sobre la renta y complementarios, conforme a "
+        },
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-2",
+          "seccion": "Libro I — Régimen tributario especial; p. 1",
+          "puntaje": 0.7866,
+          "fragmento": "Artículo 356-2. Calificación al régimen tributario especial\n\nLas entidades de que trata el artículo 19 deberán presentar ante la Dirección de Impuestos y Aduanas Nacionales (DIAN), mediante el sistema que esta defina, la solicitud de califi"
+        },
+        {
+          "documento": "Guía DIAN — Trámite del Régimen Tributario Especial (Resolución 227 de 2025)",
+          "version": 1,
+          "articulo": "Art. 1.1.6.1",
+          "seccion": "Capítulo 6 — Servicio informático electrónico del RTE; p. 1",
+          "puntaje": 0.7554,
+          "fragmento": "1. Servicio Informático Electrónico del RTE (SIE RTE)\n\nSe adopta el Servicio Informático Electrónico Régimen Tributario Especial (SIE RTE) para atender y gestionar las solicitudes de Calificación, Readmisión, Permanencia y Actualización pre"
+        }
+      ],
+      "latenciaRecuperacionMs": 1415.75,
+      "latenciaGeneracionMs": 2218.2
+    },
+    {
+      "repeticion": 2,
+      "consultaId": "6149e434-4057-4d80-b8b4-2a0ba0c1056e",
+      "pregunta": "¿Cómo actualizan anualmente su calificación de contribuyentes del régimen tributario especial en el RUT?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Los contribuyentes del Régimen Tributario Especial actualizan anualmente su calificación en el RUT, por regla general, con la simple presentación de la declaración de renta [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3].\n\nLas entidades con ingresos superiores a 160.000 UVT en el año anterior deben enviar a la DIAN una memoria económica sobre su gestión, junto con una manifestación del representante legal y el revisor fiscal que acompañe la declaración de renta, haciendo constar el cumplimiento de los requisitos de ley y la actualización de la plataforma de transparencia [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3].\n\nAquellas entidades que no cumplan con los requisitos serán determinadas como sociedades comerciales sometidas al régimen general del impuesto sobre la renta [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3]. El Gobierno nacional reglamentará las características de la memoria económica y los plazos [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.7952,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-3",
+          "seccion": "Libro I — Régimen tributario especial; p. 2",
+          "puntaje": 0.7952,
+          "fragmento": "Artículo 356-3. Actualización del RUT para los contribuyentes del régimen tributario especial\n\nLos contribuyentes pertenecientes al Régimen Tributario Especial actualizarán anualmente su calificación de contribuyentes del Régimen Tributario"
+        }
+      ],
+      "latenciaRecuperacionMs": 1346.03,
+      "latenciaGeneracionMs": 2242.33
+    },
+    {
+      "repeticion": 2,
+      "consultaId": "3d824970-5ad8-4a83-a012-ea042971fa72",
+      "pregunta": "¿Qué entidades deben registrarse en el aplicativo web que señale la DIAN para ser calificadas en el régimen tributario especial?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Deben registrarse en el aplicativo web que señale la DIAN todas las entidades que pretendan ser calificadas en el Régimen Tributario Especial [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 364-5].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.8199,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-2",
+          "seccion": "Libro I — Régimen tributario especial; p. 1",
+          "puntaje": 0.8199,
+          "fragmento": "Artículo 356-2. Calificación al régimen tributario especial\n\nLas entidades de que trata el artículo 19 deberán presentar ante la Dirección de Impuestos y Aduanas Nacionales (DIAN), mediante el sistema que esta defina, la solicitud de califi"
+        },
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 364-5",
+          "seccion": "Libro I — Régimen tributario especial; p. 3",
+          "puntaje": 0.7962,
+          "fragmento": "Artículo 364-5. Registro web y remisión de comentarios de la sociedad civil\n\nTodas las entidades que pretendan ser calificadas en el Régimen Tributario Especial deberán registrarse en el aplicativo web que para ello señale la DIAN. El regis"
+        },
+        {
+          "documento": "Guía DIAN — Trámite del Régimen Tributario Especial (Resolución 227 de 2025)",
+          "version": 1,
+          "articulo": "Art. 1.1.6.4",
+          "seccion": "Capítulo 6 — Servicio informático electrónico del RTE; p. 2",
+          "puntaje": 0.7848,
+          "fragmento": "2. Presentación virtual de la solicitud\n\nTodas las solicitudes de calificación, readmisión, permanencia y actualización deberán presentarse únicamente de manera virtual, haciendo uso de la firma electrónica y a través del Servicio Informáti"
+        }
+      ],
+      "latenciaRecuperacionMs": 1422.18,
+      "latenciaGeneracionMs": 1851.05
+    },
+    {
+      "repeticion": 3,
+      "consultaId": "d147d5b2-6135-4b0c-b0b4-ba489bfe0dd0",
+      "pregunta": "¿Qué entidades sin ánimo de lucro pueden solicitar la calificación al régimen tributario especial?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Podrán solicitar su calificación como contribuyentes del Régimen Tributario Especial, de manera excepcional ante la administración tributaria, todas las asociaciones, fundaciones y corporaciones constituidas como entidades sin ánimo de lucro [Estatuto Tributario, versión 1, Art. 19]. \n\nPara ello, deben cumplir con los siguientes requisitos: estar legalmente constituidas; tener un objeto social de interés general en una o varias actividades meritorias establecidas en el artículo 359, a las cuales debe tener acceso la comunidad; y que sus aportes no sean reembolsados ni sus excedentes distribuidos bajo ninguna modalidad, ni directa ni indirectamente, ni durante su existencia ni en su disolución y liquidación [Estatuto Tributario, versión 1, Art. 19]. \n\nLa calificación no aplica para las entidades determinadas como no contribuyentes en los artículos 22 y 23, ni las señaladas en el artículo 19-4 [Estatuto Tributario, versión 1, Art. 19]. La solicitud debe presentarse ante la DIAN mediante el sistema que esta defina junto con los documentos establecidos [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-2].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.8205,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículo 19",
+          "version": 1,
+          "articulo": "Art. 19",
+          "seccion": "Libro I — Sujetos pasivos; p. 1",
+          "puntaje": 0.8205,
+          "fragmento": "Artículo 19. Contribuyentes del régimen tributario especial\n\nTodas las asociaciones, fundaciones y corporaciones constituidas como entidades sin ánimo de lucro, serán contribuyentes del impuesto sobre la renta y complementarios, conforme a "
+        },
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-2",
+          "seccion": "Libro I — Régimen tributario especial; p. 1",
+          "puntaje": 0.7866,
+          "fragmento": "Artículo 356-2. Calificación al régimen tributario especial\n\nLas entidades de que trata el artículo 19 deberán presentar ante la Dirección de Impuestos y Aduanas Nacionales (DIAN), mediante el sistema que esta defina, la solicitud de califi"
+        },
+        {
+          "documento": "Guía DIAN — Trámite del Régimen Tributario Especial (Resolución 227 de 2025)",
+          "version": 1,
+          "articulo": "Art. 1.1.6.1",
+          "seccion": "Capítulo 6 — Servicio informático electrónico del RTE; p. 1",
+          "puntaje": 0.7554,
+          "fragmento": "1. Servicio Informático Electrónico del RTE (SIE RTE)\n\nSe adopta el Servicio Informático Electrónico Régimen Tributario Especial (SIE RTE) para atender y gestionar las solicitudes de Calificación, Readmisión, Permanencia y Actualización pre"
+        }
+      ],
+      "latenciaRecuperacionMs": 1316.79,
+      "latenciaGeneracionMs": 2545.58
+    },
+    {
+      "repeticion": 3,
+      "consultaId": "24b772f8-7858-4773-857d-2e059e672dab",
+      "pregunta": "¿Cómo actualizan anualmente su calificación de contribuyentes del régimen tributario especial en el RUT?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "Los contribuyentes del Régimen Tributario Especial actualizan anualmente su calificación en el RUT, por regla general, mediante la simple presentación de la declaración de renta [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3]. \n\nLas entidades con ingresos superiores a 160.000 UVT en el año anterior deben enviar a la DIAN una memoria económica sobre su gestión, incluyendo la manifestación del representante legal y el revisor fiscal junto con la declaración de renta, haciendo constar el cumplimiento de los requisitos legales y actualizando la información en la plataforma de transparencia [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3]. Quienes no cumplan los requisitos serán determinados como sociedades comerciales del régimen general [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3]. El Gobierno nacional reglamentará las características de la memoria económica y sus plazos [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-3].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.7952,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-3",
+          "seccion": "Libro I — Régimen tributario especial; p. 2",
+          "puntaje": 0.7952,
+          "fragmento": "Artículo 356-3. Actualización del RUT para los contribuyentes del régimen tributario especial\n\nLos contribuyentes pertenecientes al Régimen Tributario Especial actualizarán anualmente su calificación de contribuyentes del Régimen Tributario"
+        }
+      ],
+      "latenciaRecuperacionMs": 1431.29,
+      "latenciaGeneracionMs": 2341.7
+    },
+    {
+      "repeticion": 3,
+      "consultaId": "8bdee5fd-b03c-498a-996b-4a38dd8b5273",
+      "pregunta": "¿Qué entidades deben registrarse en el aplicativo web que señale la DIAN para ser calificadas en el régimen tributario especial?",
+      "estadoRespuesta": "Fundamentada",
+      "respuesta": "De acuerdo con la normativa, todas las entidades que pretendan ser calificadas en el Régimen Tributario Especial deben registrarse en el aplicativo web que para ello señale la DIAN [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 364-5].\n\nAdicionalmente, las entidades de que trata el artículo 19 deberán presentar ante la DIAN, mediante el sistema que esta defina, la solicitud de calificación junto con los documentos establecidos [Estatuto Tributario — Artículos 356-2, 356-3 y 364-5, versión 1, Art. 356-2].\n\nEsta respuesta es orientativa y no constituye concepto jurídico (SUP-03).",
+      "umbralRelevancia": 0.75,
+      "mejorPuntaje": 0.8199,
+      "modelo": "gemini-3.5-flash-lite",
+      "degradadoLexico": false,
+      "citas": [
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 356-2",
+          "seccion": "Libro I — Régimen tributario especial; p. 1",
+          "puntaje": 0.8199,
+          "fragmento": "Artículo 356-2. Calificación al régimen tributario especial\n\nLas entidades de que trata el artículo 19 deberán presentar ante la Dirección de Impuestos y Aduanas Nacionales (DIAN), mediante el sistema que esta defina, la solicitud de califi"
+        },
+        {
+          "documento": "Estatuto Tributario — Artículos 356-2, 356-3 y 364-5",
+          "version": 1,
+          "articulo": "Art. 364-5",
+          "seccion": "Libro I — Régimen tributario especial; p. 3",
+          "puntaje": 0.7962,
+          "fragmento": "Artículo 364-5. Registro web y remisión de comentarios de la sociedad civil\n\nTodas las entidades que pretendan ser calificadas en el Régimen Tributario Especial deberán registrarse en el aplicativo web que para ello señale la DIAN. El regis"
+        },
+        {
+          "documento": "Guía DIAN — Trámite del Régimen Tributario Especial (Resolución 227 de 2025)",
+          "version": 1,
+          "articulo": "Art. 1.1.6.4",
+          "seccion": "Capítulo 6 — Servicio informático electrónico del RTE; p. 2",
+          "puntaje": 0.7848,
+          "fragmento": "2. Presentación virtual de la solicitud\n\nTodas las solicitudes de calificación, readmisión, permanencia y actualización deberán presentarse únicamente de manera virtual, haciendo uso de la firma electrónica y a través del Servicio Informáti"
+        }
+      ],
+      "latenciaRecuperacionMs": 1433.51,
+      "latenciaGeneracionMs": 2851.91
+    }
+  ]
+}

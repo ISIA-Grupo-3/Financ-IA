@@ -1,0 +1,30 @@
+[
+  {
+    "pregunta": "¿Cómo se calcula el IVA en un restaurante?",
+    "estado": "SinFundamento",
+    "mejorPuntaje": 0.5406,
+    "citas": 0,
+    "respuesta": "Sin fundamento en el corpus normativo disponible."
+  },
+  {
+    "pregunta": "¿Cuál es la sanción por no declarar renta de personas naturales?",
+    "estado": "SinFundamento",
+    "mejorPuntaje": 0.627,
+    "citas": 0,
+    "respuesta": "Sin fundamento en el corpus normativo disponible."
+  },
+  {
+    "pregunta": "¿Qué requisitos exige la DIAN para importar mercancías?",
+    "estado": "SinFundamento",
+    "mejorPuntaje": 0.6835,
+    "citas": 0,
+    "respuesta": "Sin fundamento en el corpus normativo disponible."
+  },
+  {
+    "pregunta": "¿Cómo se solicita la devolución del saldo a favor del IVA?",
+    "estado": "SinFundamento",
+    "mejorPuntaje": 0.577,
+    "citas": 0,
+    "respuesta": "Sin fundamento en el corpus normativo disponible."
+  }
+]
