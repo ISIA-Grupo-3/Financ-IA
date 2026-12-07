@@ -129,10 +129,12 @@ class ConvenioSqlAlchemyRepository:
     ) -> Convenio | None:
         modelo = (
             await self._session.execute(
-                select(ConvenioModel).where(
+                select(ConvenioModel)
+                .where(
                     ConvenioModel.id == convenio_id,
                     ConvenioModel.organizacion_id == organizacion_id,
                 )
+                .execution_options(populate_existing=True)
             )
         ).scalar_one_or_none()
         if modelo is None:
@@ -228,6 +230,7 @@ class ConvenioSqlAlchemyRepository:
                     select(RubroModel)
                     .where(RubroModel.convenio_id == convenio_id)
                     .order_by(RubroModel.codigo)
+                    .execution_options(populate_existing=True)
                 )
             ).scalars()
         )

@@ -1,7 +1,201 @@
-"""Dependencias compartidas de la capa HTTP."""
+"""Dependencias HTTP: autenticación de desarrollo, tenant y sesión.
+
+La autenticación real del Entregable 2 será JWT; para el prototipo se aceptan
+las cabeceras ``X-User-Id``, ``X-Organizacion-Id``, ``X-Rol`` y ``X-Scopes``.
+El servidor MCP se identifica con el token de servicio y recibe solo scopes de
+propuesta/lectura: nunca ``gastos:write`` (constitución III).
+"""
 
 from __future__ import annotations
 
+import secrets
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Depends, Header, Request
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from financia.contexts.identidad_auditoria.domain.registro_auditoria import (
+    ActorTipo,
+)
+from financia.shared.domain.errors import (
+    NoAutenticadoError,
+    SinPermisoError,
+)
 from financia.shared.infrastructure.config import Settings, get_settings
 
-__all__ = ["Settings", "get_settings"]
+SCOPES_HUMANO = frozenset(
+    {
+        "fondos:read",
+        "fondos:write",
+        "gastos:propose",
+        "gastos:write",
+        "gastos:read",
+        "informes:read",
+        "informes:generate",
+        "normativa:read",
+        "auditoria:read",
+    }
+)
+SCOPES_AGENTE = frozenset(
+    {
+        "fondos:read",
+        "gastos:propose",
+        "gastos:read",
+        "informes:read",
+        "normativa:read",
+        "auditoria:read",
+    }
+)
+_ROLES = frozenset({"tesorero", "director", "admin"})
+
+
+@dataclass(frozen=True, slots=True)
+class Actor:
+    """Identidad resuelta de la petición, con tenant y scopes."""
+
+    organizacion_id: UUID
+    usuario_id: UUID | None
+    actor_tipo: ActorTipo
+    rol: str
+    scopes: frozenset[str]
+    request_id: str
+    trace_id: str
+
+
+def _uuid(valor: str | None, nombre: str) -> UUID:
+    if not valor:
+        raise NoAutenticadoError(f"Falta la cabecera {nombre}.")
+    try:
+        return UUID(valor)
+    except ValueError as exc:
+        raise NoAutenticadoError(
+            f"La cabecera {nombre} no contiene un UUID válido."
+        ) from exc
+
+
+def _es_token_servicio(authorization: str | None, settings: Settings) -> bool:
+    if not authorization or not authorization.startswith("Bearer "):
+        return False
+    recibido = authorization.removeprefix("Bearer ").strip()
+    esperado = settings.financia_service_token.get_secret_value()
+    return secrets.compare_digest(recibido, esperado)
+
+
+async def obtener_actor(request: Request) -> Actor:
+    """Resuelve organización, usuario, rol, actor y scopes del request."""
+
+    settings = get_settings()
+    organizacion_id = _uuid(
+        request.headers.get("X-Organizacion-Id"), "X-Organizacion-Id"
+    )
+
+    authorization = request.headers.get("Authorization")
+    servicio_cabecera = request.headers.get("X-Service-Token")
+    token_servicio = _es_token_servicio(authorization, settings)
+    if servicio_cabecera is not None:
+        if not secrets.compare_digest(
+            servicio_cabecera,
+            settings.financia_service_token.get_secret_value(),
+        ):
+            raise NoAutenticadoError("El token de servicio no es válido.")
+        token_servicio = True
+
+    if authorization is not None and not token_servicio:
+        raise NoAutenticadoError("El token de servicio no es válido.")
+
+    tipo_cabecera = request.headers.get("X-Actor-Tipo")
+    if token_servicio:
+        actor_tipo = ActorTipo.AGENTE
+        tipo_cabecera = ActorTipo.AGENTE.value
+    elif tipo_cabecera is not None:
+        try:
+            actor_tipo = ActorTipo(tipo_cabecera)
+        except ValueError as exc:
+            raise NoAutenticadoError(
+                "X-Actor-Tipo debe ser Humano, Agente o Sistema."
+            ) from exc
+    else:
+        actor_tipo = ActorTipo.HUMANO
+
+    usuario_texto = request.headers.get("X-User-Id")
+    usuario_id = _uuid(usuario_texto, "X-User-Id")
+
+    rol = request.headers.get("X-Rol", "tesorero").lower()
+    if rol not in _ROLES:
+        raise NoAutenticadoError(
+            "X-Rol debe ser tesorero, director o admin."
+        )
+
+    scopes_texto = request.headers.get("X-Scopes")
+    if scopes_texto is not None:
+        solicitados = frozenset(
+            scope.strip() for scope in scopes_texto.split(",") if scope.strip()
+        )
+        permitidos = SCOPES_AGENTE if actor_tipo is ActorTipo.AGENTE else SCOPES_HUMANO
+        scopes = solicitados & permitidos
+    else:
+        scopes = SCOPES_AGENTE if actor_tipo is ActorTipo.AGENTE else SCOPES_HUMANO
+
+    actor = Actor(
+        organizacion_id=organizacion_id,
+        usuario_id=usuario_id,
+        actor_tipo=actor_tipo,
+        rol=rol,
+        scopes=scopes,
+        request_id=getattr(request.state, "request_id", "-"),
+        trace_id=getattr(request.state, "trace_id", "-"),
+    )
+    request.state.actor = actor
+    return actor
+
+
+def requiere_scope(*requeridos: str) -> Callable:
+    """Dependencia que exige todos los scopes indicados."""
+
+    async def verificar(
+        actor: Annotated[Actor, Depends(obtener_actor)],
+    ) -> Actor:
+        faltantes = [scope for scope in requeridos if scope not in actor.scopes]
+        if faltantes:
+            raise SinPermisoError(
+                "Faltan scopes para la operación: " + ", ".join(faltantes)
+            )
+        if "gastos:write" in requeridos and (
+            actor.actor_tipo is not ActorTipo.HUMANO
+            or actor.usuario_id is None
+        ):
+            raise SinPermisoError(
+                "La Confirmación y la anulación son exclusivas de humanos."
+            )
+        return actor
+
+    return verificar
+
+
+async def obtener_sesion(request: Request) -> AsyncIterator[AsyncSession]:
+    """Entrega la sesión de la petición y deja el commit al middleware."""
+
+    sesion = getattr(request.state, "db_session", None)
+    if sesion is not None:
+        yield sesion
+        return
+
+    fabrica = request.app.state.sessionmaker
+    async with fabrica() as propia:
+        try:
+            yield propia
+            await propia.commit()
+        except Exception:
+            await propia.rollback()
+            raise
+
+
+ActorDependencia = Annotated[Actor, Depends(obtener_actor)]
+SesionDependencia = Annotated[AsyncSession, Depends(obtener_sesion)]
+IdempotencyKey = Annotated[
+    str | None,
+    Header(alias="Idempotency-Key", min_length=1, max_length=100),
+]

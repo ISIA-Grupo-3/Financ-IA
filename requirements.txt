@@ -8,3 +8,4 @@ structlog>=24.4,<26
 httpx>=0.28,<1
 mcp>=1.2,<2
 pgvector>=0.3,<1
+python-multipart>=0.0.9,<1

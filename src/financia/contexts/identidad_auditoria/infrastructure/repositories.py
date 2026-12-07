@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from financia.contexts.identidad_auditoria.domain.organizacion import (
@@ -157,30 +157,91 @@ class AuditoriaSqlAlchemyRepository:
         organizacion_id: UUID,
         *,
         entidad: str | None = None,
+        entidad_id: UUID | None = None,
         accion: str | None = None,
+        actor_tipo: str | None = None,
         desde: datetime | None = None,
         hasta: datetime | None = None,
         limite: int = 100,
+        offset: int = 0,
     ) -> list[RegistroAuditoria]:
+        consulta = self._consulta_filtrada(
+            organizacion_id,
+            entidad=entidad,
+            entidad_id=entidad_id,
+            accion=accion,
+            actor_tipo=actor_tipo,
+            desde=desde,
+            hasta=hasta,
+        )
+        modelos = (
+            await self._session.execute(
+                consulta.order_by(
+                    RegistroAuditoriaModel.ocurrido_at.desc(),
+                    RegistroAuditoriaModel.id.desc(),
+                )
+                .limit(limite)
+                .offset(offset)
+            )
+        ).scalars()
+        return [self._a_dominio(modelo) for modelo in modelos]
+
+    async def contar(
+        self,
+        organizacion_id: UUID,
+        *,
+        entidad: str | None = None,
+        entidad_id: UUID | None = None,
+        accion: str | None = None,
+        actor_tipo: str | None = None,
+        desde: datetime | None = None,
+        hasta: datetime | None = None,
+    ) -> int:
+        consulta = self._consulta_filtrada(
+            organizacion_id,
+            entidad=entidad,
+            entidad_id=entidad_id,
+            accion=accion,
+            actor_tipo=actor_tipo,
+            desde=desde,
+            hasta=hasta,
+        )
+        total = await self._session.scalar(
+            select(func.count()).select_from(consulta.subquery())
+        )
+        return int(total or 0)
+
+    @staticmethod
+    def _consulta_filtrada(
+        organizacion_id: UUID,
+        *,
+        entidad: str | None = None,
+        entidad_id: UUID | None = None,
+        accion: str | None = None,
+        actor_tipo: str | None = None,
+        desde: datetime | None = None,
+        hasta: datetime | None = None,
+    ):
         consulta = select(RegistroAuditoriaModel).where(
             RegistroAuditoriaModel.organizacion_id == organizacion_id
         )
         if entidad is not None:
             consulta = consulta.where(RegistroAuditoriaModel.entidad == entidad)
+        if entidad_id is not None:
+            consulta = consulta.where(
+                RegistroAuditoriaModel.entidad_id == entidad_id
+            )
         if accion is not None:
             consulta = consulta.where(RegistroAuditoriaModel.accion == accion)
+        if actor_tipo is not None:
+            consulta = consulta.where(
+                RegistroAuditoriaModel.actor_tipo == actor_tipo
+            )
         if desde is not None:
             consulta = consulta.where(RegistroAuditoriaModel.ocurrido_at >= desde)
         if hasta is not None:
             consulta = consulta.where(RegistroAuditoriaModel.ocurrido_at <= hasta)
-        modelos = (
-            await self._session.execute(
-                consulta.order_by(RegistroAuditoriaModel.ocurrido_at.desc()).limit(
-                    limite
-                )
-            )
-        ).scalars()
-        return [self._a_dominio(modelo) for modelo in modelos]
+        return consulta
 
     @staticmethod
     def _a_dominio(modelo: RegistroAuditoriaModel) -> RegistroAuditoria:

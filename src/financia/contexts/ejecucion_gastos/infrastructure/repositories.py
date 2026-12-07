@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from uuid import UUID
 
 from sqlalchemy import select
@@ -60,6 +61,7 @@ class GastoSqlAlchemyRepository:
             )
             self._session.add(modelo)
         else:
+            modelo.convenio_id = gasto.convenio_id
             modelo.rubro_id = gasto.rubro_id
             modelo.propuesta_id = gasto.propuesta_id
             modelo.valor = gasto.valor.como_decimal()
@@ -132,15 +134,24 @@ class GastoSqlAlchemyRepository:
         organizacion_id: UUID,
         *,
         convenio_id: UUID | None = None,
+        rubro_id: UUID | None = None,
         estado: EstadoGasto | None = None,
+        desde: date | None = None,
+        hasta: date | None = None,
     ) -> list[Gasto]:
         consulta = select(GastoModel).where(
             GastoModel.organizacion_id == organizacion_id
         )
         if convenio_id is not None:
             consulta = consulta.where(GastoModel.convenio_id == convenio_id)
+        if rubro_id is not None:
+            consulta = consulta.where(GastoModel.rubro_id == rubro_id)
         if estado is not None:
             consulta = consulta.where(GastoModel.estado == estado.value)
+        if desde is not None:
+            consulta = consulta.where(GastoModel.fecha_soporte >= desde)
+        if hasta is not None:
+            consulta = consulta.where(GastoModel.fecha_soporte <= hasta)
         modelos = list(
             (
                 await self._session.execute(

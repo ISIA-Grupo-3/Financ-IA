@@ -44,8 +44,23 @@ class AuditoriaRepository(Protocol):
         organizacion_id: UUID,
         *,
         entidad: str | None = None,
+        entidad_id: UUID | None = None,
         accion: str | None = None,
+        actor_tipo: str | None = None,
         desde: datetime | None = None,
         hasta: datetime | None = None,
         limite: int = 100,
+        offset: int = 0,
     ) -> list[RegistroAuditoria]: ...
+
+    async def contar(
+        self,
+        organizacion_id: UUID,
+        *,
+        entidad: str | None = None,
+        entidad_id: UUID | None = None,
+        accion: str | None = None,
+        actor_tipo: str | None = None,
+        desde: datetime | None = None,
+        hasta: datetime | None = None,
+    ) -> int: ...

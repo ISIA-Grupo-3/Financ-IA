@@ -20,6 +20,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-02 | Diseño técnico 007 con spec-kit, contratos y AD-01..AD-06 | US7.2 asumía una herramienta MCP de confirmación que no está entre las 5; NFR-06 no definía el aviso con extracción asíncrona; RF-11 no definía el corte; faltaban contratos, plan, tareas y ADs; NFR-06/NFR-10 no tenían script en `scripts/` | Se resolvió `registrar_gasto(confirmar=true)` con scope humano `gastos:write` sin sexta herramienta; R-18/R-19; `SaldoInforme`; scripts de resiliencia/aislamiento; `x-permisos` por operación | 10 artefactos; 15/15 RF, 11/11 NFR, 146 tareas, OpenAPI 3.1 válido, 28/28 campos citados |
 | PL-03 | Esqueleto ejecutable C3: estructura, settings, logging JSON, Problem Details, `/health`, `/ready` y Compose | La misión pedía `/health` y `/ready`, pero el contrato, `plan.md` y `tasks.md` T020 definían `/api/v1/salud` y `/api/v1/listo`; no existía `.env`; la sonda de pgvector no estaba especificada | Se preguntó y se acordó implementar `/health` y `/ready` en la raíz, añadirlos al OpenAPI y dejar `/salud`/`listo` para T020; `.env` local ignorado y pruebas sin credenciales versionadas | 4/4 contenedores `healthy`, 3/3 pruebas, `rtm-audit` 0 errores |
 | PL-04 | Modelo de dominio DDD, persistencia async, puertos/repositorios, seed y pruebas de C4 | `registrar_ejecucion(rubro, valor)` no podía cumplir INV-CON-03 sin la fecha del Soporte; el NIT 900.123.456-6 solo valida con pesos de izquierda a derecha; `Gasto.anular` no puede mutar Convenio por ser otro agregado; `create_all` no crea esquemas | Se añadió `fecha_soporte` obligatoria y `es_administrativo`; se fijó el algoritmo del DV y se probó; la anulación emite evento y el caso de uso libera el saldo; `crear_esquema` crea los siete esquemas y pgvector | 43/43 pruebas, 19 tablas en `\dt`, seed con saldos coherentes, `ruff` limpio y `rtm-audit` 0 errores |
+| PL-05 | API C5 de donantes, convenios, gastos, confirmación, anulación y auditoría | "Crear desde soporte ya cargado" no define una ruta distinta del multipart de `POST /gastos`; NFR-11 exige exactamente 10/40 con 50 concurrentes mientras AD-06 fija 3 reintentos; la auditoría debía ser middleware y a la vez transaccional | Se respetó el contrato multipart; el middleware serializa mutaciones por organización y es dueño de la sesión/commit, con `version` optimista y 3 reintentos para conflicto entre procesos; el agente recibe solo lectura y `gastos:propose` | `pytest -q` 67 passed; concurrencia 10 aceptadas/40 `SOBRE_EJECUCION`; `ruff` limpio; `rtm-audit` 0 errores; `/docs` 200 con 13 rutas |
 
 ## 2. Sesiones
 
@@ -203,6 +204,65 @@ con un verificador determinista externo y el resultado real se guarda en
   `scripts/seed.py`, `tests/unit/**`, `tests/integration/**`,
   `tests/conftest.py`, `requirements.txt`, `requirements-dev.txt`,
   `pyproject.toml` y esta entrada.
+
+---
+
+### Sesión IA — API de los casos de uso centrales (C5)
+
+**PL-05 — API de donantes, convenios, gastos, confirmación, anulación y auditoría**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA)
+- **Técnica:** contexto anclado en la fuente de verdad + TDD de integración +
+  verificación real contra PostgreSQL y un proceso Uvicorn.
+- **Prompt (resumen):**
+  > "Implementa C5: endpoints de `contracts/openapi.yaml` para RF-01, RF-02,
+  > RF-06, RF-07, RF-13, RF-14 y RF-15; autenticación de desarrollo por
+  > `X-User-Id`, `X-Organizacion-Id` y token de servicio para MCP; toda consulta
+  > filtra por organización y una prueba demuestra NFR-10; confirmación en una
+  > sola transacción con vigencia, saldo, límite administrativo, `version`
+  > optimista y evento `GastoConfirmado`; Problem Details con los códigos del
+  > glosario; middleware de auditoría con quién, cuándo, qué cambió y la
+  > propuesta del agente; pruebas de flujo feliz, errores, idempotencia y 50
+  > confirmaciones concurrentes con exactamente 10 aceptadas. Corre `pytest -q`
+  > y muestra `/docs`."
+- **Qué falló o quedó ambiguo:** (1) la misión dice "crear desde soporte ya
+  cargado", pero el contrato solo define `POST /gastos` como multipart con el
+  archivo en la misma petición; (2) NFR-11 exige exactamente 10 aceptadas y 40
+  rechazadas con 50 concurrentes, mientras AD-06 fija tres reintentos y un 409
+  `CONFLICTO_CONCURRENCIA` si persiste; con solo tres reintentos el resultado
+  depende del planificador; (3) la auditoría debía ser un middleware y, a la
+  vez, escribirse en la misma transacción que el cambio de negocio; (4) el
+  agente no puede recibir `gastos:write`, pero sí necesita leer y proponer.
+- **Refinamiento:** se respetó el multipart del contrato y no se inventó una
+  ruta de soportes. El `AuditoriaMiddleware` crea la sesión del request, toma un
+  lock `asyncio` por organización para serializar mutaciones en el proceso,
+  anexa el `RegistroAuditoria` y confirma la transacción; el cambio, el outbox y
+  la bitácora quedan juntos. El bloqueo optimista por `version` se conserva y el
+  adaptador reintenta 3 veces con backoff 10/20/40 ms para conflictos entre
+  procesos. El token de servicio resuelve `actorTipo=Agente` con scopes de
+  lectura y `gastos:propose`; `gastos:write` exige humano. La idempotencia usa
+  `shared.idempotency_keys` y devuelve la respuesta original o 409
+  `RECURSO_DUPLICADO`. La propuesta del agente se incluye en `cambios.propuesta`
+  cuando el Gasto la tiene.
+- **Verificación:** `pytest -q` → **67 passed, 1 warning**; la suite de
+  concurrencia obtuvo **10 respuestas 200 y 40 respuestas 409
+  `SOBRE_EJECUCION`**, saldo final `10000000.00`, versión 10 y 10 eventos
+  `GastoConfirmado`; `ruff check src tests scripts` → **All checks passed**;
+  `rtm-audit` → **0 errores**, 15 RF + 11 NFR, 42 escenarios y 100 % de
+  cobertura; Uvicorn real → `/docs` 200 con las 11 rutas de negocio y `/health`
+  y `/ready`; `git diff -- docs/specs/sdd docs/specs/features` → vacío.
+  Evidencia completa en `evidence/e2/pl-05-c5-api.md`.
+- **Artefacto:** `src/financia/api/{app,deps,middleware,composition,serializers}.py`,
+  `src/financia/api/routers/{donantes,convenios,gastos,auditoria}.py`,
+  `src/financia/api/schemas/{common,donantes,convenios,gastos,auditoria}.py`,
+  `src/financia/contexts/gestion_fondos/application/{registrar_donante,registrar_convenio}.py`,
+  `src/financia/contexts/ejecucion_gastos/application/{registrar_gasto,confirmar_gasto,anular_gasto}.py`,
+  `src/financia/contexts/identidad_auditoria/application/consultar_auditoria.py`,
+  `src/financia/shared/infrastructure/{idempotency,outbox}.py`,
+  `tests/integration/test_c5_*.py`,
+  `tests/concurrency/test_nfr11_confirmaciones.py`,
+  `evidence/e2/pl-05-c5-api.md` y esta entrada.
 
 ---
 

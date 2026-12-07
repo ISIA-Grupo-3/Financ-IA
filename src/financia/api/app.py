@@ -8,10 +8,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from financia.api.errors import registrar_manejadores
-from financia.api.middleware import RequestContextMiddleware
-from financia.api.routers import salud
+from financia.api.middleware import (
+    AuditoriaMiddleware,
+    RequestContextMiddleware,
+)
+from financia.api.routers import (
+    auditoria,
+    convenios,
+    donantes,
+    gastos,
+    salud,
+)
 from financia.shared.infrastructure.config import get_settings
 from financia.shared.infrastructure.db import cerrar_engine, crear_engine
+from financia.shared.infrastructure.schema import crear_sessionmaker
 from financia.shared.observability.logging import configurar_logging
 
 
@@ -22,6 +32,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     app.state.settings = settings
     app.state.db_engine = crear_engine(settings.database_url)
+    app.state.sessionmaker = crear_sessionmaker(app.state.db_engine)
     try:
         yield
     finally:
@@ -44,6 +55,11 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(AuditoriaMiddleware)
     registrar_manejadores(app)
     app.include_router(salud.router)
+    app.include_router(donantes.router, prefix="/api/v1")
+    app.include_router(convenios.router, prefix="/api/v1")
+    app.include_router(gastos.router, prefix="/api/v1")
+    app.include_router(auditoria.router, prefix="/api/v1")
     return app

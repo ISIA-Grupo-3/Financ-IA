@@ -13,8 +13,10 @@ from pathlib import Path
 
 import pytest_asyncio
 from dotenv import dotenv_values
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from financia.api.app import create_app
 from financia.shared.infrastructure.schema import (
     crear_esquema,
     crear_sessionmaker,
@@ -64,3 +66,22 @@ async def motor() -> AsyncEngine:
 @pytest_asyncio.fixture
 async def fabrica_sesiones(motor: AsyncEngine):
     return crear_sessionmaker(motor)
+
+
+@pytest_asyncio.fixture
+async def app_api(motor: AsyncEngine):
+    """Aplicación con el motor de pruebas; no se usa el lifespan real."""
+
+    aplicacion = create_app()
+    aplicacion.state.db_engine = motor
+    aplicacion.state.sessionmaker = crear_sessionmaker(motor)
+    return aplicacion
+
+
+@pytest_asyncio.fixture
+async def cliente_api(app_api):
+    transport = ASGITransport(app=app_api)
+    async with AsyncClient(
+        transport=transport, base_url="http://test"
+    ) as cliente:
+        yield cliente

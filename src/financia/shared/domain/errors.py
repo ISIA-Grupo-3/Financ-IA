@@ -96,6 +96,18 @@ class ConflictoConcurrenciaError(FinanciaError):
     title = "Conflicto de concurrencia"
 
 
+class NoAutenticadoError(FinanciaError):
+    codigo = CodigoError.NO_AUTENTICADO
+    status_code = 401
+    title = "No autenticado"
+
+
+class SinPermisoError(FinanciaError):
+    codigo = CodigoError.SIN_PERMISO
+    status_code = 403
+    title = "Sin permiso"
+
+
 class DependenciaNoDisponibleError(FinanciaError):
     codigo = CodigoError.DEPENDENCIA_NO_DISPONIBLE
     status_code = 503

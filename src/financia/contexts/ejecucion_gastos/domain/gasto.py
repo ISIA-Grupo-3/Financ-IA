@@ -98,14 +98,22 @@ class Gasto:
     def actualizar(
         self,
         *,
+        convenio_id: UUID | None = None,
         valor: Dinero | None = None,
         fecha_soporte: date | None = None,
         proveedor: Proveedor | None = None,
         es_administrativo: bool | None = None,
     ) -> None:
-        """Corrige un Gasto Propuesto; un Confirmado es inmutable."""
+        """Corrige un Gasto Propuesto; un Confirmado es inmutable.
+
+        ``convenio_id`` permite aceptar la corrección de Convenio que RF-06
+        admite antes de la Confirmación; la Imputación se asigna después con
+        ``asignar_imputacion``.
+        """
 
         self._exigir_propuesto()
+        if convenio_id is not None:
+            self.convenio_id = convenio_id
         if valor is not None:
             self.valor = valor
         if fecha_soporte is not None:
