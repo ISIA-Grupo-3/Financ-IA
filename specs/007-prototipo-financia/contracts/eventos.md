@@ -134,7 +134,7 @@ prototipo para no inventar un contrato no requerido; la anulación se refleja en
 | :--- | :--- | :---: | :--- |
 | `propuestaId` | string uuid | Sí | Propuesta emitida. |
 | `gastoId` | string uuid | Sí | Gasto asociado. |
-| `modelo` | string | Sí | Modelo usado (p. ej. `gemini-2.5-flash`). |
+| `modelo` | string | Sí | Modelo usado (p. ej. `gemini-3.5-flash-lite`). |
 | `versionPrompt` | string | Sí | Versión del prompt (p. ej. `extraccion@1.0.0`). |
 | `campos` | array | Sí | Lista de `{campo, valor, confianza}` para proveedor, nit, fecha, valor e items. |
 | `convenioPropuestoId` | string uuid \| null | No | Convenio sugerido. |
@@ -159,7 +159,7 @@ prototipo para no inventar un contrato no requerido; la anulación se refleja en
   "payload": {
     "propuestaId": "5e6f7081-0000-0000-0000-000000000001",
     "gastoId": "4d5e6f70-0000-0000-0000-000000000001",
-    "modelo": "gemini-2.5-flash",
+    "modelo": "gemini-3.5-flash-lite",
     "versionPrompt": "extraccion@1.0.0",
     "campos": [
       {"campo": "proveedor", "valor": "Proveedor Demo SAS", "confianza": 0.96},

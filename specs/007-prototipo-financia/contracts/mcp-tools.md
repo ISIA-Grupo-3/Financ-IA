@@ -151,7 +151,7 @@ borra el Gasto ni el Soporte. La operación es idempotente por
   "propuesta": {
     "id": "5e6f7081-0000-0000-0000-000000000001",
     "gastoId": "4d5e6f70-0000-0000-0000-000000000001",
-    "modelo": "gemini-2.5-flash",
+    "modelo": "gemini-3.5-flash-lite",
     "versionPrompt": "extraccion@1.0.0",
     "campos": [
       {"campo": "proveedor", "valor": "Proveedor Demo SAS", "confianza": 0.96},
@@ -327,7 +327,7 @@ disponible; `SOLICITUD_INVALIDA` 422 si la pregunta está vacía; `SIN_PERMISO`
   "umbralRelevancia": 0.75,
   "mejorPuntaje": 0.6,
   "citas": [],
-  "modelo": "gemini-2.5-flash",
+  "modelo": "gemini-3.5-flash-lite",
   "registroAuditoriaId": "8b9c0d1e-0000-0000-0000-000000000001"
 }
 ```

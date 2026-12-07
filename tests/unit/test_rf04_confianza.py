@@ -32,7 +32,7 @@ def test_rf04_propuesta_es_inmutable_y_registra_modelo_y_prompt() -> None:
     propuesta = PropuestaExtraccion.emitir(
         organizacion_id=uuid4(),
         gasto_id=uuid4(),
-        modelo="gemini-2.5-flash",
+        modelo="gemini-3.5-flash-lite",
         version_prompt="extraccion@1.0.0",
         campos=[
             CampoExtraido(
@@ -48,7 +48,7 @@ def test_rf04_propuesta_es_inmutable_y_registra_modelo_y_prompt() -> None:
         ],
     )
 
-    assert propuesta.modelo == "gemini-2.5-flash"
+    assert propuesta.modelo == "gemini-3.5-flash-lite"
     assert propuesta.version_prompt == "extraccion@1.0.0"
     assert propuesta.campo("nit").confianza.valor == Decimal("0.950")
 

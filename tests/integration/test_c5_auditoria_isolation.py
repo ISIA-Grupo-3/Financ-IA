@@ -107,7 +107,7 @@ async def test_rf13_auditoria_incluye_la_propuesta_del_agente(
                 id=propuesta_id,
                 organizacion_id=organizacion_id,
                 gasto_id=gasto["id"],
-                modelo="gemini-2.5-flash",
+                modelo="gemini-3.5-flash-lite",
                 version_prompt="extraccion@1.0.0",
                 convenio_propuesto_id=gasto["convenioId"],
                 rubro_propuesto_id=rubro["id"],
@@ -151,7 +151,7 @@ async def test_rf13_auditoria_incluye_la_propuesta_del_agente(
     )
     cambios = consulta.json()["items"][0]["cambios"]
     assert cambios["propuesta"]["propuestaId"] == str(propuesta_id)
-    assert cambios["propuesta"]["modelo"] == "gemini-2.5-flash"
+    assert cambios["propuesta"]["modelo"] == "gemini-3.5-flash-lite"
     assert cambios["propuesta"]["campos"][0]["campo"] == "valor"
 
 

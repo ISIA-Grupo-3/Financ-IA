@@ -154,7 +154,7 @@ async def test_rf04_json_invalido_reintenta_una_vez_con_correccion(
     logger = LLMCallLogger(tmp_path / "gemini.jsonl", truncar=True)
     adaptador = GeminiAdapter(
         api_key=None,
-        modelo="gemini-2.5-flash",
+        modelo="gemini-3.5-flash-lite",
         cliente=cliente,
         logger=logger,
     )
@@ -185,7 +185,7 @@ async def test_rf04_json_invalido_dos_veces_falla_sin_tercer_intento() -> None:
     cliente = _ClienteGeminiFalso(["{no es json", "{tampoco"])
     adaptador = GeminiAdapter(
         api_key=None,
-        modelo="gemini-2.5-flash",
+        modelo="gemini-3.5-flash-lite",
         cliente=cliente,
     )
 

@@ -408,7 +408,7 @@ crear el Gasto.
 | `id` | `uuid` | No | PK | `DEFAULT gen_random_uuid()` |
 | `organizacion_id` | `uuid` | No | IX | Tenant |
 | `gasto_id` | `uuid` | No | IX | Referencia lógica a `ejecucion.gastos` |
-| `modelo` | `varchar(100)` | No | — | Modelo usado (p. ej. `gemini-2.5-flash`) |
+| `modelo` | `varchar(100)` | No | — | Modelo usado (p. ej. `gemini-3.5-flash-lite`) |
 | `version_prompt` | `varchar(50)` | No | — | p. ej. `extraccion@1.0.0` |
 | `convenio_propuesto_id` | `uuid` | Sí | IX | Referencia lógica a `fondos.convenios` |
 | `rubro_propuesto_id` | `uuid` | Sí | IX | Referencia lógica a `fondos.rubros` |

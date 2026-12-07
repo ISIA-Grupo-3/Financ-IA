@@ -90,7 +90,7 @@ proveedor que no obligue a operar GPU.
 ### Decisión
 
 Gemini 2.5 Flash mediante `google-genai`, modelo configurable por `LLM_MODEL`
-(por defecto `gemini-2.5-flash`), siempre detrás del puerto `LLMProvider`. El
+(por defecto `gemini-3.5-flash-lite`), siempre detrás del puerto `LLMProvider`. El
 adaptador simulado se usa en pruebas y en demostración local
 (`LLM_PROVIDER=simulado`); **no** es un fallback de producción. Los prompts se
 versionan (`extraccion@1.0.0`) y se guardan con la Propuesta.

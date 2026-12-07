@@ -32,7 +32,7 @@ def test_rf09_borde_exacto_075_no_fundamenta() -> None:
     consulta = ConsultaNormativa.emitir(
         organizacion_id=uuid4(),
         pregunta="¿Aplica el RTE?",
-        modelo="gemini-2.5-flash",
+        modelo="gemini-3.5-flash-lite",
         mejor_puntaje="0.75",
     )
 
@@ -53,7 +53,7 @@ def test_rf08_respuesta_fundamentada_exige_cita() -> None:
         ConsultaNormativa.emitir(
             organizacion_id=uuid4(),
             pregunta="¿Aplica el RTE?",
-            modelo="gemini-2.5-flash",
+            modelo="gemini-3.5-flash-lite",
             mejor_puntaje="0.90",
             respuesta="Sí, aplica.",
         )
@@ -64,7 +64,7 @@ def test_rf08_respuesta_fundamentada_con_cita_sobre_umbral() -> None:
     consulta = ConsultaNormativa.emitir(
         organizacion_id=uuid4(),
         pregunta="¿Aplica el RTE?",
-        modelo="gemini-2.5-flash",
+        modelo="gemini-3.5-flash-lite",
         mejor_puntaje="0.9000",
         citas=[_cita("0.9000")],
         respuesta="Sí, aplica el RTE.",

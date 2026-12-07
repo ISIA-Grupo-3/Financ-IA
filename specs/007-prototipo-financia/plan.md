@@ -409,7 +409,7 @@ AD-01..AD-06 se resumen aquí y se detallan en `docs/e2/DECISIONES.md`.
   4. Gemini 2.5 Flash: multimodal PDF/JPG/PNG, latencia y costo adecuados para
      el piloto, disponible en Google AI Studio.
 - **Decisión**: Gemini 2.5 Flash mediante `google-genai`, modelo configurable
-  por `LLM_MODEL` (por defecto `gemini-2.5-flash`), siempre detrás del puerto
+  por `LLM_MODEL` (por defecto `gemini-3.5-flash-lite`), siempre detrás del puerto
   `LLMProvider`. El adaptador simulado se usa en pruebas y en demostración
   local (`LLM_PROVIDER=simulado`); **no** es un fallback de producción.
 - **Consecuencias**:

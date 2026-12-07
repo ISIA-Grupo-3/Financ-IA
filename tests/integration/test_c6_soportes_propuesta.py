@@ -240,7 +240,7 @@ async def test_rf04_rf05_propuesta_con_saldo_resultante_sin_confirmar(
 
 class _ProveedorQueNoDebeLlamarse:
     proveedor = "circuito-abierto"
-    modelo = "gemini-2.5-flash"
+    modelo = "gemini-3.5-flash-lite"
     version_prompt = "extraccion@1.0.0"
     prompt_hash = "c" * 64
 
