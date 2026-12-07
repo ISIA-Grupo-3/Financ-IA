@@ -8,6 +8,7 @@ importar ``domain`` ni ``application`` de otro contexto (E2-03).
 from __future__ import annotations
 
 import asyncio
+from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 from uuid import UUID
@@ -34,6 +35,7 @@ from financia.contexts.asistencia_ia.application.ports import (
     ConvenioPropuesta,
     GastoParaPropuesta,
     RubroPropuesta,
+    SaldoRubro,
 )
 from financia.contexts.asistencia_ia.infrastructure.extraction_cache import (
     ExtractionCache,
@@ -57,7 +59,10 @@ from financia.contexts.ejecucion_gastos.application.ports import (
     RubroEjecucion,
 )
 from financia.contexts.ejecucion_gastos.domain.dinero import Dinero
-from financia.contexts.ejecucion_gastos.infrastructure.models import GastoModel
+from financia.contexts.ejecucion_gastos.infrastructure.models import (
+    GastoModel,
+    SoporteModel,
+)
 from financia.contexts.ejecucion_gastos.infrastructure.repositories import (
     GastoSqlAlchemyRepository,
 )
@@ -65,14 +70,26 @@ from financia.contexts.ejecucion_gastos.infrastructure.rubro_resolver import (
     RubroResolverSqlAlchemy,
 )
 from financia.contexts.gestion_fondos.domain.convenio import Convenio
-from financia.contexts.gestion_fondos.infrastructure.models import ConvenioModel
+from financia.contexts.gestion_fondos.infrastructure.models import (
+    ConvenioModel,
+    RubroModel,
+)
 from financia.contexts.gestion_fondos.infrastructure.repositories import (
     ConvenioSqlAlchemyRepository,
+)
+from financia.contexts.rendicion_cuentas.application.ports import (
+    DatosInforme,
+    LineaFuente,
+    SaldoFuente,
+)
+from financia.contexts.rendicion_cuentas.domain.dinero import (
+    Dinero as DineroInforme,
 )
 from financia.shared.domain.errors import (
     ConflictoConcurrenciaError,
     NoEncontradoError,
 )
+from financia.shared.domain.nit import NIT
 from financia.shared.infrastructure.config import Settings
 
 _REINTENTOS_CONCURRENCIA = 4
@@ -267,6 +284,177 @@ class AsistenciaConvenioAdapter:
                 for rubro in convenio.rubros
             ),
         )
+
+
+class AsistenciaSaldoAdapter:
+    """Implementa `SaldoRubroPort` para el flujo del agente (RF-05)."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._convenios = ConvenioSqlAlchemyRepository(session)
+
+    async def obtener(
+        self, organizacion_id: UUID, convenio_id: UUID, rubro_id: UUID
+    ) -> SaldoRubro | None:
+        convenio = await self._convenios.obtener(
+            organizacion_id, convenio_id
+        )
+        if convenio is None:
+            return None
+        rubro = next(
+            (item for item in convenio.rubros if item.id == rubro_id), None
+        )
+        if rubro is None:
+            return None
+        return SaldoRubro(
+            convenio_id=convenio.id,
+            rubro_id=rubro.id,
+            codigo=rubro.codigo,
+            nombre=rubro.nombre,
+            tope=rubro.tope,
+            ejecutado=rubro.ejecutado,
+            saldo_disponible=rubro.saldo_disponible,
+            ejecutado_administrativo=convenio.ejecutado_administrativo,
+            limite_administrativo=convenio.limite_administrativo,
+            vigencia_inicio=convenio.vigencia.inicio,
+            vigencia_fin=convenio.vigencia.fin,
+            version=convenio.version,
+        )
+
+
+class FuenteInformeAdapter:
+    """Adapta GestionFondos y EjecucionGastos a `FuenteInformePort` (RF-11).
+
+    Solo lee hechos confirmados hasta la Fecha de corte. No usa
+    `rubros.ejecutado` actual: recalcula la ejecución histórica con las líneas
+    incluidas en el Informe (data-model.md §9.2).
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def obtener(
+        self,
+        organizacion_id: UUID,
+        convenio_id: UUID,
+        fecha_corte: date,
+    ) -> DatosInforme | None:
+        convenio = await self._convenio(organizacion_id, convenio_id)
+        if convenio is None:
+            return None
+        rubros = await self._rubros(organizacion_id, convenio_id)
+        filas = (
+            await self._session.execute(
+                select(GastoModel, SoporteModel)
+                .join(
+                    SoporteModel,
+                    SoporteModel.gasto_id == GastoModel.id,
+                )
+                .where(
+                    GastoModel.organizacion_id == organizacion_id,
+                    GastoModel.convenio_id == convenio_id,
+                    GastoModel.estado == "Confirmado",
+                    GastoModel.fecha_soporte <= fecha_corte,
+                )
+                .order_by(GastoModel.fecha_soporte, GastoModel.id)
+            )
+        ).all()
+        lineas = tuple(
+            LineaFuente(
+                gasto_id=gasto.id,
+                rubro_id=gasto.rubro_id,
+                fecha_soporte=gasto.fecha_soporte,
+                valor=DineroInforme(gasto.valor),
+                proveedor_nombre=gasto.proveedor_nombre,
+                proveedor_nit=NIT(gasto.proveedor_nit),
+                soporte_id=soporte.id,
+                soporte_nombre_archivo=soporte.nombre_archivo,
+                soporte_hash_sha256=soporte.hash_sha256,
+            )
+            for gasto, soporte in filas
+            if gasto.rubro_id is not None
+        )
+        return DatosInforme(
+            convenio_id=convenio_id,
+            convenio_nombre=convenio.nombre,
+            lineas=lineas,
+            saldos=_saldos_de_rubros(rubros, lineas),
+        )
+
+    async def saldos(
+        self,
+        organizacion_id: UUID,
+        convenio_id: UUID,
+        lineas: tuple,
+    ) -> tuple[SaldoFuente, ...]:
+        rubros = await self._rubros(organizacion_id, convenio_id)
+        return _saldos_de_rubros(rubros, lineas)
+
+    async def nombre_convenio(
+        self, organizacion_id: UUID, convenio_id: UUID
+    ) -> str:
+        convenio = await self._convenio(organizacion_id, convenio_id)
+        if convenio is None:
+            raise NoEncontradoError(
+                "No existe el Convenio solicitado en la organización."
+            )
+        return convenio.nombre
+
+    async def _convenio(
+        self, organizacion_id: UUID, convenio_id: UUID
+    ) -> ConvenioModel | None:
+        return (
+            await self._session.execute(
+                select(ConvenioModel).where(
+                    ConvenioModel.id == convenio_id,
+                    ConvenioModel.organizacion_id == organizacion_id,
+                )
+            )
+        ).scalar_one_or_none()
+
+    async def _rubros(
+        self, organizacion_id: UUID, convenio_id: UUID
+    ) -> list[RubroModel]:
+        return list(
+            (
+                await self._session.execute(
+                    select(RubroModel)
+                    .where(
+                        RubroModel.organizacion_id == organizacion_id,
+                        RubroModel.convenio_id == convenio_id,
+                    )
+                    .order_by(RubroModel.codigo)
+                )
+            ).scalars()
+        )
+
+
+def _saldos_de_rubros(
+    rubros: list[RubroModel], lineas: tuple
+) -> tuple[SaldoFuente, ...]:
+    ejecutado: dict[UUID, Decimal] = defaultdict(lambda: Decimal("0.00"))
+    for linea in lineas:
+        ejecutado[linea.rubro_id] += linea.valor.como_decimal()
+    saldos: list[SaldoFuente] = []
+    for rubro in rubros:
+        usado = ejecutado.get(rubro.id, Decimal("0.00"))
+        tope = DineroInforme(rubro.tope)
+        ejecutado_dinero = DineroInforme(usado)
+        saldo = (
+            tope.restar(ejecutado_dinero)
+            if tope >= ejecutado_dinero
+            else DineroInforme.cero()
+        )
+        saldos.append(
+            SaldoFuente(
+                rubro_id=rubro.id,
+                codigo=rubro.codigo,
+                nombre=rubro.nombre,
+                tope=tope,
+                ejecutado_hasta_corte=ejecutado_dinero,
+                saldo_disponible=saldo,
+            )
+        )
+    return tuple(saldos)
 
 
 def crear_llm_provider(settings: Settings) -> ResilientProvider:

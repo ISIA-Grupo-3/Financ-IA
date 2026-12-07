@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from uuid import UUID
 
 from sqlalchemy import select
@@ -78,20 +79,43 @@ class InformeSqlAlchemyRepository:
             return None
         return await self._a_dominio(modelo)
 
-    async def listar_por_convenio(
-        self, organizacion_id: UUID, convenio_id: UUID
-    ) -> list[InformeEjecucion]:
-        modelos = (
+    async def buscar_por_convenio_fecha(
+        self, organizacion_id: UUID, convenio_id: UUID, fecha_corte: date
+    ) -> InformeEjecucion | None:
+        modelo = (
             await self._session.execute(
-                select(InformeEjecucionModel)
-                .where(
+                select(InformeEjecucionModel).where(
                     InformeEjecucionModel.organizacion_id == organizacion_id,
                     InformeEjecucionModel.convenio_id == convenio_id,
+                    InformeEjecucionModel.fecha_corte == fecha_corte,
                 )
-                .order_by(InformeEjecucionModel.fecha_corte.desc())
+            )
+        ).scalar_one_or_none()
+        if modelo is None:
+            return None
+        return await self._a_dominio(modelo)
+
+    async def listar(
+        self, organizacion_id: UUID, convenio_id: UUID | None = None
+    ) -> list[InformeEjecucion]:
+        consulta = select(InformeEjecucionModel).where(
+            InformeEjecucionModel.organizacion_id == organizacion_id
+        )
+        if convenio_id is not None:
+            consulta = consulta.where(
+                InformeEjecucionModel.convenio_id == convenio_id
+            )
+        modelos = (
+            await self._session.execute(
+                consulta.order_by(InformeEjecucionModel.fecha_corte.desc())
             )
         ).scalars()
         return [await self._a_dominio(modelo) for modelo in modelos]
+
+    async def listar_por_convenio(
+        self, organizacion_id: UUID, convenio_id: UUID
+    ) -> list[InformeEjecucion]:
+        return await self.listar(organizacion_id, convenio_id)
 
     async def _a_dominio(self, modelo: InformeEjecucionModel) -> InformeEjecucion:
         lineas = list(

@@ -15,6 +15,7 @@ from financia.contexts.asistencia_ia.application.extraer_soporte import (
     ExtraerSoporte,
 )
 from financia.contexts.asistencia_ia.application.llm_contracts import (
+    ExtraccionRealizada,
     ResultadoPropuesta,
 )
 from financia.contexts.asistencia_ia.application.ports import (
@@ -55,7 +56,11 @@ class ProponerImputacion:
         self._propuestas = propuestas
 
     async def ejecutar(
-        self, *, organizacion_id: UUID, gasto_id: UUID
+        self,
+        *,
+        organizacion_id: UUID,
+        gasto_id: UUID,
+        extraccion: ExtraccionRealizada | None = None,
     ) -> ResultadoPropuesta:
         gasto = await self._gastos.obtener(organizacion_id, gasto_id)
         if gasto is None:
@@ -89,7 +94,8 @@ class ProponerImputacion:
                 "El Gasto no tiene Soporte para extraer."
             )
 
-        extraccion = await self._extraer.ejecutar(gasto.soporte)
+        if extraccion is None:
+            extraccion = await self._extraer.ejecutar(gasto.soporte)
         datos = extraccion.datos
         valor = Dinero(datos.valor.valor)
         rubro = self._seleccionar_rubro(convenio.rubros, gasto.rubro_id, valor)

@@ -69,20 +69,20 @@ services:
       API_BASE_URL: ${API_BASE_URL:-http://api:8000}
       FINANCIA_SERVICE_TOKEN: ${FINANCIA_SERVICE_TOKEN}
       MCP_HOST: 0.0.0.0
-      MCP_PORT: 9000
+      MCP_PORT: 8001
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     depends_on:
       api:
         condition: service_healthy
     ports:
-      - "9000:9000"
+      - "8001:8001"
     healthcheck:
       test:
         [
           "CMD",
           "python",
           "-c",
-          "import socket; socket.create_connection(('127.0.0.1', 9000), 2).close()",
+          "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()",
         ]
       interval: 5s
       timeout: 5s

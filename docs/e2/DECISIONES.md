@@ -1,4 +1,4 @@
-# Decisiones de arquitectura del Entregable 2 (AD-01..AD-06)
+# Decisiones de arquitectura del Entregable 2 (AD-01..AD-07)
 
 **Proyecto**: FinancIA — ISIA 2026-II, Grupo 3
 **Entregable**: 2 — Prototipo funcional
@@ -7,7 +7,7 @@
 `docs/specs/sdd/domain-model.yaml`, `docs/specs/sdd/requirements.yaml` y
 `specs/007-prototipo-financia/{spec.md,plan.md,research.md}`.
 
-**Regla**: estas seis decisiones no crean requisitos, agregados, términos ni
+**Regla**: estas siete decisiones no crean requisitos, agregados, términos ni
 umbrales. Realizan los RF-01..RF-15 y NFR-01..NFR-11 del Entregable 1 y se
 justifican contra las metas de latencia, throughput, disponibilidad, costo y
 complejidad operativa del piloto (SUP-01: 50 ESAL, 5 usuarios, 20 RPS API,
@@ -296,6 +296,73 @@ NFR-11 (consistencia concurrente).
 
 ---
 
+## AD-07 — Máquina de estados explícita frente a LangGraph
+
+### Contexto
+
+El Entregable 1 dibujó un agente orquestador LangGraph para el recorrido
+"leer soporte → extraer → proponer imputación → verificar saldo → pedir
+confirmación humana". En el Entregable 2, C8 exige que ese recorrido sea una
+máquina de estados explícita, testeable sin LLM y expuesta en
+`POST /api/v1/asistente/flujo`; además, la constitución III y E2-03 prohíben
+que el agente escriba en la base de datos o confirme Gastos.
+
+### Alternativas consideradas
+
+1. **LangGraph**: grafo y runtime con nodos, aristas condicionales,
+   checkpointing y estado persistente. Aporta paralelismo y reanudación, pero
+   agrega una dependencia, un almacén de estado y un modelo de ejecución que
+   este flujo de cinco pasos no necesita; también dificulta demostrar
+   estáticamente que no hay acceso directo a PostgreSQL.
+2. **Función secuencial**: la más simple, pero no hace explícitos los estados,
+   las transiciones ni los puntos de fallo; no permite auditar el paso a paso
+   ni probar transiciones inválidas.
+3. **Máquina de estados explícita con tabla de transiciones**: enums de estado
+   y paso, tabla `(estado, paso, éxito) -> estado`, puertos inyectados para
+   Gasto, extracción, propuesta y Saldo, y una prueba unitaria por transición.
+
+### Decisión
+
+Se implementa una máquina de estados explícita en
+`src/financia/contexts/asistencia_ia/application/flujo.py`, con los estados
+`Iniciado`, `SoporteLeido`, `Extraido`, `ImputacionPropuesta`,
+`SaldoVerificado`, `EsperandoConfirmacionHumana`, `Bloqueado` y `Degradado`.
+El flujo termina en `EsperandoConfirmacionHumana` o `Bloqueado`/`Degradado` y
+nunca llama a la Confirmación. La API lo expone en
+`POST /api/v1/asistente/flujo`; la Confirmación sigue siendo
+`POST /api/v1/gastos/{gastoId}/confirmacion` con scope humano `gastos:write`.
+
+### Consecuencias
+
+- **Positivas**: ejecución determinista y testeable sin LLM, red ni base de
+  datos; las transiciones inválidas fallan; el agente no puede confirmar; no
+  se agrega runtime ni estado persistente; el paso a paso queda en la respuesta
+  y en la auditoría (`efectoContable = "ninguno"`).
+- **Negativas**: no hay checkpointing, ramas paralelas ni reanudación
+  automática; si el flujo crece a muchos pasos o requiere espera humana
+  duradera, habrá que evaluar un motor de workflow. Mitigación: la tabla de
+  transiciones y los puertos permiten sustituir la orquestación sin tocar
+  dominio.
+- **Costo**: cero infraestructura adicional.
+- **Complejidad operativa**: baja; un módulo, un router y pruebas unitarias.
+
+### Diferencia E1 vs. E2 para el informe
+
+El E1 diseñó un agente LangGraph; el E2 construyó una máquina de estados
+explícita. No es una funcionalidad faltante: es una simplificación deliberada
+para un flujo finito, determinista y auditable, coherente con la constitución
+III (la IA solo propone) y con E2-03 (el agente no accede a la base). El
+informe debe presentar esta diferencia como decisión de arquitectura (AD-07),
+no como deuda técnica oculta.
+
+### NFR habilitado
+
+NFR-02 (sin runtime adicional en la ruta del asistente), NFR-06 (degradación
+explícita a registro manual) y RF-04, RF-05 y RF-12 (propuesta y herramientas
+MCP sin confirmación).
+
+---
+
 ## Tabla comparativa
 
 | Decisión | Alternativa descartada | Criterio (latencia P95, throughput, disponibilidad, costo, complejidad operativa) | Meta del Entregable 1 que protege |
@@ -306,6 +373,7 @@ NFR-11 (consistencia concurrente).
 | **AD-04** PostgreSQL + pgvector único | PostgreSQL + MongoDB + Qdrant | P95: consultas locales. Throughput: suficiente para 50 ESAL. Disponibilidad: un solo motor. Costo: una instancia. Complejidad: baja. | NFR-01, NFR-05, NFR-07, NFR-09 |
 | **AD-05** Reintentos + circuit breaker + idempotencia + degradación | Reintento simple o cola de trabajos | P95: no bloquea el request. Throughput: estable. Disponibilidad: se recupera y degrada. Costo: sin infraestructura. Complejidad: media. | NFR-02, NFR-03, NFR-06, NFR-11 |
 | **AD-06** Bloqueo optimista (`version`) | `SELECT FOR UPDATE` o lock distribuido con Redis | P95: transacciones cortas. Throughput: alto con reintentos. Disponibilidad: sin Redis. Costo: sin infraestructura. Complejidad: baja. | NFR-01, NFR-04, NFR-11 |
+| **AD-07** Máquina de estados explícita | LangGraph o función secuencial | P95: sin runtime de grafo. Throughput: suficiente para 2 RPS. Disponibilidad: sin estado persistente. Costo: cero. Complejidad: baja y auditable. | RF-04, RF-05, RF-12; NFR-02, NFR-06 |
 
 ## Trazabilidad de las decisiones
 
@@ -317,6 +385,7 @@ NFR-11 (consistencia concurrente).
 | AD-04 | RF-03, RF-08, RF-09, RF-10, RF-11 | NFR-01, NFR-05, NFR-07, NFR-09, NFR-10 | `data-model.md`, migraciones, `scripts/rag/` |
 | AD-05 | RF-03, RF-04, RF-05, RF-06 | NFR-02, NFR-03, NFR-04, NFR-06, NFR-11 | `tests/resilience/test_nfr06_llm.py`, `scripts/load/` |
 | AD-06 | RF-06, RF-07, RF-14, RF-15 | NFR-01, NFR-04, NFR-05, NFR-11 | `scripts/concurrency/nfr11_confirmaciones.js`, `tests/concurrency/` |
+| AD-07 | RF-04, RF-05, RF-12 | NFR-02, NFR-06 | `src/financia/contexts/asistencia_ia/application/flujo.py`, `tests/unit/test_c8_flujo.py`, `tests/integration/test_c8_flujo.py` |
 
 ## Riesgos abiertos y mitigaciones
 
@@ -328,3 +397,5 @@ NFR-11 (consistencia concurrente).
 | Fugas entre organizaciones | AD-01, AD-04 | `organizacion_id` obligatorio, RLS y 100 pruebas de aislamiento (NFR-10). |
 | Deriva del umbral RAG 0,75 | AD-02, AD-04 | Constante de dominio y `CHECK umbral_relevancia = 0.750`; prueba del borde exacto. |
 | Estado del circuit breaker local | AD-05 | Una instancia en el piloto; breaker compartido en una iteración futura. |
+| Crecimiento del flujo más allá de cinco pasos | AD-07 | La tabla de transiciones y los puertos permiten migrar a un motor de workflow sin tocar dominio; hoy el flujo es finito y auditable. |
+| Identidad humana en MCP con autenticación por cabeceras del prototipo | AD-01, AD-07 | En producción se sustituirá por JWT; el agente no envía `X-Actor-Tipo: Humano` ni `gastos:write` y recibe 403. |

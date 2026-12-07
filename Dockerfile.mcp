@@ -17,6 +17,6 @@ COPY src ./src
 
 USER financia
 
-EXPOSE 9000
+EXPOSE 8001
 
 CMD ["python", "-m", "financia_mcp.server"]

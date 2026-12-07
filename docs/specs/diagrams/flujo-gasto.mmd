@@ -1,5 +1,6 @@
 %% FinancIA — Flujo de confirmación de gasto (BPMN como flowchart)
-%% Lanes: Humano (tesorero), Agente (LangGraph) y MCP/Backend (API + BD).
+%% Lanes: Humano (tesorero), Agente (máquina de estados explícita, AD-07) y
+%% MCP/Backend (API + BD).
 %% El agente nunca escribe en la base de datos: la confirmación humana
 %% dispara registrar_gasto vía MCP, que ejecuta la transacción
 %% confirmar gasto + registrarEjecucion con bloqueo optimista.
@@ -14,7 +15,7 @@ flowchart TD
         h13(["Fin: gasto confirmado<br/>y auditado"])
     end
 
-    subgraph agente["Lane: Agente (LangGraph)"]
+    subgraph agente["Lane: Agente (máquina de estados explícita)"]
         a3["Lee el soporte y extrae<br/>proveedor, NIT, fecha, valor, ítems<br/>con confianza por campo"]
         a4["Propone imputación<br/>convenio + rubro + saldo resultante"]
         a12["Registra la propuesta<br/>en la bitácora (sin efecto contable)"]

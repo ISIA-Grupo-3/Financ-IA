@@ -22,6 +22,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-04 | Modelo de dominio DDD, persistencia async, puertos/repositorios, seed y pruebas de C4 | `registrar_ejecucion(rubro, valor)` no podía cumplir INV-CON-03 sin la fecha del Soporte; el NIT 900.123.456-6 solo valida con pesos de izquierda a derecha; `Gasto.anular` no puede mutar Convenio por ser otro agregado; `create_all` no crea esquemas | Se añadió `fecha_soporte` obligatoria y `es_administrativo`; se fijó el algoritmo del DV y se probó; la anulación emite evento y el caso de uso libera el saldo; `crear_esquema` crea los siete esquemas y pgvector | 43/43 pruebas, 19 tablas en `\dt`, seed con saldos coherentes, `ruff` limpio y `rtm-audit` 0 errores |
 | PL-05 | API C5 de donantes, convenios, gastos, confirmación, anulación y auditoría | "Crear desde soporte ya cargado" no define una ruta distinta del multipart de `POST /gastos`; NFR-11 exige exactamente 10/40 con 50 concurrentes mientras AD-06 fija 3 reintentos; la auditoría debía ser middleware y a la vez transaccional | Se respetó el contrato multipart; el middleware serializa mutaciones por organización y es dueño de la sesión/commit, con `version` optimista y 3 reintentos para conflicto entre procesos; el agente recibe solo lectura y `gastos:propose` | `pytest -q` 67 passed; concurrencia 10 aceptadas/40 `SOBRE_EJECUCION`; `ruff` limpio; `rtm-audit` 0 errores; `/docs` 200 con 13 rutas |
 | PL-07 | Consulta normativa C7 con corpus versionado, citas verificables y SinFundamento | La misión pedía `POST /asistente/consulta` y un umbral configurable; el contrato fija `POST /consultas-normativas` y el umbral exacto 0,750; `text-embedding-004` devuelve 404 en la cuenta; `corpus_fragmentos` no existe en `data-model.md` | Se preguntó y se acordó respetar el contrato y la invariante; la configurabilidad se prueba parametrizando el recuperador; se usó `gemini-embedding-001` con 768 dimensiones y `normativa.fragmentos`; la página se conserva en `seccion` | `pytest -q` 96 passed/1 skipped; ingesta real de 3 documentos y reingesta idempotente; 9 consultas reales con cita y P95 4.285,42 ms; 4 preguntas fuera del corpus SinFundamento; `ruff` limpio; `rtm-audit` 0 errores |
+| PL-08 | Frontera MCP C8 con 5 herramientas y agente que solo propone | El contrato no definía `POST /asistente/flujo`; el API no tenía `POST /informes`; el agente no podía confirmar por MCP y el puerto estaba en 9000; la autenticación del prototipo es por cabeceras, no JWT | Se añadió primero el contrato OpenAPI del flujo y de la identidad MCP; se implementó el Informe RF-11 que consume la tool; el agente usa el token de servicio y recibe 403 al confirmar; un cliente humano con `X-Actor-Tipo: Humano` y `gastos:write` sí hereda `SOBRE_EJECUCION`; puerto 8001 y stdio con logs a stderr | `pytest -q` 110 passed/1 skipped; `ruff` limpio; 5 herramientas reales por streamable-http y stdio; `registrar_gasto` real devuelve Propuesto; `generar_informe` real devuelve PDF %PDF; `SOBRE_EJECUCION` real por MCP con saldo intacto; `rtm-audit` 0 errores |
 
 ## 2. Sesiones
 
@@ -388,6 +389,70 @@ con un verificador determinista externo y el resultado real se guarda en
   `tests/integration/c7_helpers.py`,
   `tests/fixtures/preguntas_normativas.py`,
   `evidence/e2/pl-07-*` y esta entrada.
+
+---
+
+**PL-08 — Frontera MCP y agente que solo propone (C8)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA; modelo DeepSeek V4.1
+  Flash 1017)
+- **Técnica:** contexto anclado en la fuente de verdad + contratos primero +
+  puertos/adaptadores + TDD de contrato con cliente MCP real y transporte HTTP
+  simulado.
+- **Prompt (resumen):**
+  > "Implementa C8: servidor MCP en `src/financia_mcp` con SDK Python `mcp`,
+  > streamable-http en 8001 y stdio; exactamente 5 herramientas del contrato
+  > (`registrar_gasto`, `consultar_saldo_rubro`, `listar_gastos`,
+  > `generar_informe`, `buscar_normativa`) que llaman al API con
+  > `FINANCIA_SERVICE_TOKEN` y las cabeceras de organización y usuario, sin
+  > abrir PostgreSQL y devolviendo los mismos Problem Details. Agente en
+  > `contexts/asistencia_ia/application/flujo.py` como máquina de estados
+  > explícita (leer soporte, extraer, proponer, verificar saldo, pedir
+  > confirmación humana), testeable sin LLM y expuesto en
+  > `POST /asistente/flujo`. Añade pruebas de contrato, levanta el servidor y
+  > llama de verdad a las 5 herramientas."
+- **Qué falló o quedó ambiguo:** (1) el contrato OpenAPI no definía
+  `POST /asistente/flujo` ni un esquema de identidad MCP; (2) el API no tenía
+  implementado `POST /informes` (US6), necesario para `generar_informe`;
+  (3) el servidor MCP estaba en el puerto 9000 y sin herramientas; (4) la
+  autenticación del prototipo es por cabeceras (`X-Organizacion-Id`,
+  `X-User-Id`, `X-Actor-Tipo`, `X-Scopes`), no JWT; (5) `SCOPES_AGENTE` no
+  incluía `informes:generate`, aunque el contrato sí; (6) el logging JSON
+  escribía a stdout y corrompía stdio.
+- **Refinamiento:** se añadió primero el contrato del flujo y sus esquemas a
+  `contracts/openapi.yaml`; se implementó el Informe RF-11 (dominio ya
+  existente) con ReportLab, `FuenteInformeAdapter` y el router `/informes`;
+  el agente usa `FINANCIA_SERVICE_TOKEN` con scopes de Agente y, si intenta
+  `confirmar=true`, recibe `403 SIN_PERMISO` sin llamar al API. Un cliente
+  humano con `X-Actor-Tipo: Humano` y `gastos:write` sí llega a la
+  Confirmación: se verificó `SOBRE_EJECUCION` real por MCP y el saldo intacto.
+  Se añadió `informes:generate` a `SCOPES_AGENTE`, se cambió el puerto a 8001
+  y los logs del MCP a stderr. La decisión de máquina de estados frente a
+  LangGraph quedó en AD-07 y en el docstring del flujo.
+- **Verificación:** `pytest -q` → **110 passed, 1 skipped**; `ruff check src
+  tests scripts` → **All checks passed**; `tools/list` real por
+  streamable-http → **5 herramientas**; `consultar_saldo_rubro` real →
+  `saldoDisponible 58500000.00`; `listar_gastos` real → 1 Gasto;
+  `registrar_gasto` real (confirmar=false) → `Propuesto` con propuesta de
+  Gemini y `registroAuditoriaId`; `generar_informe` real → PDF `%PDF`,
+  `hashPdf` y saldos; `buscar_normativa` real → `SinFundamento` fuera del
+  corpus; `registrar_gasto(confirmar=true)` humano real →
+  `409 SOBRE_EJECUCION` y saldo 58500000.00 sin cambios; stdio real → 5
+  herramientas y saldo. `rtm-audit --write` → **0 errores**. Evidencia en
+  `evidence/e2/pl-08-c8-mcp.md`.
+- **Artefacto:** `src/financia_mcp/{server,client,auth,config,comun,cli}.py`,
+  `src/financia_mcp/tools/*`,
+  `src/financia/contexts/asistencia_ia/application/flujo.py`,
+  `src/financia/api/{app,composition,deps,serializers}.py`,
+  `src/financia/api/routers/{asistente,informes}.py`,
+  `src/financia/api/schemas/{asistente,informes}.py`,
+  `src/financia/contexts/rendicion_cuentas/application/{ports,generar_informe}.py`,
+  `src/financia/contexts/rendicion_cuentas/infrastructure/pdf.py`,
+  `scripts/mcp/{demo_herramientas,demo_sobre_ejecucion,verificar_stdio}.py`,
+  `tests/{unit,integration,contract}/test_c8_*.py`,
+  `specs/007-prototipo-financia/contracts/openapi.yaml`,
+  `docs/e2/DECISIONES.md`, esta entrada y `evidence/e2/pl-08-c8-mcp.md`.
 
 ---
 

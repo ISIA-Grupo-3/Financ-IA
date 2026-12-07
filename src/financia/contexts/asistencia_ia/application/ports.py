@@ -8,6 +8,7 @@ composición de la API (E2-03).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Protocol
 from uuid import UUID
 
@@ -60,6 +61,30 @@ class GastoPropuestaPort(Protocol):
         gasto_id: UUID,
         propuesta_id: UUID,
     ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class SaldoRubro:
+    """Lectura del Saldo disponible para el paso de verificación del flujo."""
+
+    convenio_id: UUID
+    rubro_id: UUID
+    codigo: str
+    nombre: str
+    tope: Dinero
+    ejecutado: Dinero
+    saldo_disponible: Dinero
+    ejecutado_administrativo: Dinero
+    limite_administrativo: Dinero
+    vigencia_inicio: date
+    vigencia_fin: date
+    version: int
+
+
+class SaldoRubroPort(Protocol):
+    async def obtener(
+        self, organizacion_id: UUID, convenio_id: UUID, rubro_id: UUID
+    ) -> SaldoRubro | None: ...
 
 
 @dataclass(frozen=True, slots=True)

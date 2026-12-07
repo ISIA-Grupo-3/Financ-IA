@@ -895,6 +895,47 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /asistente/flujo:
+    post:
+      tags: [Asistencia IA]
+      summary: >-
+        Ejecutar el flujo del agente que lee el Soporte, extrae, propone
+        imputación, verifica el Saldo y pide confirmación humana sin confirmar
+      operationId: ejecutarFlujoAsistente
+      x-permisos: [gastos:propose, fondos:read]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlujoAsistenteCreate'
+      responses:
+        '200':
+          description: >-
+            Resultado del flujo. El Gasto permanece Propuesto; la respuesta
+            indica si requiere Confirmación humana o si el flujo se bloqueó
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlujoAsistenteResultado'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: El Gasto ya está Confirmado o Anulado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Gasto sin Soporte o solicitud inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /consultas-normativas:
     post:
       tags: [Normativa]
@@ -1909,6 +1950,73 @@ components:
           type: integer
         total:
           type: integer
+    FlujoAsistenteCreate:
+      type: object
+      required: [gastoId]
+      properties:
+        gastoId:
+          type: string
+          format: uuid
+          description: Gasto Propuesto con Soporte que el agente debe analizar.
+    FlujoAsistentePaso:
+      type: object
+      required: [paso, estado]
+      properties:
+        paso:
+          type: string
+          enum:
+            - leer_soporte
+            - extraer
+            - proponer_imputacion
+            - verificar_saldo
+            - pedir_confirmacion_humana
+        estado:
+          type: string
+          enum: [Completado, Fallido]
+        detalle:
+          type: [string, 'null']
+    FlujoAsistenteResultado:
+      type: object
+      required:
+        - flujoId
+        - gastoId
+        - estado
+        - pasos
+        - requiereConfirmacionHumana
+      properties:
+        flujoId:
+          type: string
+          format: uuid
+        gastoId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum:
+            - EsperandoConfirmacionHumana
+            - Bloqueado
+            - Degradado
+        pasos:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlujoAsistentePaso'
+        propuesta:
+          oneOf:
+            - $ref: '#/components/schemas/PropuestaExtraccion'
+            - type: 'null'
+        saldoRubro:
+          oneOf:
+            - $ref: '#/components/schemas/SaldoRubro'
+            - type: 'null'
+        requiereConfirmacionHumana:
+          type: boolean
+        codigo:
+          type: [string, 'null']
+          description: >-
+            Código de negocio cuando el flujo se bloquea o degrada; nunca es un
+            código nuevo, reutiliza los del contrato.
+        mensaje:
+          type: [string, 'null']
     ConsultaNormativaCreate:
       type: object
       required: [pregunta]

@@ -51,6 +51,7 @@ SCOPES_AGENTE = frozenset(
         "fondos:read",
         "gastos:propose",
         "gastos:read",
+        "informes:generate",
         "informes:read",
         "normativa:read",
         "auditoria:read",

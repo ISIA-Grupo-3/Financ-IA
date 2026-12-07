@@ -21,6 +21,11 @@ from financia.api.schemas.gastos import (
     PropuestaExtraccionOut,
     SoporteMetaOut,
 )
+from financia.api.schemas.informes import (
+    InformeEjecucionOut,
+    LineaInformeOut,
+    SaldoInformeOut,
+)
 from financia.api.schemas.normativa import CitaOut, ConsultaNormativaOut
 from financia.contexts.asesoria_normativa.domain.cita import Cita
 from financia.contexts.asesoria_normativa.domain.consulta_normativa import (
@@ -178,6 +183,38 @@ async def _propuesta(
     )
 
 
+def propuesta_extraccion_out(resultado) -> PropuestaExtraccionOut:  # type: ignore[no-untyped-def]
+    """Traduce `ResultadoPropuesta` al esquema del contrato."""
+
+    return PropuestaExtraccionOut(
+        id=resultado.propuesta_id,
+        gastoId=resultado.gasto_id,
+        modelo=resultado.modelo,
+        versionPrompt=resultado.version_prompt,
+        campos=[
+            CampoExtraidoOut(
+                campo=campo.campo,
+                valor=campo.valor,
+                confianza=float(campo.confianza.valor),
+                requiereRevision=campo.requiere_revision,
+            )
+            for campo in resultado.campos
+        ],
+        convenioPropuestoId=resultado.convenio_id,
+        convenioNombre=resultado.convenio_nombre,
+        rubroPropuestoId=resultado.rubro_id,
+        rubroCodigo=resultado.rubro_codigo,
+        rubroNombre=resultado.rubro_nombre,
+        saldoResultante=(
+            f"{resultado.saldo_resultante:.2f}"
+            if resultado.saldo_resultante is not None
+            else None
+        ),
+        desdeCache=resultado.desde_cache,
+        emitidaAt=resultado.emitida_at,
+    )
+
+
 async def gasto_out(session: AsyncSession, gasto: Gasto) -> GastoOut:
     return GastoOut(
         id=gasto.id,
@@ -203,6 +240,51 @@ async def gasto_out(session: AsyncSession, gasto: Gasto) -> GastoOut:
         propuesta=await _propuesta(
             session, gasto.organizacion_id, gasto.propuesta_id
         ),
+    )
+
+
+def informe_out(
+    informe, saldos  # type: ignore[no-untyped-def]
+) -> InformeEjecucionOut:
+    """Traduce el agregado inmutable y sus saldos a la respuesta del contrato."""
+
+    return InformeEjecucionOut(
+        id=informe.id,
+        organizacionId=informe.organizacion_id,
+        convenioId=informe.convenio_id,
+        fechaCorte=informe.fecha_corte,
+        total=str(informe.total),
+        estado=informe.estado,
+        hashPdf=informe.hash_pdf,
+        emitidoAt=informe.emitido_at,
+        lineas=[
+            LineaInformeOut(
+                id=linea.id,
+                gastoId=linea.gasto_id,
+                rubroId=linea.rubro_id,
+                fechaSoporte=linea.fecha_soporte,
+                valor=str(linea.valor),
+                proveedorNombre=linea.proveedor_nombre,
+                proveedorNit=linea.proveedor_nit.valor,
+                soporteId=linea.soporte_id,
+                soporteNombreArchivo=linea.soporte_nombre_archivo,
+                soporteHashSha256=linea.soporte_hash_sha256,
+            )
+            for linea in informe.lineas
+        ],
+        saldos=[
+            SaldoInformeOut(
+                convenioId=informe.convenio_id,
+                rubroId=saldo.rubro_id,
+                codigo=saldo.codigo,
+                nombre=saldo.nombre,
+                tope=str(saldo.tope),
+                ejecutadoHastaCorte=str(saldo.ejecutado_hasta_corte),
+                saldoDisponible=str(saldo.saldo_disponible),
+            )
+            for saldo in saldos
+        ],
+        pdfUrl=f"/api/v1/informes/{informe.id}/pdf",
     )
 
 

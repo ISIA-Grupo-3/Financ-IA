@@ -11,7 +11,7 @@ flowchart TB
 
     subgraph servidor["Lado del servidor"]
         api["API FastAPI<br/>casos de uso por bounded context,<br/>autenticación y auditoría"]
-        agente["Agente orquestador LangGraph<br/>leer soporte → extraer →<br/>proponer imputación → verificar saldo →<br/>pedir confirmación humana"]
+        agente["Agente orquestador (máquina de estados explícita, AD-07)<br/>leer soporte → extraer →<br/>proponer imputación → verificar saldo →<br/>pedir confirmación humana"]
         mcp["Servidor MCP financia-mcp<br/>registrar_gasto · consultar_saldo_rubro ·<br/>listar_gastos · generar_informe · buscar_normativa"]
         rag["RAG PostgreSQL + pgvector<br/>corpus curado con citas por fragmento"]
         adaptador["Adaptador LLM<br/>(capa anticorrupción)"]

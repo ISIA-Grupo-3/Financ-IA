@@ -10,14 +10,15 @@ import structlog
 from financia.shared.observability.redaction import redactar_evento
 
 
-def configurar_logging(nivel: str = "INFO") -> None:
-    """Configura structlog y el logging estándar con salida JSON a stdout."""
+def configurar_logging(nivel: str = "INFO", *, stream=None) -> None:
+    """Configura structlog y logging JSON; stdio del MCP usa stderr."""
 
+    salida = stream or sys.stdout
     nivel_numerico = getattr(logging, nivel.upper(), logging.INFO)
     logging.basicConfig(
         level=nivel_numerico,
         format="%(message)s",
-        stream=sys.stdout,
+        stream=salida,
         force=True,
     )
     structlog.configure(
@@ -29,6 +30,6 @@ def configurar_logging(nivel: str = "INFO") -> None:
             structlog.processors.JSONRenderer(),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(nivel_numerico),
-        logger_factory=structlog.PrintLoggerFactory(file=sys.stdout),
+        logger_factory=structlog.PrintLoggerFactory(file=salida),
         cache_logger_on_first_use=True,
     )
