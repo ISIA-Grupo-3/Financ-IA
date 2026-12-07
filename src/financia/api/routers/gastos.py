@@ -24,7 +24,6 @@ from fastapi import (
     status,
 )
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from financia.api.composition import (
@@ -32,6 +31,10 @@ from financia.api.composition import (
     AsistenciaGastoAdapter,
     ConvenioEjecucionAdapter,
     ConvenioResolverAdapter,
+    crear_repositorio_gastos,
+    crear_repositorio_propuestas,
+    crear_rubro_resolver,
+    resumen_propuesta,
 )
 from financia.api.deps import (
     Actor,
@@ -47,6 +50,7 @@ from financia.api.schemas.gastos import (
     CampoExtraidoOut,
     ConfirmacionCreate,
     EstadoGastoFiltro,
+    ExtraccionAceptadaOut,
     GastoAnuladoOut,
     GastoConfirmadoOut,
     GastoOut,
@@ -57,15 +61,9 @@ from financia.api.serializers import gasto_out
 from financia.contexts.asistencia_ia.application.extraer_soporte import (
     ExtraerSoporte,
 )
+from financia.contexts.asistencia_ia.application.ports import LLMProvider
 from financia.contexts.asistencia_ia.application.proponer_imputacion import (
     ProponerImputacion,
-)
-from financia.contexts.asistencia_ia.infrastructure.models import (
-    PropuestaCampoModel,
-    PropuestaExtraccionModel,
-)
-from financia.contexts.asistencia_ia.infrastructure.repositories import (
-    PropuestaSqlAlchemyRepository,
 )
 from financia.contexts.ejecucion_gastos.application.anular_gasto import (
     AnularGasto,
@@ -83,12 +81,6 @@ from financia.contexts.ejecucion_gastos.application.registrar_gasto import (
 from financia.contexts.ejecucion_gastos.domain.estado_gasto import EstadoGasto
 from financia.contexts.ejecucion_gastos.domain.soporte import (
     TAMANO_MAXIMO_SOPORTE,
-)
-from financia.contexts.ejecucion_gastos.infrastructure.repositories import (
-    GastoSqlAlchemyRepository,
-)
-from financia.contexts.ejecucion_gastos.infrastructure.rubro_resolver import (
-    RubroResolverSqlAlchemy,
 )
 from financia.shared.domain.errors import (
     NoAutenticadoError,
@@ -125,56 +117,6 @@ def _saldo(
         vigenciaFin=convenio.vigencia_fin,
         version=convenio.version,
     )
-
-
-async def _propuesta_auditoria(
-    session: AsyncSession, organizacion_id: UUID, propuesta_id: UUID
-) -> dict:
-    modelo = (
-        await session.execute(
-            select(PropuestaExtraccionModel).where(
-                PropuestaExtraccionModel.id == propuesta_id,
-                PropuestaExtraccionModel.organizacion_id == organizacion_id,
-            )
-        )
-    ).scalar_one_or_none()
-    if modelo is None:
-        return {"propuestaId": str(propuesta_id)}
-    campos = (
-        await session.execute(
-            select(PropuestaCampoModel)
-            .where(PropuestaCampoModel.propuesta_id == propuesta_id)
-            .order_by(PropuestaCampoModel.campo)
-        )
-    ).scalars()
-    return {
-        "propuestaId": str(modelo.id),
-        "modelo": modelo.modelo,
-        "versionPrompt": modelo.version_prompt,
-        "campos": [
-            {
-                "campo": campo.campo,
-                "valor": campo.valor,
-                "confianza": float(campo.confianza),
-            }
-            for campo in campos
-        ],
-        "convenioPropuestoId": (
-            str(modelo.convenio_propuesto_id)
-            if modelo.convenio_propuesto_id
-            else None
-        ),
-        "rubroPropuestoId": (
-            str(modelo.rubro_propuesto_id)
-            if modelo.rubro_propuesto_id
-            else None
-        ),
-        "saldoResultante": (
-            f"{modelo.saldo_resultante:.2f}"
-            if modelo.saldo_resultante is not None
-            else None
-        ),
-    }
 
 
 async def _revisar_idempotencia(
@@ -250,9 +192,7 @@ async def listar_gastos(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
 ) -> GastoPage:
-    gastos = await GastoSqlAlchemyRepository(
-        session, RubroResolverSqlAlchemy(session)
-    ).listar(
+    gastos = await crear_repositorio_gastos(session).listar(
         actor.organizacion_id,
         convenio_id=convenio_id,
         rubro_id=rubro_id,
@@ -319,11 +259,9 @@ async def registrar_gasto_desde_soporte(
         return _respuesta_guardada(guardada)
 
     gasto = await RegistrarGasto(
-        gastos=GastoSqlAlchemyRepository(
-            session, RubroResolverSqlAlchemy(session)
-        ),
+        gastos=crear_repositorio_gastos(session),
         convenios=ConvenioResolverAdapter(session),
-        rubros=RubroResolverSqlAlchemy(session),
+        rubros=crear_rubro_resolver(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
         usuario_id=actor.usuario_id,
@@ -412,35 +350,32 @@ async def obtener_gasto(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("gastos:read"))],
 ) -> GastoOut:
-    gasto = await GastoSqlAlchemyRepository(
-        session, RubroResolverSqlAlchemy(session)
-    ).obtener(actor.organizacion_id, gastoId)
+    gasto = await crear_repositorio_gastos(session).obtener(
+        actor.organizacion_id, gastoId
+    )
     if gasto is None:
         raise NoEncontradoError("No existe el Gasto solicitado.")
     return await gasto_out(session, gasto)
 
 
-@router.post(
-    "/{gastoId}/propuesta",
-    response_model=PropuestaExtraccionOut,
-    summary="Extraer el soporte y proponer convenio y rubro sin confirmar",
-    responses=RESPUESTAS_ERROR,
-)
-async def proponer_imputacion(
-    gastoId: UUID,
+async def _ejecutar_propuesta(
+    *,
+    gasto_id: UUID,
     request: Request,
-    session: SesionDependencia,
-    actor: Annotated[Actor, Depends(requiere_scope("gastos:propose"))],
-    proveedor_llm: LLMDependencia,
+    session: AsyncSession,
+    actor: Actor,
+    proveedor_llm: LLMProvider,
 ) -> PropuestaExtraccionOut:
+    """Extrae, propone y registra la auditoría sin confirmar el Gasto."""
+
     resultado = await ProponerImputacion(
         extraer=ExtraerSoporte(proveedor_llm),
         gastos=AsistenciaGastoAdapter(session),
         convenios=AsistenciaConvenioAdapter(session),
-        propuestas=PropuestaSqlAlchemyRepository(session),
+        propuestas=crear_repositorio_propuestas(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        gasto_id=gastoId,
+        gasto_id=gasto_id,
     )
     salida = PropuestaExtraccionOut(
         id=resultado.propuesta_id,
@@ -503,6 +438,60 @@ async def proponer_imputacion(
 
 
 @router.post(
+    "/{gastoId}/extraccion",
+    response_model=ExtraccionAceptadaOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Solicitar o reintentar la extracción del soporte",
+    responses=RESPUESTAS_ERROR,
+)
+async def solicitar_extraccion(
+    gastoId: UUID,
+    request: Request,
+    session: SesionDependencia,
+    actor: Annotated[Actor, Depends(requiere_scope("gastos:propose"))],
+    proveedor_llm: LLMDependencia,
+) -> ExtraccionAceptadaOut:
+    propuesta = await _ejecutar_propuesta(
+        gasto_id=gastoId,
+        request=request,
+        session=session,
+        actor=actor,
+        proveedor_llm=proveedor_llm,
+    )
+    return ExtraccionAceptadaOut(
+        gastoId=gastoId,
+        estadoExtraccion="Emitida",
+        mensaje=(
+            "La extracción quedó registrada en la Propuesta del Gasto; "
+            "el resultado se consulta en GET /gastos/{gastoId}."
+        ),
+        propuesta=propuesta,
+    )
+
+
+@router.post(
+    "/{gastoId}/propuesta",
+    response_model=PropuestaExtraccionOut,
+    summary="Extraer el soporte y proponer convenio y rubro sin confirmar",
+    responses=RESPUESTAS_ERROR,
+)
+async def proponer_imputacion(
+    gastoId: UUID,
+    request: Request,
+    session: SesionDependencia,
+    actor: Annotated[Actor, Depends(requiere_scope("gastos:propose"))],
+    proveedor_llm: LLMDependencia,
+) -> PropuestaExtraccionOut:
+    return await _ejecutar_propuesta(
+        gasto_id=gastoId,
+        request=request,
+        session=session,
+        actor=actor,
+        proveedor_llm=proveedor_llm,
+    )
+
+
+@router.post(
     "/{gastoId}/confirmacion",
     response_model=GastoConfirmadoOut,
     summary="Confirmar el gasto con confirmación humana",
@@ -531,9 +520,7 @@ async def confirmar_gasto(
         return _respuesta_guardada(guardada)
 
     resultado = await ConfirmarGasto(
-        gastos=GastoSqlAlchemyRepository(
-            session, RubroResolverSqlAlchemy(session)
-        ),
+        gastos=crear_repositorio_gastos(session),
         convenios=ConvenioEjecucionAdapter(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
@@ -577,7 +564,7 @@ async def confirmar_gasto(
         "saldoRubroResultante": str(saldo.saldoDisponible),
     }
     if gasto.propuesta_id is not None:
-        cambios["propuesta"] = await _propuesta_auditoria(
+        cambios["propuesta"] = await resumen_propuesta(
             session, actor.organizacion_id, gasto.propuesta_id
         )
     request.state.auditoria_resumen = {
@@ -655,9 +642,7 @@ async def anular_gasto(
         return _respuesta_guardada(guardada)
 
     resultado = await AnularGasto(
-        gastos=GastoSqlAlchemyRepository(
-            session, RubroResolverSqlAlchemy(session)
-        ),
+        gastos=crear_repositorio_gastos(session),
         convenios=ConvenioEjecucionAdapter(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,

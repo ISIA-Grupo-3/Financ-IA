@@ -24,6 +24,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-07 | Consulta normativa C7 con corpus versionado, citas verificables y SinFundamento | La misión pedía `POST /asistente/consulta` y un umbral configurable; el contrato fija `POST /consultas-normativas` y el umbral exacto 0,750; `text-embedding-004` devuelve 404 en la cuenta; `corpus_fragmentos` no existe en `data-model.md` | Se preguntó y se acordó respetar el contrato y la invariante; la configurabilidad se prueba parametrizando el recuperador; se usó `gemini-embedding-001` con 768 dimensiones y `normativa.fragmentos`; la página se conserva en `seccion` | `pytest -q` 96 passed/1 skipped; ingesta real de 3 documentos y reingesta idempotente; 9 consultas reales con cita y P95 4.285,42 ms; 4 preguntas fuera del corpus SinFundamento; `ruff` limpio; `rtm-audit` 0 errores |
 | PL-08 | Frontera MCP C8 con 5 herramientas y agente que solo propone | El contrato no definía `POST /asistente/flujo`; el API no tenía `POST /informes`; el agente no podía confirmar por MCP y el puerto estaba en 9000; la autenticación del prototipo es por cabeceras, no JWT | Se añadió primero el contrato OpenAPI del flujo y de la identidad MCP; se implementó el Informe RF-11 que consume la tool; el agente usa el token de servicio y recibe 403 al confirmar; un cliente humano con `X-Actor-Tipo: Humano` y `gastos:write` sí hereda `SOBRE_EJECUCION`; puerto 8001 y stdio con logs a stderr | `pytest -q` 110 passed/1 skipped; `ruff` limpio; 5 herramientas reales por streamable-http y stdio; `registrar_gasto` real devuelve Propuesto; `generar_informe` real devuelve PDF %PDF; `SOBRE_EJECUCION` real por MCP con saldo intacto; `rtm-audit` 0 errores |
 | PL-09 | Informe PDF para el donante y cuatro pantallas mínimas C9 | La misión fija `POST /convenios/{id}/informes`, pero el contrato de C8 solo tenía `POST /informes`; el PDF no incluía ESAL, donante, rubro por línea, totales por rubro ni porcentaje administrativo; la SPA era un esqueleto y el prototipo autentica por cabeceras, no JWT | Se añadió el recurso anidado al contrato antes del código y se mantuvo `/informes`; se extendió el puerto del PDF con ESAL, donante, monto y administrativo calculado a la fecha de corte; se implementaron cuatro pantallas React con Problem Details y una prueba Vitest; se documentó la identidad de demostración | `docker compose up -d --build` con api/mcp/web healthy; `pytest -q` 112 passed/1 skipped; `npm test` 3 passed; `npm run build` OK; PDF de 1 página con total `500.000,00`, suma de líneas y base `500000.00`; `generar_informe` MCP real con PDF base64; `rtm-audit` 0 errores |
+| PL-10 | Skill de arquitectura `arch-guard` (B1–B6) y cierre de brechas B2/B3/B5/B6 | Las reglas literales no se cumplían: 8 routers importaban infrastructure, `asesoria_normativa` importaba `google-genai`, faltaban `/salud`, `/listo` y `/gastos/{id}/extraccion`, y B6 no definía tablas globales; la primera versión de la Skill dio 29 falsos positivos de B5 y su chequeo de consultas B6 no inspeccionaba cadenas `select().where()` | Se preguntó y se acotó B2/B3/B5/B6; se refactorizaron los routers a `api/composition.py`, se implementaron los 3 endpoints y se corrigió el AST de B5/B6; las mutaciones M1–M4 y M3-bis validan cada regla | `arch_guard.py` 0 violaciones; `ruff` limpio; `pytest -q` 113 passed/1 skipped; M1/B1, M2/B5, M3/B6, M4/B4 y M3-bis/B6 con `exit 1`; `rtm-audit` 0 errores |
 
 ## 2. Sesiones
 
@@ -530,6 +531,59 @@ con un verificador determinista externo y el resultado real se guarda en
   `web/src/tests/{setup.js,confirmacion.test.jsx}`,
   `web/{package.json,package-lock.json,vite.config.js,nginx.conf}`,
   `Dockerfile.web`, `requirements-dev.txt`, esta entrada y la evidencia.
+
+**PL-10 — Skill de arquitectura arch-guard (C10)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA; modelo DeepSeek V4.1
+  Flash 1017)
+- **Técnica:** contexto anclado en la constitución y los contratos + análisis
+  estático de AST + mutaciones de regresión sobre copia + revisión humana
+  explícita de falsos positivos y reglas laxas.
+- **Prompt (resumen):**
+  > "Crea `skills/arch-guard/` con `SKILL.md` y `scripts/arch_guard.py`,
+  > determinista y sin LLM. Verifica B1 (fronteras entre contextos), B2
+  > (routers sin infrastructure), B3 (SDK del LLM solo en el adaptador de
+  > asistencia_ia), B4 (MCP sin SQLAlchemy ni infrastructure), B5 (endpoints
+  > OpenAPI y 5 herramientas MCP sincronizados) y B6 (toda tabla de negocio
+  > con organizacion_id y lecturas filtradas). Reporte con regla, archivo y
+  > línea; `--json` y `--root`; exit 1 si hay violaciones. Documenta M1–M4 en
+  > `REVISION.md` con la salida real y el informe de revisión humana de la
+  > primera versión."
+- **Qué falló o quedó ambiguo:** (1) el repo real incumplía B2 (8 routers
+  importaban infraestructura), B3 (`asesoria_normativa` importaba
+  `google-genai`) y B5 (faltaban `/salud`, `/listo` y
+  `POST /gastos/{id}/extraccion`); (2) B6 no definía si el corpus global
+  (`documentos_fuente`, `fragmentos`) era tabla de negocio ni cómo tratar las
+  lecturas hijas; (3) la primera versión de la Skill reportó 29 falsos
+  positivos de B5 porque `_modulo_a_path()` omitía `src/`; (4) B5 comparaba
+  rutas sin método HTTP; (5) B6 solo reconocía `select(X)` sin cadena y no
+  inspeccionaba `select(X).where(...).order_by(...)`.
+- **Refinamiento:** se preguntó y se cerró el alcance: B2 permite
+  `api/composition.py` y `shared.infrastructure`; B3 permite infrastructure de
+  contextos que declaran `LLMProvider`; B5 se resolvió implementando los tres
+  endpoints que el contrato ya exigía, sin tocar el OpenAPI; B6 excluye las
+  tablas globales/técnicas y acepta filtro por FK de padre tenant. Se
+  refactorizaron los routers a fábricas de `composition.py`, se añadió
+  `salud.router_api` con prefijo `/api/v1` y se implementó la extracción 202.
+  En la Skill se corrigió la ruta de módulos, se comparó método + ruta, se
+  añadió `_select_base()` para inspeccionar cadenas y se deduplicaron los
+  imports de B3/B4.
+- **Verificación:** `arch_guard.py` sobre el repo real → **0 violaciones**
+  (B1–B6); `ruff check src tests skills` → **All checks passed**;
+  `pytest -q` → **113 passed, 1 skipped**; mutaciones sobre copia: M1/B1
+  `rendicion_cuentas importa domain de gestion_fondos`, M2/B5
+  `GET /api/v1/donantes/mutacion-m2`, M3/B6 `gastos no declara
+  organizacion_id`, M4/B4 `server.py importa sqlalchemy` y M3-bis/B6
+  `donantes sin filtro de organización`, todas con `exit 1`; `rtm-audit` →
+  **0 errores**. Evidencia en `evidence/e2/c10-arch-guard.md` y
+  `skills/arch-guard/REVISION.md`.
+- **Artefacto:** `skills/arch-guard/{SKILL.md,scripts/arch_guard.py,REVISION.md}`,
+  `src/financia/api/{app,composition}.py`,
+  `src/financia/api/routers/{asistente,auditoria,convenios,donantes,gastos,informes,normativa,salud}.py`,
+  `src/financia/api/schemas/gastos.py`,
+  `tests/integration/test_c6_soportes_propuesta.py`, `skills/README.md`,
+  `evidence/e2/c10-arch-guard.md`, esta entrada y el commit.
 
 ---
 

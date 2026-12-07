@@ -238,6 +238,38 @@ async def test_rf04_rf05_propuesta_con_saldo_resultante_sin_confirmar(
     )
 
 
+@pytest.mark.rf("RF-04")
+async def test_rf04_extraccion_aceptada_y_persistida(cliente_api) -> None:
+    headers = cabeceras(uuid4())
+    convenio, rubro = await _convenio(cliente_api, headers)
+    alta = await _crear_gasto_desde_soporte(
+        cliente_api,
+        headers,
+        convenio_id=convenio["id"],
+        rubro_id=rubro["id"],
+    )
+    assert alta.status_code == 201, alta.text
+    gasto = alta.json()
+
+    respuesta = await cliente_api.post(
+        f"/api/v1/gastos/{gasto['id']}/extraccion",
+        headers=headers,
+    )
+
+    assert respuesta.status_code == 202, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["gastoId"] == gasto["id"]
+    assert cuerpo["estadoExtraccion"] == "Emitida"
+    assert cuerpo["propuesta"]["gastoId"] == gasto["id"]
+    assert len(cuerpo["propuesta"]["campos"]) == 5
+
+    consulta = await cliente_api.get(
+        f"/api/v1/gastos/{gasto['id']}", headers=headers
+    )
+    assert consulta.json()["estado"] == "Propuesto"
+    assert consulta.json()["propuestaId"] == cuerpo["propuesta"]["id"]
+
+
 class _ProveedorQueNoDebeLlamarse:
     proveedor = "circuito-abierto"
     modelo = "gemini-3.5-flash-lite"

@@ -17,6 +17,7 @@ from financia.api.composition import (
     AsistenciaConvenioAdapter,
     AsistenciaGastoAdapter,
     AsistenciaSaldoAdapter,
+    crear_repositorio_propuestas,
 )
 from financia.api.deps import (
     Actor,
@@ -40,9 +41,6 @@ from financia.contexts.asistencia_ia.application.flujo import (
 )
 from financia.contexts.asistencia_ia.application.proponer_imputacion import (
     ProponerImputacion,
-)
-from financia.contexts.asistencia_ia.infrastructure.repositories import (
-    PropuestaSqlAlchemyRepository,
 )
 
 router = APIRouter(prefix="/asistente", tags=["Asistencia IA"])
@@ -72,7 +70,7 @@ async def ejecutar_flujo(
             extraer=ExtraerSoporte(proveedor_llm),
             gastos=gastos,
             convenios=AsistenciaConvenioAdapter(session),
-            propuestas=PropuestaSqlAlchemyRepository(session),
+            propuestas=crear_repositorio_propuestas(session),
         ),
         saldos=AsistenciaSaldoAdapter(session),
     ).ejecutar(

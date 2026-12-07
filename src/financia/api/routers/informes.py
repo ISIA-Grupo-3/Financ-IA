@@ -9,7 +9,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from financia.api.composition import FuenteInformeAdapter
+from financia.api.composition import (
+    FuenteInformeAdapter,
+    crear_pdf_informe,
+    crear_repositorio_informes,
+)
 from financia.api.deps import (
     Actor,
     IdempotencyKey,
@@ -26,12 +30,6 @@ from financia.api.schemas.informes import (
 from financia.api.serializers import informe_out
 from financia.contexts.rendicion_cuentas.application.generar_informe import (
     GenerarInforme,
-)
-from financia.contexts.rendicion_cuentas.infrastructure.pdf import (
-    ReportLabPdfInforme,
-)
-from financia.contexts.rendicion_cuentas.infrastructure.repositories import (
-    InformeSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import (
     NoEncontradoError,
@@ -58,8 +56,8 @@ async def _emitir_informe(
         )
     resultado = await GenerarInforme(
         fuente=FuenteInformeAdapter(session),
-        informes=InformeSqlAlchemyRepository(session),
-        pdf=ReportLabPdfInforme(),
+        informes=crear_repositorio_informes(session),
+        pdf=crear_pdf_informe(),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
         convenio_id=convenio_id,
@@ -152,7 +150,7 @@ async def listar_informes(
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
 ) -> InformePage:
     fuente = FuenteInformeAdapter(session)
-    informes = await InformeSqlAlchemyRepository(session).listar(
+    informes = await crear_repositorio_informes(session).listar(
         actor.organizacion_id, convenio_id
     )
     inicio = (page - 1) * page_size
@@ -182,7 +180,7 @@ async def obtener_informe(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("informes:read"))],
 ) -> InformeEjecucionOut:
-    informe = await InformeSqlAlchemyRepository(session).obtener(
+    informe = await crear_repositorio_informes(session).obtener(
         actor.organizacion_id, informeId
     )
     if informe is None:
@@ -203,7 +201,7 @@ async def descargar_informe_pdf(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("informes:read"))],
 ) -> Response:
-    informe = await InformeSqlAlchemyRepository(session).obtener(
+    informe = await crear_repositorio_informes(session).obtener(
         actor.organizacion_id, informeId
     )
     if informe is None:

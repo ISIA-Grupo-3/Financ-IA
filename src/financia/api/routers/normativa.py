@@ -10,6 +10,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import StreamingResponse
 
+from financia.api.composition import (
+    crear_recuperador_normativo,
+    crear_repositorio_consultas,
+)
 from financia.api.deps import (
     Actor,
     EmbeddingDependencia,
@@ -25,12 +29,6 @@ from financia.api.schemas.normativa import (
 from financia.api.serializers import consulta_normativa_out
 from financia.contexts.asesoria_normativa.application.responder_consulta import (
     ResponderConsulta,
-)
-from financia.contexts.asesoria_normativa.infrastructure.rag_repository import (
-    RagSqlAlchemyRepository,
-)
-from financia.contexts.asesoria_normativa.infrastructure.repositories import (
-    ConsultaNormativaSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import NoEncontradoError
 
@@ -65,8 +63,8 @@ async def consultar_normativa(
     generador: GeneradorNormativoDependencia,
 ):
     resultado = await ResponderConsulta(
-        recuperador=RagSqlAlchemyRepository(session),
-        consultas=ConsultaNormativaSqlAlchemyRepository(session),
+        recuperador=crear_recuperador_normativo(session),
+        consultas=crear_repositorio_consultas(session),
         embeddings=embeddings,
         llm=generador,
     ).ejecutar(
@@ -132,7 +130,7 @@ async def obtener_consulta_normativa(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("normativa:read"))],
 ) -> ConsultaNormativaOut:
-    consulta = await ConsultaNormativaSqlAlchemyRepository(session).obtener(
+    consulta = await crear_repositorio_consultas(session).obtener(
         actor.organizacion_id, consultaId
     )
     if consulta is None:

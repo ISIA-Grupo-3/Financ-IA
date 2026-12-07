@@ -28,6 +28,12 @@ from financia.contexts.asesoria_normativa.infrastructure.generacion import (
     GeminiLLMAdapter,
     SimulatedLLMAdapter,
 )
+from financia.contexts.asesoria_normativa.infrastructure.rag_repository import (
+    RagSqlAlchemyRepository,
+)
+from financia.contexts.asesoria_normativa.infrastructure.repositories import (
+    ConsultaNormativaSqlAlchemyRepository,
+)
 from financia.contexts.asistencia_ia.application.llm_contracts import (
     SolicitudExtraccion,
 )
@@ -44,8 +50,15 @@ from financia.contexts.asistencia_ia.infrastructure.gemini_provider import (
     GeminiAdapter,
 )
 from financia.contexts.asistencia_ia.infrastructure.llm_log import LLMCallLogger
+from financia.contexts.asistencia_ia.infrastructure.models import (
+    PropuestaCampoModel,
+    PropuestaExtraccionModel,
+)
 from financia.contexts.asistencia_ia.infrastructure.prompt_loader import (
     PromptLoader,
+)
+from financia.contexts.asistencia_ia.infrastructure.repositories import (
+    PropuestaSqlAlchemyRepository,
 )
 from financia.contexts.asistencia_ia.infrastructure.resilient_provider import (
     ResilientProvider,
@@ -77,9 +90,13 @@ from financia.contexts.gestion_fondos.infrastructure.models import (
 )
 from financia.contexts.gestion_fondos.infrastructure.repositories import (
     ConvenioSqlAlchemyRepository,
+    DonanteSqlAlchemyRepository,
 )
 from financia.contexts.identidad_auditoria.infrastructure.models import (
     OrganizacionModel,
+)
+from financia.contexts.identidad_auditoria.infrastructure.repositories import (
+    AuditoriaSqlAlchemyRepository,
 )
 from financia.contexts.rendicion_cuentas.application.ports import (
     DatosInforme,
@@ -88,6 +105,12 @@ from financia.contexts.rendicion_cuentas.application.ports import (
 )
 from financia.contexts.rendicion_cuentas.domain.dinero import (
     Dinero as DineroInforme,
+)
+from financia.contexts.rendicion_cuentas.infrastructure.pdf import (
+    ReportLabPdfInforme,
+)
+from financia.contexts.rendicion_cuentas.infrastructure.repositories import (
+    InformeSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import (
     ConflictoConcurrenciaError,
@@ -499,6 +522,132 @@ def _saldos_de_rubros(
             )
         )
     return tuple(saldos)
+
+
+def crear_repositorio_donantes(session: AsyncSession) -> DonanteSqlAlchemyRepository:
+    """Fábrica de repositorio de Donantes para la capa HTTP."""
+
+    return DonanteSqlAlchemyRepository(session)
+
+
+def crear_repositorio_convenios(
+    session: AsyncSession,
+) -> ConvenioSqlAlchemyRepository:
+    """Fábrica de repositorio de Convenios para la capa HTTP."""
+
+    return ConvenioSqlAlchemyRepository(session)
+
+
+def crear_repositorio_gastos(session: AsyncSession) -> GastoSqlAlchemyRepository:
+    """Fábrica de repositorio de Gastos con su resolución de Rubros."""
+
+    return GastoSqlAlchemyRepository(
+        session, RubroResolverSqlAlchemy(session)
+    )
+
+
+def crear_rubro_resolver(session: AsyncSession) -> RubroResolverSqlAlchemy:
+    """Fábrica del resolutor de Rubros para los casos de uso de Gastos."""
+
+    return RubroResolverSqlAlchemy(session)
+
+
+def crear_repositorio_propuestas(
+    session: AsyncSession,
+) -> PropuestaSqlAlchemyRepository:
+    """Fábrica de repositorio de Propuestas de extracción."""
+
+    return PropuestaSqlAlchemyRepository(session)
+
+
+def crear_repositorio_informes(
+    session: AsyncSession,
+) -> InformeSqlAlchemyRepository:
+    """Fábrica de repositorio de Informes de ejecución."""
+
+    return InformeSqlAlchemyRepository(session)
+
+
+def crear_pdf_informe() -> ReportLabPdfInforme:
+    """Fábrica del generador PDF determinista de Informes."""
+
+    return ReportLabPdfInforme()
+
+
+def crear_recuperador_normativo(
+    session: AsyncSession,
+) -> RagSqlAlchemyRepository:
+    """Fábrica del recuperador RAG del corpus normativo."""
+
+    return RagSqlAlchemyRepository(session)
+
+
+def crear_repositorio_consultas(
+    session: AsyncSession,
+) -> ConsultaNormativaSqlAlchemyRepository:
+    """Fábrica de repositorio de Consultas normativas."""
+
+    return ConsultaNormativaSqlAlchemyRepository(session)
+
+
+def crear_repositorio_auditoria(
+    session: AsyncSession,
+) -> AuditoriaSqlAlchemyRepository:
+    """Fábrica de repositorio de solo anexado de Auditoría."""
+
+    return AuditoriaSqlAlchemyRepository(session)
+
+
+async def resumen_propuesta(
+    session: AsyncSession, organizacion_id: UUID, propuesta_id: UUID
+) -> dict:
+    """Resumen auditable de una Propuesta, siempre filtrado por organización."""
+
+    modelo = (
+        await session.execute(
+            select(PropuestaExtraccionModel).where(
+                PropuestaExtraccionModel.id == propuesta_id,
+                PropuestaExtraccionModel.organizacion_id == organizacion_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if modelo is None:
+        return {"propuestaId": str(propuesta_id)}
+    campos = (
+        await session.execute(
+            select(PropuestaCampoModel)
+            .where(PropuestaCampoModel.propuesta_id == propuesta_id)
+            .order_by(PropuestaCampoModel.campo)
+        )
+    ).scalars()
+    return {
+        "propuestaId": str(modelo.id),
+        "modelo": modelo.modelo,
+        "versionPrompt": modelo.version_prompt,
+        "campos": [
+            {
+                "campo": campo.campo,
+                "valor": campo.valor,
+                "confianza": float(campo.confianza),
+            }
+            for campo in campos
+        ],
+        "convenioPropuestoId": (
+            str(modelo.convenio_propuesto_id)
+            if modelo.convenio_propuesto_id
+            else None
+        ),
+        "rubroPropuestoId": (
+            str(modelo.rubro_propuesto_id)
+            if modelo.rubro_propuesto_id
+            else None
+        ),
+        "saldoResultante": (
+            f"{modelo.saldo_resultante:.2f}"
+            if modelo.saldo_resultante is not None
+            else None
+        ),
+    }
 
 
 def crear_llm_provider(settings: Settings) -> ResilientProvider:

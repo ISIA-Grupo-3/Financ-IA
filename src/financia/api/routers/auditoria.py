@@ -8,6 +8,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
+from financia.api.composition import crear_repositorio_auditoria
 from financia.api.deps import Actor, SesionDependencia, requiere_scope
 from financia.api.schemas.auditoria import (
     RegistroAuditoriaOut,
@@ -20,9 +21,6 @@ from financia.contexts.identidad_auditoria.application.consultar_auditoria impor
 )
 from financia.contexts.identidad_auditoria.domain.registro_auditoria import (
     ActorTipo,
-)
-from financia.contexts.identidad_auditoria.infrastructure.repositories import (
-    AuditoriaSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import NoEncontradoError
 
@@ -48,7 +46,7 @@ async def consultar_auditoria(
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
 ) -> RegistroAuditoriaPage:
     registros, total = await ConsultarAuditoria(
-        AuditoriaSqlAlchemyRepository(session)
+        crear_repositorio_auditoria(session)
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
         entidad=entidad,
@@ -79,7 +77,7 @@ async def obtener_registro_auditoria(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("auditoria:read"))],
 ) -> RegistroAuditoriaOut:
-    registro = await AuditoriaSqlAlchemyRepository(session).obtener(
+    registro = await crear_repositorio_auditoria(session).obtener(
         actor.organizacion_id, registroId
     )
     if registro is None:

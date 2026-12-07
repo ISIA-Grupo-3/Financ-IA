@@ -7,6 +7,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
 
+from financia.api.composition import (
+    crear_repositorio_convenios,
+    crear_repositorio_donantes,
+)
 from financia.api.deps import Actor, SesionDependencia, requiere_scope
 from financia.api.schemas.common import RESPUESTAS_ERROR
 from financia.api.schemas.convenios import (
@@ -19,10 +23,6 @@ from financia.api.serializers import convenio_out, saldo_rubro_out
 from financia.contexts.gestion_fondos.application.registrar_convenio import (
     RegistrarConvenio,
     RubroSolicitado,
-)
-from financia.contexts.gestion_fondos.infrastructure.repositories import (
-    ConvenioSqlAlchemyRepository,
-    DonanteSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import NoEncontradoError
 
@@ -42,7 +42,7 @@ async def listar_convenios(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
 ) -> ConvenioPage:
-    convenios = await ConvenioSqlAlchemyRepository(session).listar(
+    convenios = await crear_repositorio_convenios(session).listar(
         actor.organizacion_id
     )
     inicio = (page - 1) * page_size
@@ -69,8 +69,8 @@ async def registrar_convenio(
     actor: Annotated[Actor, Depends(requiere_scope("fondos:write"))],
 ) -> ConvenioOut:
     convenio = await RegistrarConvenio(
-        convenios=ConvenioSqlAlchemyRepository(session),
-        donantes=DonanteSqlAlchemyRepository(session),
+        convenios=crear_repositorio_convenios(session),
+        donantes=crear_repositorio_donantes(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
         usuario_id=actor.usuario_id,
@@ -115,7 +115,7 @@ async def obtener_convenio(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("fondos:read"))],
 ) -> ConvenioOut:
-    convenio = await ConvenioSqlAlchemyRepository(session).obtener(
+    convenio = await crear_repositorio_convenios(session).obtener(
         actor.organizacion_id, convenioId
     )
     if convenio is None:
@@ -135,7 +135,7 @@ async def consultar_saldo_rubro(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("fondos:read"))],
 ) -> SaldoRubroOut:
-    convenio = await ConvenioSqlAlchemyRepository(session).obtener(
+    convenio = await crear_repositorio_convenios(session).obtener(
         actor.organizacion_id, convenioId
     )
     if convenio is None:

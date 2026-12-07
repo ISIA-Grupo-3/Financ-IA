@@ -7,6 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
 
+from financia.api.composition import crear_repositorio_donantes
 from financia.api.deps import (
     Actor,
     SesionDependencia,
@@ -21,9 +22,6 @@ from financia.api.schemas.donantes import (
 from financia.api.serializers import donante_out
 from financia.contexts.gestion_fondos.application.registrar_donante import (
     RegistrarDonante,
-)
-from financia.contexts.gestion_fondos.infrastructure.repositories import (
-    DonanteSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import NoEncontradoError
 
@@ -42,7 +40,7 @@ async def listar_donantes(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
 ) -> DonantePage:
-    donantes = await DonanteSqlAlchemyRepository(session).listar(
+    donantes = await crear_repositorio_donantes(session).listar(
         actor.organizacion_id
     )
     inicio = (page - 1) * page_size
@@ -71,7 +69,7 @@ async def registrar_donante(
     actor: Annotated[Actor, Depends(requiere_scope("fondos:write"))],
 ) -> DonanteOut:
     donante = await RegistrarDonante(
-        DonanteSqlAlchemyRepository(session)
+        crear_repositorio_donantes(session)
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
         usuario_id=actor.usuario_id,
@@ -103,7 +101,7 @@ async def obtener_donante(
     session: SesionDependencia,
     actor: Annotated[Actor, Depends(requiere_scope("fondos:read"))],
 ) -> DonanteOut:
-    donante = await DonanteSqlAlchemyRepository(session).obtener(
+    donante = await crear_repositorio_donantes(session).obtener(
         actor.organizacion_id, donanteId
     )
     if donante is None:

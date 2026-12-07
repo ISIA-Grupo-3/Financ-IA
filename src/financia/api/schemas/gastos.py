@@ -70,6 +70,13 @@ class PropuestaExtraccionOut(BaseModel):
     emitidaAt: datetime
 
 
+class ExtraccionAceptadaOut(BaseModel):
+    gastoId: UUID
+    estadoExtraccion: Literal["EnProceso", "Emitida", "NoDisponible"]
+    mensaje: str
+    propuesta: PropuestaExtraccionOut | None = None
+
+
 class GastoOut(BaseModel):
     id: UUID
     organizacionId: UUID

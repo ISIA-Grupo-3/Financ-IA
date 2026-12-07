@@ -71,6 +71,7 @@ def create_app() -> FastAPI:
     app.add_middleware(AuditoriaMiddleware)
     registrar_manejadores(app)
     app.include_router(salud.router)
+    app.include_router(salud.router_api, prefix="/api/v1")
     app.include_router(donantes.router, prefix="/api/v1")
     app.include_router(convenios.router, prefix="/api/v1")
     app.include_router(gastos.router, prefix="/api/v1")
