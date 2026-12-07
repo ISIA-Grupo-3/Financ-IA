@@ -16,6 +16,7 @@ import asyncio
 import json
 import os
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from mcp import ClientSession
@@ -59,7 +60,11 @@ async def _listar(args: argparse.Namespace) -> dict[str, Any]:
 
 
 async def _llamar(args: argparse.Namespace) -> dict[str, Any]:
-    argumentos = json.loads(args.args or "{}")
+    if args.args_file is not None:
+        texto = Path(args.args_file).read_text(encoding="utf-8")
+    else:
+        texto = args.args or "{}"
+    argumentos = json.loads(texto)
     async with streamablehttp_client(
         args.url, headers=_cabeceras(args)
     ) as (lectura, escritura, _):
@@ -69,33 +74,68 @@ async def _llamar(args: argparse.Namespace) -> dict[str, Any]:
             return resultado.model_dump(mode="json")
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Cliente MCP de FinancIA")
+def _agregar_opciones(
+    parser: argparse.ArgumentParser, *, en_subcomando: bool = False
+) -> None:
+    """Declara las opciones globales también en cada subcomando.
+
+    ``argparse`` solo acepta las opciones del parser principal antes del
+    subcomando. El README y el quickstart las escriben después
+    (``... call consultar_saldo_rubro --token ...``), por lo que cada
+    subcomando las repite con ``SUPPRESS`` para no pisar las del parser
+    principal cuando no se indican.
+    """
+
+    def por_defecto(valor: str | None) -> str | None:
+        return argparse.SUPPRESS if en_subcomando else valor
+
     parser.add_argument(
         "--url",
-        default=os.environ.get(
-            "MCP_URL", "http://127.0.0.1:8001/mcp"
+        default=por_defecto(
+            os.environ.get("MCP_URL", "http://127.0.0.1:8001/mcp")
         ),
     )
-    parser.add_argument("--token", default=os.environ.get("MCP_TOKEN"))
     parser.add_argument(
-        "--org", default=os.environ.get("MCP_ORGANIZACION_ID")
+        "--token", default=por_defecto(os.environ.get("MCP_TOKEN"))
     )
     parser.add_argument(
-        "--user", default=os.environ.get("MCP_USUARIO_ID")
+        "--org", default=por_defecto(os.environ.get("MCP_ORGANIZACION_ID"))
     )
-    parser.add_argument("--rol", default=os.environ.get("MCP_ROL"))
+    parser.add_argument(
+        "--user", default=por_defecto(os.environ.get("MCP_USUARIO_ID"))
+    )
+    parser.add_argument(
+        "--rol", default=por_defecto(os.environ.get("MCP_ROL"))
+    )
     parser.add_argument(
         "--actor-tipo",
         dest="actor_tipo",
-        default=os.environ.get("MCP_ACTOR_TIPO"),
+        default=por_defecto(os.environ.get("MCP_ACTOR_TIPO")),
     )
-    parser.add_argument("--scopes", default=os.environ.get("MCP_SCOPES"))
+    parser.add_argument(
+        "--scopes", default=por_defecto(os.environ.get("MCP_SCOPES"))
+    )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Cliente MCP de FinancIA")
+    _agregar_opciones(parser)
     subcomandos = parser.add_subparsers(dest="comando", required=True)
-    subcomandos.add_parser("list-tools")
+    listar = subcomandos.add_parser("list-tools")
+    _agregar_opciones(listar, en_subcomando=True)
     llamar = subcomandos.add_parser("call")
+    _agregar_opciones(llamar, en_subcomando=True)
     llamar.add_argument("tool")
     llamar.add_argument("--args", default="{}")
+    llamar.add_argument(
+        "--args-file",
+        type=Path,
+        default=None,
+        help=(
+            "Archivo UTF-8 con el JSON de argumentos; evita el escapado de "
+            "PowerShell para objetos JSON."
+        ),
+    )
     args = parser.parse_args(argv)
 
     if args.comando == "list-tools":

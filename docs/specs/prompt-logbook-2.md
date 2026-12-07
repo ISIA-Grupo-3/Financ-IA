@@ -28,6 +28,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-12 | Medición reproducible de NFR con carga real, concurrencia, 503 del LLM y 20 consultas al asistente (C12) | El seed masivo violó la FK `convenios.donante_id` por orden de inserción; la primera corrida de carga terminó pero falló al imprimir una ruta relativa; NFR-01 pide 10 min y la misión 60 s; NFR-02 pide 2 RPS y la muestra debía llevar pausas; el corpus local no tenía embeddings y degradó a léxico; el primer token no es observable | Se ordenaron los `flush` por dependencia física; se corrigieron las rutas de salida y se repitió la carga tras re-sembrar; se preguntó y se acordó 5 % de confirmaciones y ciclar las 14 preguntas de referencia a 20; se ejecutó primero 60 s y luego la ventana completa de 600 s con 1 % de confirmaciones; se añadió corrida simulada de orquestación y se documentó el límite del primer token | `seed_carga` 50/100/500; carga de 10 min 20,00 RPS, P95 32,38 ms, P99 79,61 ms, 0 % 5xx; carga de 60 s 20,01 RPS, P95 65,62 ms; NFR-11 10/40 `SOBRE_EJECUCION`; NFR-06 esperas 1,009/2,015/4,007 s y circuito 29,998 s; NFR-02 real P95 3.510,58 ms/P99 6.520,83 ms; `pytest` 113 passed/1 skipped; `ruff` limpio; `rtm-audit` 0 errores; `arch-guard` 0 violaciones |
 | PL-14 | Ajustar el informe a la especificación de 6 secciones exactas y a 21 páginas (portada incluida) | La especificación decía «7 secciones» y listaba 6; pedía nombres completos y correos que no hay en el repo; pedía PDF, que en la misión anterior se prohibió generar; el límite decía 20 y 25 | Se preguntó: la séptima es un error, el límite es 21 páginas en total, el PDF lo exporta el equipo en Word; nombres y correos quedaron en blanco; se recortó 5.780 palabras, se quitaron subsecciones no pedidas y se redujeron figuras | 6 títulos exactos más «Fuentes»; 17 tablas; 5.780 palabras; estimación de 16 a 18 páginas sin medir; 0 avisos de pypandoc; `--verificar` CORRECTO |
 | PL-13 | Consolidar el E2 en `grupo-3-e2.docx`: secciones 01 a 07, figuras, plantilla de estilos y build sin PDF | Faltaban correos y usuarios de GitHub, el membrete con profesores y el diagrama LangGraph del E1; el modelo cerrado (2.5 Flash) no coincidía con el código (3.5 Flash-lite); `npx` no estaba disponible (Node ausente); mermaid.ink devuelve JPEG y rechaza parámetros; la primera figura 5 describía una extracción asíncrona que el código no hace | Se preguntó al responsable: usuarios en blanco, sin correos, membrete verificable, modelo vigente 3.5 Flash-lite y LangGraph citado como fuente externa; conversión a PNG; figura 5 reescrita tras leer `gastos.py`; hallazgos con ruta y línea en `06-limitaciones.md` | 18 tablas, 7.507 palabras, 6 figuras embebidas, 7 títulos H1 en orden, 0 avisos de pypandoc; `pytest` 113 passed/1 skipped; `arch-guard` 0; `bdd_pytest_sync --strict` exit 0; `rtm-audit` 0 errores; compose healthy; sin PDF |
+| PL-14 | README ejecutable y prueba de reproducibilidad en clon limpio (C14) | El quickstart seguía con JWT, `GOOGLE_API_KEY`, `LLM_PROVIDER`, `infra/docker-compose.yml`, `scripts/seed/seed_demo.py` y k6; Compose no ejecutaba seed ni corpus; sin `GEMINI_API_KEY` no se activaba el modo simulado; el seed/ingesta sustituían `@db` por `localhost` dentro de Docker; la SPA publicaba 8080; la CLI MCP no aceptaba opciones después del subcomando; PowerShell 5.1 perdía las comillas de `--args`; `$convenio` y `$CONVENIO` colisionan en PowerShell; `factura-transporte.pdf` no existía; la auditoría de `proponer_imputacion` cuelga de `PropuestaExtraccion`, no de `Gasto` | Se corrigió el código antes de documentar: servicio `init` idempotente, fallback simulado sin clave, helper de URL para host/Docker, puerto 5173, opciones MCP en ambos órdenes y `--args-file`; el recorrido usa `$convObj`/`$CONVENIO`, `factura-transporte.jpg` y consulta la norma con una pregunta de margen amplio; se verificó todo desde un clon limpio real | Clon limpio `1cd5634`: `init` exit 0, 3 documentos/8 fragmentos en simulado, 4 servicios healthy, web 5173; 10/10 pasos (Propuesta con confianza, `SOBRE_EJECUCION` 409, norma `Fundamentada` 1.0, fuera del corpus `SinFundamento`, PDF `%PDF`, MCP Propuesto, auditoría Humano/Agente); `pytest` 116 passed/1 skipped (48,43 s); `arch-guard` 0; `bdd-pytest-sync --strict` 24/24; `rtm-audit` 0; `npm test` 3/3 (52 s); carga 20,007 RPS, P95 118,14 ms, P99 614,27 ms, 0 % 5xx. En el repo original: `pytest` 116/1, Gemini real 1 passed, `ruff` limpio |
 
 ## 2. Sesiones
 
@@ -755,6 +756,106 @@ con un verificador determinista externo y el resultado real se guarda en
 - **Refinamiento:** al responsable se le pidió confirmar la séptima sección (era un error), el límite (21 páginas en total, con portada) y el PDF (lo exporta el equipo en Word); los nombres y correos quedaron en blanco. Los títulos se cambiaron a los de la especificación; la sección 5 pasó a decir que el 100 % no se demuestra; la sección 6 añadió las partes más difíciles y las lecciones; el anexo de salidas se movió a `evidence/e2/c13-reporte.md`; se quitaron el apartado de riesgos de la sección 3 y las transiciones de estado de la 4, y se redujo la altura de las figuras.
 - **Verificación:** `build_reporte.py` → 0 avisos de pypandoc; `build_reporte.py --verificar` → CORRECTO, 5.780 palabras, 6 títulos exactos más «Fuentes», 6 figuras embebidas, 17 tablas sin filas partibles. Estimación de 16 a 18 páginas incluida la portada, no medida: la medición la hace el equipo en Word.
 - **Artefacto:** `docs/e2/01-equipo.md`, `03-arquitectura.md`, `04-diseno.md`, `05-construccion.md`, `06-limitaciones.md`, `07-fuentes.md`, `CHECKLIST-MAQUETACION.md`, `scripts/build_reporte.py`, `grupo-3-e2.docx` y esta entrada.
+
+---
+
+**PL-14 — README ejecutable y prueba de reproducibilidad en clon limpio (C14)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA; DeepSeek V4.1 Flash 1017, `opencode-go/deepseek-v4.1-flash`)
+- **Técnica:** contexto anclado en la fuente de verdad + recorrido real de 10 pasos + clon limpio desde `entregable-2` + corrección de comandos antes de documentarlos.
+- **Prompt (resumen):**
+  > "Escribe el README raíz para que alguien que nunca vio FinancIA lo levante,
+  > lo pruebe y lo demuestre en menos de 15 minutos. Incluye los 6 bounded
+  > contexts, requisitos, arranque en 3 comandos, puertos, variables,
+  > datos sembrados y cabeceras, el recorrido de 10 pasos, pruebas, ejecución
+  > sin Docker, MCP, solución de problemas, estructura y 5 limitaciones.
+  > Copia comandos reales de Compose, pyproject, package.json y scripts. Si un
+  > comando no funciona, corrígelo en el código. Verifica desde un clon limpio
+  > y pega la salida real; no inventes archivos ni rutas."
+- **Qué falló o quedó ambiguo:**
+  1. `specs/007-prototipo-financia/quickstart.md` está desactualizado: JWT,
+     `GOOGLE_API_KEY`, `LLM_PROVIDER`, `infra/docker-compose.yml`,
+     `scripts/seed/seed_demo.py` y k6 no existen. El README se ancló al código.
+  2. `docker compose up` no creaba esquema, seed ni corpus; una base limpia
+     dejaba la API sin tablas y sin documentos.
+  3. Sin `GEMINI_API_KEY`, `Settings` seguía en `LLM_MODE=gemini` y elegía el
+     adaptador real; no había fallback simulado.
+  4. `scripts/seed.py` y `scripts/ingest_corpus.py` sustituían `@db` por
+     `localhost` siempre; dentro del contenedor `init` eso apuntaba a sí mismo.
+  5. La SPA publicaba 8080 y el README/Vite hablan de 5173.
+  6. La CLI MCP declaraba las opciones globales solo antes del subcomando; el
+     quickstart las escribe después y fallaba.
+  7. PowerShell 5.1 pierde las comillas de `--args '{...}'` al invocar un
+     ejecutable nativo.
+  8. PowerShell es case-insensitive: `$convenio` y `$CONVENIO` son la misma
+     variable; el primer recorrido perdía `rubros` y confirmaba con `null`.
+  9. El fixture `factura-transporte.pdf` no existe; el disponible es
+     `factura-transporte.jpg` (`image/jpeg`).
+  10. `proponer_imputacion` se audita con entidad `PropuestaExtraccion`, no con
+      `Gasto`; la consulta de auditoría del paso 10 debía separarse.
+- **Refinamiento:**
+  1. Se añadió un servicio `init` idempotente que ejecuta `wait_for_db`,
+     `seed.py` e `ingest_corpus.py`; `api` espera `service_completed_successfully`.
+  2. `Settings` fuerza `llm_mode` y `embedding_mode` a `simulated` si la clave
+     falta o está vacía; se cubrió con tres pruebas unitarias.
+  3. Se creó `scripts/_database.py`: conserva `db` en Docker y usa `localhost`
+     solo cuando el nombre `db` no resuelve. Se aplicó a los seis scripts que
+     leían la URL.
+  4. `WEB_PORT` pasa a 5173 en `.env.example` y Compose; Vite ya usaba 5173.
+  5. La CLI MCP acepta las opciones globales antes o después del subcomando y
+     añade `--args-file` para JSON en PowerShell.
+  6. El recorrido usa `$convObj`/`$CONVENIO` y `$gastoObj`/`$GASTO`, el JPG de
+     transporte y una pregunta normativa con margen (`¿Dónde deben registrarse
+     las entidades...?`).
+  7. No se modificaron `docs/specs/sdd/*.yaml` ni `docs/specs/features/*.feature`.
+- **Verificación:** clon limpio en `%TEMP%\financia-verificacion` desde
+  `entregable-2` (`1cd5634`): `Copy-Item .env.example .env` y
+  `docker compose up -d --build` → `init` exit 0, 3 documentos y 8 fragmentos
+  en modo simulado, 4 servicios `healthy`, web 5173 con `200`, `/health` y
+  `/ready` correctos. Los 10 pasos: Convenio 201, Gasto Propuesto, Propuesta
+  con confianzas 0.96/0.98/0.93/0.99/0.91, Confirmado con saldo
+  `59500000.00`, `SOBRE_EJECUCION` 409, consulta `Fundamentada` 1.0 con Cita,
+  consulta fuera del corpus `SinFundamento`, Informe `500000.00` y PDF `%PDF`,
+  `registrar_gasto` MCP `Propuesto`, auditoría Humano para
+  `registrar_gasto`/`confirmar_gasto` y Agente para
+  `registrar_gasto`/`proponer_imputacion`. `pytest -q` → **116 passed,
+  1 skipped** (48,43 s); `arch_guard` → **0 violaciones**;
+  `bdd_pytest_sync --strict` → **24/24 Must**; `rtm_audit` → **0 errores**;
+  `npm test` → **3/3** (52 s); carga → **20,007 RPS**, **P95 118,14 ms**,
+  **P99 614,27 ms**, **0 % 5xx**, 1200/1200. En el repo original:
+  `pytest` 116/1, Gemini real 1 passed (6,95 s), `ruff` limpio.
+  Evidencia: `evidence/e2/pl-14-readme.md`.
+- **Artefacto:** `README.md`, `docker-compose.yml`, `.env.example`,
+  `src/financia/shared/infrastructure/config.py`, `src/financia_mcp/cli.py`,
+  `scripts/_database.py`, `scripts/__init__.py`, los seis scripts de seed,
+  ingesta y medición, `tests/unit/test_config_llm_simulado.py`,
+  `evidence/e2/pl-14-readme.md`, esta entrada y el commit.
+
+### Huecos que encontró la prueba en limpio (insumo para la sección 6)
+
+1. **El quickstart no es ejecutable.** Sigue describiendo JWT, `GOOGLE_API_KEY`,
+   `LLM_PROVIDER`, `infra/docker-compose.yml`, `scripts/seed/seed_demo.py` y
+   scripts k6. El README es la especificación ejecutable; la sección 6 debe
+   citar esta sustitución como deuda de documentación (L-03).
+2. **L-05 quedó resuelto en parte.** El seed ya funciona dentro del contenedor
+   mediante `init` y `scripts/_database.py`; la sección 6 no debe seguir
+   afirmando que el seed solo corre desde el host. La instalación de Node sigue
+   siendo una limitación del entorno de verificación, no del repositorio.
+3. **El entorno de verificación no tiene Node.** `npm test` se ejecutó con
+   `node:20-alpine`; el README documenta ambas vías. No es un archivo sin
+   versionar: `package-lock.json` y `nginx.conf` sí están versionados.
+4. **El modelo sigue siendo `gemini-3.5-flash-lite`.** La decisión cerrada
+   original decía `gemini-2.5-flash`; el README usa el valor real del código.
+   La sección 6 debe mantener L-01 y no presentar el README como si hubiera
+   cambiado el modelo.
+5. **Quedan límites de operación.** No hay primer token medido, despachador de
+   outbox, RLS ni conjunto etiquetado de 50 soportes; la sección 6 los conserva
+   como riesgos abiertos. El README los declara en sus 5 viñetas.
+6. **No faltó ningún archivo versionado en el clon.** Los 423 archivos del
+   commit incluyen `corpus/`, `prompts/`, fixtures, `package-lock.json`,
+   `infra/postgres/init.sql` y `scripts/`. No hizo falta un commit adicional por
+   archivos sin versionar.
 
 ---
 

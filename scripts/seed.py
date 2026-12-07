@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import os
 import sys
 from datetime import date, timedelta
 from decimal import Decimal
@@ -20,8 +19,9 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 _RAIZ = Path(__file__).resolve().parents[1]
-if str(_RAIZ / "src") not in sys.path:
-    sys.path.insert(0, str(_RAIZ / "src"))
+for _ruta in (_RAIZ / "src", _RAIZ):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
 
 from sqlalchemy import select  # noqa: E402
 
@@ -79,6 +79,7 @@ from financia.shared.infrastructure.schema import (  # noqa: E402
     crear_esquema,
     crear_sessionmaker,
 )
+from scripts._database import database_url  # noqa: E402
 
 # Identificadores estables para que el seed sea reproducible.
 ORG_ID = UUID("11111111-1111-1111-1111-111111111111")
@@ -95,19 +96,8 @@ GASTO_ID = UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
 
 
 def _database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        from dotenv import dotenv_values
-
-        valores = dotenv_values(_RAIZ / ".env")
-        url = valores.get("DATABASE_URL")
-    if not url:
-        raise RuntimeError(
-            "Define DATABASE_URL o crea .env a partir de .env.example"
-        )
-    # En el host, el servicio de Compose se llama db; en local se publica en
-    # localhost. No se imprime la cadena de conexión.
-    return url.replace("@db:", "@localhost:")
+    # En Docker se conserva el host `db`; en el host se usa `localhost`.
+    return database_url()
 
 
 async def sembrar() -> dict[str, object]:

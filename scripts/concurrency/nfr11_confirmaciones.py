@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
 import sys
 import time
 from collections import Counter
@@ -26,8 +25,11 @@ import httpx
 from sqlalchemy import func, select
 
 _RAIZ = Path(__file__).resolve().parents[2]
-if str(_RAIZ / "src") not in sys.path:
-    sys.path.insert(0, str(_RAIZ / "src"))
+for _ruta in (_RAIZ / "src", _RAIZ):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
+
+from scripts._database import database_url  # noqa: E402
 
 from financia.contexts.identidad_auditoria.infrastructure.models import (  # noqa: E402
     RegistroAuditoriaModel,
@@ -51,14 +53,7 @@ _TOPE = "1000000.00"
 
 
 def _database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        from dotenv import dotenv_values
-
-        url = dotenv_values(_RAIZ / ".env").get("DATABASE_URL")
-    if not url:
-        raise RuntimeError("Define DATABASE_URL o crea .env")
-    return url.replace("@db:", "@localhost:")
+    return database_url()
 
 
 def _nit(numero: str) -> str:

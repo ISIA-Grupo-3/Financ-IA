@@ -15,7 +15,6 @@ import argparse
 import asyncio
 import hashlib
 import json
-import os
 import sys
 from datetime import date
 from decimal import Decimal
@@ -23,8 +22,9 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 _RAIZ = Path(__file__).resolve().parents[1]
-if str(_RAIZ / "src") not in sys.path:
-    sys.path.insert(0, str(_RAIZ / "src"))
+for _ruta in (_RAIZ / "src", _RAIZ):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
 
 from sqlalchemy import delete, select  # noqa: E402
 
@@ -56,6 +56,7 @@ from financia.shared.infrastructure.schema import (  # noqa: E402
     crear_esquema,
     crear_sessionmaker,
 )
+from scripts._database import database_url  # noqa: E402
 
 ESAL = 50
 CONVENIOS_TOTALES = 100
@@ -71,14 +72,7 @@ PREFIJO_ESAL = "ESAL Carga "
 
 
 def _database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        from dotenv import dotenv_values
-
-        url = dotenv_values(_RAIZ / ".env").get("DATABASE_URL")
-    if not url:
-        raise RuntimeError("Define DATABASE_URL o crea .env a partir de .env.example")
-    return url.replace("@db:", "@localhost:")
+    return database_url()
 
 
 def _id(*partes: object) -> UUID:
