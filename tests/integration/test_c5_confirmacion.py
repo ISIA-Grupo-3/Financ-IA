@@ -36,6 +36,7 @@ async def _escenario(cliente_api, headers):
 
 @pytest.mark.rf("RF-06")
 async def test_rf06_flujo_feliz_de_confirmacion(cliente_api) -> None:
+    """Escenario: Confirmar gasto aceptando la imputación propuesta"""
     organizacion_id = uuid4()
     headers = cabeceras(organizacion_id)
     convenio, rubro, gasto = await _escenario(cliente_api, headers)
@@ -88,6 +89,7 @@ async def test_rf06_confirmacion_admite_correccion_de_valor(cliente_api) -> None
 
 @pytest.mark.rf("RF-06")
 async def test_rf06_confirmacion_corrige_convenio_y_rubro(cliente_api) -> None:
+    """Escenario: Corregir la imputación propuesta y confirmar"""
     headers = cabeceras(uuid4())
     donante = await crear_donante(cliente_api, headers)
     convenio_uno = await crear_convenio(

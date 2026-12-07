@@ -20,6 +20,7 @@ def test_rf01_nit_valido_normaliza_y_calcula_dv() -> None:
 
 @pytest.mark.rf("RF-01")
 def test_rf01_nit_con_dv_incorrecto_es_invalido() -> None:
+    """Escenario: Rechazar NIT con dígito de verificación inválido"""
     with pytest.raises(ValueError, match="Dígito de verificación"):
         NIT.desde("900.123.456-7")
 

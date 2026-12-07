@@ -37,6 +37,7 @@ from tests.integration.c7_helpers import (
 
 @pytest.mark.rf("RF-10")
 async def test_c7_cita_conserva_version_tras_reingesta(fabrica_sesiones) -> None:
+    """Escenario: Las citas conservan la versión del corpus que las originó"""
     original = CorpusLoader(CORPUS).cargar()[0]
     embeddings = SimulatedEmbeddingAdapter(
         modelo="gemini-embedding-001", dimensiones=768

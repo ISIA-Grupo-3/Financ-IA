@@ -41,6 +41,7 @@ def _solicitud(nombre: str, content_type: str) -> SolicitudExtraccion:
 
 @pytest.mark.rf("RF-04")
 async def test_rf04_simulado_es_determinista_y_extrae_cinco_campos() -> None:
+    """Escenario: Extraer campos del soporte con confianza por campo"""
     adaptador = SimulatedAdapter()
     solicitud = _solicitud("factura-materiales.pdf", "application/pdf")
 
@@ -79,6 +80,7 @@ async def test_rf04_tres_fixtures_tienen_salidas_distintas_y_validas() -> None:
 
 @pytest.mark.rf("RF-04")
 async def test_rf04_fecha_ilegible_se_marca_para_revision_humana() -> None:
+    """Escenario: Señalar campos de baja confianza para revisión humana"""
     adaptador = SimulatedAdapter()
     solicitud = SolicitudExtraccion(
         contenido=b"contenido de prueba con fecha ilegible",

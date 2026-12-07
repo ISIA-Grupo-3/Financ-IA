@@ -87,6 +87,7 @@ async def test_rf03_rf04_documenta_rutas_c6(cliente_api) -> None:
 
 @pytest.mark.rf("RF-03")
 async def test_rf03_soporte_pdf_crea_gasto_propuesto(cliente_api) -> None:
+    """Escenario: Cargar soporte PDF y crear gasto Propuesto"""
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio(cliente_api, headers)
 
@@ -135,6 +136,7 @@ async def test_rf03_soporte_tipo_invalido_devuelve_soporte_invalido(
 async def test_rf03_soporte_mayor_a_10_mb_devuelve_soporte_invalido(
     cliente_api,
 ) -> None:
+    """Escenario: Rechazar soporte que excede 10 MB o tiene formato no permitido"""
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio(cliente_api, headers)
 
@@ -167,6 +169,10 @@ async def test_rf03_soporte_mayor_a_10_mb_devuelve_soporte_invalido(
 async def test_rf04_rf05_propuesta_con_saldo_resultante_sin_confirmar(
     cliente_api,
 ) -> None:
+    """Escenario: Proponer convenio y rubro con saldo resultante
+
+    Escenario: La propuesta no cambia el saldo hasta la confirmación
+    """
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio(
         cliente_api,
@@ -290,6 +296,7 @@ class _ProveedorQueNoDebeLlamarse:
 async def test_nfr06_api_avisa_menos_de_1s_con_circuito_abierto(
     cliente_api, app_api, tmp_path
 ) -> None:
+    """Escenario: Degradación con aviso y registro manual disponible"""
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio(cliente_api, headers)
     alta = await _crear_gasto_desde_soporte(

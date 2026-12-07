@@ -60,6 +60,7 @@ def _respondedor(session) -> ResponderConsulta:
 async def test_c7_diez_preguntas_dentro_del_corpus_con_cita(
     fabrica_sesiones,
 ) -> None:
+    """Escenario: Toda respuesta Fundamentada incluye al menos una cita"""
     async with fabrica_sesiones() as session:
         await limpiar_normativa(session)
         ingesta = await ingerir_corpus(

@@ -192,6 +192,7 @@ async def test_rf07_flujo_bloquea_si_el_saldo_no_cubre_el_gasto() -> None:
 
 @pytest.mark.nfr("NFR-06")
 async def test_nfr06_flujo_degrada_sin_llm_y_no_bloquea_registro_manual() -> None:
+    """Escenario: Degradación con aviso y registro manual disponible"""
     resultado = await _flujo(
         error=LlmNoDisponibleError("proveedor no disponible")
     ).ejecutar(organizacion_id=ORGANIZACION, gasto_id=GASTO)

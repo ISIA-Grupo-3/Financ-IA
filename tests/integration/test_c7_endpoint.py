@@ -40,6 +40,7 @@ async def _preparar(app_api) -> None:
 async def test_c7_endpoint_json_por_defecto_con_cita(
     app_api, cliente_api
 ) -> None:
+    """Escenario: Responder consulta normativa con citas verificables"""
     await _preparar(app_api)
     cabeceras = _cabeceras()
 
@@ -73,6 +74,7 @@ async def test_c7_endpoint_json_por_defecto_con_cita(
 async def test_c7_endpoint_sin_fundamento_no_cita(
     app_api, cliente_api
 ) -> None:
+    """Escenario: Declarar sin fundamento cuando el corpus no cubre la pregunta"""
     await _preparar(app_api)
 
     respuesta = await cliente_api.post(

@@ -36,6 +36,7 @@ def _linea(valor: str = "500000.00") -> LineaInforme:
 
 @pytest.mark.rf("RF-11")
 def test_rf11_total_es_la_suma_de_lineas_y_el_informe_es_inmutable() -> None:
+    """Escenario: Un informe emitido es inmutable"""
     informe = InformeEjecucion.emitir(
         organizacion_id=uuid4(),
         convenio_id=uuid4(),

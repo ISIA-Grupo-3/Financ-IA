@@ -53,6 +53,7 @@ async def _gasto_confirmado(cliente, headers, convenio, rubro, valor):
 async def test_rf11_informe_total_lineas_saldos_y_pdf_inmutable(
     cliente_api,
 ) -> None:
+    """Escenario: Generar informe de ejecución por convenio y fecha de corte"""
     headers = cabeceras(uuid4())
     donante = await crear_donante(cliente_api, headers)
     convenio = await crear_convenio(

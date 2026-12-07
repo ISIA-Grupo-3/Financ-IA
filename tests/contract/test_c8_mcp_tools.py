@@ -77,6 +77,7 @@ def _problema(codigo: str, status: int) -> dict:
 
 @pytest.mark.rf("RF-12")
 async def test_rf12_exactamente_cinco_herramientas_y_esquemas() -> None:
+    """Escenario: Exponer las cinco herramientas MCP"""
     servidor = crear_servidor(_settings())
     herramientas = await _listar(servidor)
     nombres = {herramienta.name for herramienta in herramientas}
@@ -160,6 +161,7 @@ def test_nfr10_mcp_no_importa_orm_ni_contextos_de_negocio() -> None:
 
 @pytest.mark.rf("RF-12")
 async def test_rf12_registrar_gasto_hereda_sobre_ejecucion() -> None:
+    """Escenario: Las herramientas MCP heredan los invariantes de la API"""
     llamadas: list[str] = []
 
     def handler(peticion: httpx.Request) -> httpx.Response:

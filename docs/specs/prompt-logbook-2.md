@@ -585,6 +585,59 @@ con un verificador determinista externo y el resultado real se guarda en
   `tests/integration/test_c6_soportes_propuesta.py`, `skills/README.md`,
   `evidence/e2/c10-arch-guard.md`, esta entrada y el commit.
 
+**PL-11 — Skill de programación bdd-pytest-sync (C11)**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA; modelo DeepSeek V4.1
+  Flash 1017)
+- **Técnica:** contexto anclado en la constitución y los `.feature` + análisis
+  estático de AST (Gherkin y pytest) + enlace explícito escenario → prueba +
+  mutaciones de regresión sobre copia + revisión humana del emparejamiento.
+- **Prompt (resumen):**
+  > "Crea `skills/bdd-pytest-sync/` con `SKILL.md` y
+  > `scripts/bdd_pytest_sync.py`. Lee `docs/specs/features/*.feature` y
+  > `tests/`; detecta `@pytest.mark.rf("RF-07")` en el test o en el docstring;
+  > reporta escenarios Must sin prueba, pruebas huérfanas y requisitos con
+  > escenarios sin prueba; genera `evidence/e2/cobertura-bdd.md`; opciones
+  > `--write`, `--json`, `--root` y `--strict`. No generes pruebas: solo mide y
+  > exige. Añade los marcadores que falten sin tocar los `.feature` y documenta
+  > M1–M3 y la revisión humana en `REVISION.md`."
+- **Qué falló o quedó ambiguo:** (1) E2-04 exige cobertura por escenario, pero
+  el marcador `@pytest.mark.rf` solo identifica el requisito; la primera
+  versión contaba un test como prueba de todos los escenarios de su RF, una
+  asociación inventada que habría dejado pasar M1; (2) se consideró inferir el
+  escenario por similitud con el nombre de la función, pero «sobre-ejecución» y
+  «fuera de vigencia» comparten vocabulario en RF-07 y la heurística no es
+  auditable; (3) la primera versión no leía `pytestmark` de módulo y reportó
+  como huérfana una prueba que declara RF-04 a nivel de archivo; (4) la
+  comparación de títulos era sensible a tildes; (5) la matriz mostraba solo el
+  nombre de la función y confundía dos pruebas homónimas de archivos distintos;
+  (6) siete NFR (latencia, disponibilidad, recuperación y calidad de IA) no
+  tienen prueba pytest y no se les inventó una.
+- **Refinamiento:** se adoptó la línea `Escenario: <título exacto>` en el
+  docstring como enlace explícito y revisable, manteniendo obligatorio el
+  marcador de requisito. La cobertura directa exige intersección de requisito y
+  título; la cobertura «por requisito» se conserva solo como diagnóstico y no
+  satisface `--strict`. Se añadió lectura de `pytestmark` de módulo y clase, se
+  normalizaron tildes/mayúsculas/espacios con NFKD y la matriz pasó a usar el
+  id completo `tests/...::test_...`. Se añadieron 24 enlaces directos para los
+  24 escenarios Must y 8 para escenarios Should/NFR ya probados, sin crear
+  pruebas ni tocar ningún `.feature`.
+- **Verificación:** `bdd_pytest_sync.py --write` → **42 escenarios, 24 Must
+  con 24 pruebas directas, 113 pruebas, 0 huérfanas**; `--strict` → **exit 0**;
+  mutaciones sobre copia: M1 elimina la prueba del escenario Must «Cargar
+  soporte PDF…» → **exit 1**, M2 añade `RF-99` → **huérfana reportada**, M3
+  cambia `@RF-03` por `@RF-14` → **fila de matriz actualizada a RF-14/Should/
+  por requisito** y E4; `rtm-audit` → **0 errores**; `ruff check src tests
+  skills` → **All checks passed**; `pytest -q` → **113 passed, 1 skipped**.
+  Evidencia en `evidence/e2/cobertura-bdd.md`,
+  `evidence/e2/c11-bdd-pytest-sync.md` y
+  `skills/bdd-pytest-sync/REVISION.md`.
+- **Artefacto:** `skills/bdd-pytest-sync/{SKILL.md,scripts/bdd_pytest_sync.py,REVISION.md}`,
+  `skills/README.md`, `evidence/e2/{cobertura-bdd.md,c11-bdd-pytest-sync.md}`,
+  los docstrings/marcadores de los 18 archivos de `tests/` listados en
+  `REVISION.md` §3, esta entrada y el commit.
+
 ---
 
 ## 3. Plantilla de sesión

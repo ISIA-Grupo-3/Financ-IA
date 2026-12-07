@@ -44,6 +44,7 @@ async def _escenario(cliente_api, headers):
 async def test_rf13_confirmacion_deja_registro_de_quien_cuando_y_que_cambio(
     cliente_api,
 ) -> None:
+    """Escenario: Auditar quién, cuándo y qué cambió"""
     headers = cabeceras(uuid4())
     donante, convenio, rubro, gasto = await _escenario(cliente_api, headers)
     assert donante["id"]
@@ -96,6 +97,7 @@ async def test_rf13_confirmacion_deja_registro_de_quien_cuando_y_que_cambio(
 async def test_rf13_auditoria_incluye_la_propuesta_del_agente(
     cliente_api, fabrica_sesiones
 ) -> None:
+    """Escenario: Auditar la propuesta del agente"""
     organizacion_id = uuid4()
     headers = cabeceras(organizacion_id)
     _, _, rubro, gasto = await _escenario(cliente_api, headers)
@@ -170,6 +172,7 @@ async def test_rf13_bitacora_no_admite_put_patch_delete(cliente_api) -> None:
 
 @pytest.mark.nfr("NFR-10")
 async def test_nfr10_una_organizacion_no_ve_datos_de_otra(cliente_api) -> None:
+    """Escenario: Aislamiento de datos entre organizaciones"""
     headers_a = cabeceras(uuid4())
     headers_b = cabeceras(uuid4())
     donante, convenio, rubro, gasto = await _escenario(cliente_api, headers_a)

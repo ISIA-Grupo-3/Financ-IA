@@ -75,6 +75,7 @@ def _provider(tmp_path: Path, reloj: _RelojFalso, dormir):
 async def test_nfr06_reintentos_1_2_4_y_apertura_del_circuito(
     tmp_path,
 ) -> None:
+    """Escenario: Reintentos y circuit breaker ante fallos del proveedor LLM"""
     reloj = _RelojFalso()
     esperas: list[float] = []
 

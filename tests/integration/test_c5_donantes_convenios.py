@@ -19,6 +19,10 @@ from tests.integration.api_helpers import (
 async def test_rf01_rf02_alta_y_consulta_de_donante_y_convenio(
     cliente_api,
 ) -> None:
+    """Escenario: Registrar donante con NIT válido
+
+    Escenario: Registrar convenio con rubros dentro del monto
+    """
     organizacion_id = uuid4()
     headers = cabeceras(organizacion_id)
 
@@ -61,6 +65,7 @@ async def test_rf01_rf02_alta_y_consulta_de_donante_y_convenio(
 
 @pytest.mark.rf("RF-01")
 async def test_rf01_nit_duplicado_en_la_organizacion(cliente_api) -> None:
+    """Escenario: Rechazar NIT duplicado dentro de la misma organización"""
     headers = cabeceras(uuid4())
     nit = nit_valido("900123456")
     await crear_donante(cliente_api, headers, nit=nit)
@@ -83,6 +88,7 @@ async def test_rf01_nit_duplicado_en_la_organizacion(cliente_api) -> None:
 
 @pytest.mark.rf("RF-02")
 async def test_rf02_suma_de_topes_supera_monto(cliente_api) -> None:
+    """Escenario: Rechazar convenio cuya suma de topes supera el monto"""
     headers = cabeceras(uuid4())
     donante = await crear_donante(cliente_api, headers)
 

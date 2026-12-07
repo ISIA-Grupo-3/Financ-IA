@@ -26,6 +26,7 @@ async def _convenio_y_rubro(cliente_api, headers, **kwargs):
 async def test_rf07_sobre_ejecucion_revierte_y_devuelve_409(
     cliente_api,
 ) -> None:
+    """Escenario: Bloquear la sobre-ejecución de un rubro"""
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio_y_rubro(
         cliente_api, headers, monto="1000000.00", tope="1000000.00"
@@ -67,6 +68,7 @@ async def test_rf07_sobre_ejecucion_revierte_y_devuelve_409(
 
 @pytest.mark.rf("RF-07")
 async def test_rf07_fecha_fuera_de_vigencia_devuelve_422(cliente_api) -> None:
+    """Escenario: Bloquear gasto cuya fecha del soporte está fuera de vigencia"""
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio_y_rubro(cliente_api, headers)
     gasto = await crear_gasto(
@@ -110,6 +112,7 @@ async def test_rf07_borde_exacto_de_vigencia_es_aceptado(cliente_api) -> None:
 async def test_rf15_limite_administrativo_superado_devuelve_422(
     cliente_api,
 ) -> None:
+    """Escenario: Bloquear gasto administrativo que supera el porcentaje pactado"""
     headers = cabeceras(uuid4())
     convenio, rubro = await _convenio_y_rubro(
         cliente_api, headers, monto="1000000.00", tope="1000000.00"

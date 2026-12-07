@@ -23,6 +23,7 @@ from tests.integration.api_helpers import (
 async def test_nfr11_50_confirmaciones_dejan_exactamente_10_aceptadas(
     cliente_api, fabrica_sesiones
 ) -> None:
+    """Escenario: Confirmaciones concurrentes no sobre-ejecutan un rubro"""
     organizacion_id = uuid4()
     headers = cabeceras(organizacion_id)
     donante = await crear_donante(cliente_api, headers)

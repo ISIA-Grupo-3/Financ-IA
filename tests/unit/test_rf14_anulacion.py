@@ -84,6 +84,7 @@ def _escenario() -> tuple[Convenio, Gasto, Rubro, UUID]:
 
 @pytest.mark.rf("RF-14")
 def test_rf14_anulacion_con_motivo_libera_saldo() -> None:
+    """Escenario: Anular gasto confirmado con motivo y liberar saldo"""
     convenio, gasto, rubro, usuario = _escenario()
     assert rubro.saldo_disponible == Dinero.desde("5500000.00")
 
@@ -106,6 +107,7 @@ def test_rf14_anulacion_exige_motivo_no_vacio() -> None:
 
 @pytest.mark.rf("RF-14")
 def test_rf14_gasto_confirmado_no_se_edita() -> None:
+    """Escenario: Un gasto confirmado no se edita, solo se anula"""
     _, gasto, _, _usuario = _escenario()
 
     with pytest.raises(GastoConfirmadoInmutableError):

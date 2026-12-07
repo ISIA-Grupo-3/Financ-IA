@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from financia.contexts.asesoria_normativa.infrastructure.corpus_loader import (
     CorpusLoader,
 )
@@ -12,6 +14,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 CORPUS = RAIZ / "corpus"
 
 
+@pytest.mark.rf("RF-10")
 def test_c7_corpus_tres_documentos_versionados() -> None:
     documentos = CorpusLoader(CORPUS).cargar()
 
@@ -30,6 +33,7 @@ def test_c7_corpus_tres_documentos_versionados() -> None:
             assert fragmento.seccion and "p. " in fragmento.seccion
 
 
+@pytest.mark.rf("RF-10")
 def test_c7_carga_es_determinista_para_reingesta_idempotente() -> None:
     primera = CorpusLoader(CORPUS).cargar()
     segunda = CorpusLoader(CORPUS).cargar()
