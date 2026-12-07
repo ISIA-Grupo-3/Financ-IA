@@ -17,6 +17,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | # | Objetivo | Qué falló o quedó ambiguo | Refinamiento | Resultado |
 | :--- | :--- | :--- | :--- | :--- |
 | PL-01 | Gobernanza E2 y especificación del prototipo 007 | Faltaban `specs/007-prototipo-financia/*` y `docs/e2/DECISIONES.md`; el borde RAG en 0,75 era ambiguo entre "por debajo" y "supera" | Se derivó el spec solo del SDD y se aplicó la fuente de verdad: INV-NOR-01 exige superar 0,75 | Constitución 1.1.0 y `specs/007-prototipo-financia/spec.md` con 15/15 RF y 11/11 NFR |
+| PL-02 | Diseño técnico 007 con spec-kit, contratos y AD-01..AD-06 | US7.2 asumía una herramienta MCP de confirmación que no está entre las 5; NFR-06 no definía el aviso con extracción asíncrona; RF-11 no definía el corte; faltaban contratos, plan, tareas y ADs; NFR-06/NFR-10 no tenían script en `scripts/` | Se resolvió `registrar_gasto(confirmar=true)` con scope humano `gastos:write` sin sexta herramienta; R-18/R-19; `SaldoInforme`; scripts de resiliencia/aislamiento; `x-permisos` por operación | 10 artefactos; 15/15 RF, 11/11 NFR, 146 tareas, OpenAPI 3.1 válido, 28/28 campos citados |
 
 ## 2. Sesiones
 
@@ -54,6 +55,54 @@ con un verificador determinista externo y el resultado real se guarda en
   `specs/007-prototipo-financia/spec.md`,
   `specs/007-prototipo-financia/checklists/requirements.md` y
   `docs/specs/prompt-logbook-2.md`.
+
+---
+
+### Sesión IA — diseño técnico del prototipo 007
+
+**PL-02 — Diseño técnico del prototipo con spec-kit**
+
+- **Fecha:** 2026-12-06
+- **Autor:** Equipo FinancIA (sesión asistida por IA)
+- **Técnica:** contexto anclado en la fuente de verdad + planificación
+  spec-kit + razonamiento estructurado sobre contratos.
+- **Prompt (resumen):**
+  > "Ejecuta `/speckit.plan` para la plataforma operativa de FinancIA:
+  > monolito modular de seis bounded contexts sobre FastAPI, PostgreSQL 16 con
+  > pgvector, React y MCP; Gemini 2.5 Flash detrás de `LLMProvider` con
+  > adaptador simulado. Cubre RF-01..RF-15 y NFR-01..NFR-11 con metas NFR-01,
+  > NFR-06 y NFR-11. Genera `data-model.md` con ER Mermaid, `contracts/` con
+  > OpenAPI, 5 herramientas MCP y eventos, `quickstart.md` de 10 pasos y una
+  > tabla de trazabilidad. Luego ejecuta `/speckit.tasks` y
+  > `/speckit.analyze`, corrige lo reportado y crea
+  > `docs/e2/DECISIONES.md` con AD-01..AD-06. No implementes código."
+- **Qué falló o quedó ambiguo:** (1) US7.2 habla de "una herramienta MCP que
+  confirma", pero las cinco herramientas fijas no incluyen `confirmar_gasto` y
+  el agente no puede confirmar; (2) NFR-06 exige aviso ≤ 1.000 ms, pero la
+  extracción es asíncrona y no se definía cómo se avisa; (3) RF-11 no define si
+  el corte filtra por fecha del Soporte o de Confirmación; (4) no existían
+  `plan.md`, `data-model.md`, `contracts/`, `quickstart.md`, `tasks.md` ni
+  `docs/e2/DECISIONES.md`; (5) NFR-06 y NFR-10 se medían solo con pytest, no
+  con un script en `scripts/` como exige E2-05; (6) los permisos no estaban
+  declarados por operación en OpenAPI.
+- **Refinamiento:** se mantuvieron exactamente cinco herramientas MCP;
+  `registrar_gasto` acepta `confirmar=true` solo con scope humano
+  `gastos:write` y el agente recibe 403, preservando la confirmación humana.
+  Se documentó R-19 (aviso asíncrono con polling ≤ 1 s) y R-18 (corte por
+  `fecha_soporte` y saldos históricos). Se crearon `SaldoInforme`, los
+  snapshots de Soporte en `LineaInforme`, `scripts/resilience/nfr06_llm.py` y
+  `scripts/security/nfr10_aislamiento.py`, y `x-permisos` en 21 operaciones.
+  Se corrigió el orden de tareas de migración/RLS y se cambió el respaldo a
+  Python para el target Linux.
+- **Verificación:** `rtm-audit` → 0 errores, 15 RF + 11 NFR, 42 escenarios,
+  cobertura 100 %. `openapi.yaml` con `yaml.safe_load` → OpenAPI 3.1.0, 19
+  rutas, 32 esquemas. Tabla de trazabilidad → 15/15 RF. `tasks.md` → 146 tareas
+  con 0 errores de formato y 28/28 campos restringidos citados. Secretos → 0.
+  `git diff -- docs/specs/sdd docs/specs/features` → vacío. Evidencia completa
+  en `evidence/e2/pl-02-plan.md`.
+- **Artefacto:** `specs/007-prototipo-financia/{plan.md,research.md,data-model.md,quickstart.md,tasks.md}`,
+  `specs/007-prototipo-financia/contracts/{openapi.yaml,mcp-tools.md,eventos.md}`,
+  `docs/e2/DECISIONES.md`, `evidence/e2/pl-02-plan.md` y esta entrada.
 
 ---
 

@@ -1,0 +1,1840 @@
+openapi: 3.1.0
+info:
+  title: FinancIA API
+  version: 1.0.0
+  description: |
+    API del prototipo funcional de FinancIA (Entregable 2). Implementa los
+    RF-01..RF-15 y NFR-01..NFR-11 de `docs/specs/sdd/requirements.yaml` sobre
+    los seis bounded contexts de `docs/specs/sdd/domain-model.yaml`.
+
+    Convenciones:
+    - Dinero como string decimal COP de 2 posiciones; nunca se usa número
+      flotante.
+    - `organizacionId` se toma del token JWT; no se acepta en el cuerpo.
+    - Errores de negocio en `application/problem+json` (RFC 9457) con
+      `codigo`, `request_id` y `trace_id`.
+    - Los códigos de negocio son `SOBRE_EJECUCION`, `FUERA_DE_VIGENCIA`,
+      `LIMITE_ADMINISTRATIVO`, `SOPORTE_INVALIDO` y
+      `GASTO_CONFIRMADO_INMUTABLE`. Los demás códigos son técnicos.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: API local del prototipo
+tags:
+  - name: Sistema
+    description: Salud y disponibilidad
+  - name: Donantes
+    description: RF-01
+  - name: Convenios
+    description: RF-02, RF-05, RF-15
+  - name: Gastos
+    description: RF-03, RF-04, RF-06, RF-07, RF-14, RF-15, NFR-11
+  - name: Informes
+    description: RF-11
+  - name: Normativa
+    description: RF-08, RF-09, RF-10
+  - name: Auditoria
+    description: RF-13
+security:
+  - bearerAuth: []
+paths:
+  /salud:
+    get:
+      tags: [Sistema]
+      summary: Salud del proceso
+      security: []
+      responses:
+        '200':
+          description: Proceso vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                properties:
+                  estado:
+                    type: string
+                    const: ok
+  /listo:
+    get:
+      tags: [Sistema]
+      summary: Disponibilidad de base de datos y proveedor LLM
+      security: []
+      responses:
+        '200':
+          description: Dependencias disponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado, baseDatos, llm]
+                properties:
+                  estado:
+                    type: string
+                    const: listo
+                  baseDatos:
+                    type: string
+                    const: ok
+                  llm:
+                    type: string
+                    enum: [ok, degradado, abierto]
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /donantes:
+    get:
+      tags: [Donantes]
+      summary: Listar donantes de la organización
+      operationId: listarDonantes
+      x-permisos: [fondos:read]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de donantes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonantePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Donantes]
+      summary: Registrar un donante con NIT válido y único
+      operationId: registrarDonante
+      x-permisos: [fondos:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonanteCreate'
+      responses:
+        '201':
+          description: Donante registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donante'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: NIT duplicado en la organización (INV-DON-01)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                nitDuplicado:
+                  value:
+                    type: https://financia.example/problems/recurso-duplicado
+                    title: Recurso duplicado
+                    status: 409
+                    detail: Ya existe un Donante con ese NIT en la organización.
+                    instance: /api/v1/donantes
+                    codigo: RECURSO_DUPLICADO
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+        '422':
+          description: NIT inválido o datos incompletos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /donantes/{donanteId}:
+    get:
+      tags: [Donantes]
+      summary: Consultar un donante
+      operationId: obtenerDonante
+      x-permisos: [fondos:read]
+      parameters:
+        - $ref: '#/components/parameters/DonanteId'
+      responses:
+        '200':
+          description: Donante
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donante'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /convenios:
+    get:
+      tags: [Convenios]
+      summary: Listar convenios de la organización
+      operationId: listarConvenios
+      x-permisos: [fondos:read]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de convenios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvenioPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Convenios]
+      summary: Registrar un convenio con rubros y topes
+      operationId: registrarConvenio
+      x-permisos: [fondos:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvenioCreate'
+      responses:
+        '201':
+          description: Convenio registrado con sus rubros
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convenio'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: >-
+            La suma de topes supera el monto (INV-CON-01), la vigencia es
+            inválida o los datos están incompletos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                sumaTopes:
+                  value:
+                    type: https://financia.example/problems/solicitud-invalida
+                    title: Solicitud inválida
+                    status: 422
+                    detail: La suma de los topes de los rubros supera el monto del convenio (INV-CON-01).
+                    instance: /api/v1/convenios
+                    codigo: SOLICITUD_INVALIDA
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+  /convenios/{convenioId}:
+    get:
+      tags: [Convenios]
+      summary: Consultar un convenio con rubros y saldos
+      operationId: obtenerConvenio
+      x-permisos: [fondos:read]
+      parameters:
+        - $ref: '#/components/parameters/ConvenioId'
+      responses:
+        '200':
+          description: Convenio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convenio'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /convenios/{convenioId}/rubros/{rubroId}/saldo:
+    get:
+      tags: [Convenios]
+      summary: Consultar el saldo disponible de un rubro
+      operationId: consultarSaldoRubro
+      x-permisos: [fondos:read]
+      parameters:
+        - $ref: '#/components/parameters/ConvenioId'
+        - $ref: '#/components/parameters/RubroId'
+      responses:
+        '200':
+          description: Saldo disponible y límites del rubro
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaldoRubro'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /gastos:
+    get:
+      tags: [Gastos]
+      summary: Listar gastos con filtros
+      operationId: listarGastos
+      x-permisos: [gastos:read]
+      parameters:
+        - name: convenioId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: rubroId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          schema:
+            type: string
+            enum: [Propuesto, Confirmado, Anulado]
+        - name: desde
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de gastos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GastoPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Gastos]
+      summary: Cargar soporte y crear un gasto en estado Propuesto
+      operationId: registrarGasto
+      x-permisos: [gastos:propose]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - soporte
+                - convenioId
+                - valor
+                - fechaSoporte
+                - proveedorNombre
+                - proveedorNit
+              properties:
+                soporte:
+                  type: string
+                  format: binary
+                  description: PDF, JPG o PNG de hasta 10.485.760 bytes.
+                convenioId:
+                  type: string
+                  format: uuid
+                rubroId:
+                  type: string
+                  format: uuid
+                  description: Imputación sugerida; puede corregirse al confirmar.
+                valor:
+                  $ref: '#/components/schemas/Dinero'
+                fechaSoporte:
+                  type: string
+                  format: date
+                proveedorNombre:
+                  type: string
+                  maxLength: 200
+                proveedorNit:
+                  $ref: '#/components/schemas/NIT'
+                esAdministrativo:
+                  type: boolean
+                  default: false
+      responses:
+        '201':
+          description: Gasto Propuesto creado y extracción encolada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gasto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Clave de idempotencia repetida con cuerpo distinto
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                idempotencia:
+                  value:
+                    type: https://financia.example/problems/conflicto-idempotencia
+                    title: Conflicto de idempotencia
+                    status: 409
+                    detail: La Idempotency-Key ya se usó con un cuerpo distinto.
+                    instance: /api/v1/gastos
+                    codigo: RECURSO_DUPLICADO
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+        '422':
+          description: Soporte inválido por tamaño o formato
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                soporteInvalido:
+                  value:
+                    type: https://financia.example/problems/soporte-invalido
+                    title: Soporte inválido
+                    status: 422
+                    detail: El soporte debe ser PDF, JPG o PNG y no superar 10 MB.
+                    instance: /api/v1/gastos
+                    codigo: SOPORTE_INVALIDO
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+  /gastos/{gastoId}:
+    get:
+      tags: [Gastos]
+      summary: Consultar un gasto, su soporte y su propuesta
+      operationId: obtenerGasto
+      x-permisos: [gastos:read]
+      parameters:
+        - $ref: '#/components/parameters/GastoId'
+      responses:
+        '200':
+          description: Gasto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gasto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /gastos/{gastoId}/extraccion:
+    post:
+      tags: [Gastos]
+      summary: Solicitar o reintentar la extracción del soporte
+      operationId: solicitarExtraccion
+      x-permisos: [gastos:propose]
+      parameters:
+        - $ref: '#/components/parameters/GastoId'
+      responses:
+        '202':
+          description: Extracción aceptada; el resultado se consulta en el Gasto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtraccionAceptada'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: El gasto no está en estado Propuesto
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: >-
+            Proveedor LLM no disponible tras reintentos o con circuito abierto;
+            el gasto sigue Propuesto y se habilita el registro manual (NFR-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                llmNoDisponible:
+                  value:
+                    type: https://financia.example/problems/llm-no-disponible
+                    title: Servicio de extracción no disponible
+                    status: 503
+                    detail: El proveedor LLM no respondió; registre el gasto manualmente.
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/extraccion
+                    codigo: LLM_NO_DISPONIBLE
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+  /gastos/{gastoId}/confirmacion:
+    post:
+      tags: [Gastos]
+      summary: Confirmar el gasto con confirmación humana
+      operationId: confirmarGasto
+      x-permisos: [gastos:write]
+      parameters:
+        - $ref: '#/components/parameters/GastoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmacionCreate'
+      responses:
+        '200':
+          description: Gasto confirmado y saldo actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GastoConfirmado'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: >-
+            Sobre-ejecución, gasto ya confirmado o conflicto de concurrencia
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                sobreEjecucion:
+                  value:
+                    type: https://financia.example/problems/sobre-ejecucion
+                    title: Sobre-ejecución
+                    status: 409
+                    detail: El gasto dejaría el saldo del rubro por debajo de cero (INV-CON-02).
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/confirmacion
+                    codigo: SOBRE_EJECUCION
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+                gastoInmutable:
+                  value:
+                    type: https://financia.example/problems/gasto-confirmado-inmutable
+                    title: Gasto confirmado inmutable
+                    status: 409
+                    detail: Un gasto confirmado solo se anula con motivo (INV-GAS-02).
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/confirmacion
+                    codigo: GASTO_CONFIRMADO_INMUTABLE
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+                conflicto:
+                  value:
+                    type: https://financia.example/problems/conflicto-concurrencia
+                    title: Conflicto de concurrencia
+                    status: 409
+                    detail: Otro usuario modificó el convenio; reintente la confirmación.
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/confirmacion
+                    codigo: CONFLICTO_CONCURRENCIA
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+        '422':
+          description: >-
+            Fecha fuera de vigencia, límite administrativo superado o datos
+            inválidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                fueraDeVigencia:
+                  value:
+                    type: https://financia.example/problems/fuera-de-vigencia
+                    title: Fuera de vigencia
+                    status: 422
+                    detail: La fecha del soporte está fuera de la vigencia del convenio (INV-CON-03).
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/confirmacion
+                    codigo: FUERA_DE_VIGENCIA
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+                limiteAdministrativo:
+                  value:
+                    type: https://financia.example/problems/limite-administrativo
+                    title: Límite administrativo superado
+                    status: 422
+                    detail: El gasto administrativo supera el porcentaje pactado (INV-CON-04).
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/confirmacion
+                    codigo: LIMITE_ADMINISTRATIVO
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+  /gastos/{gastoId}/anulacion:
+    post:
+      tags: [Gastos]
+      summary: Anular un gasto confirmado con motivo
+      operationId: anularGasto
+      x-permisos: [gastos:write]
+      parameters:
+        - $ref: '#/components/parameters/GastoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnulacionCreate'
+      responses:
+        '200':
+          description: Gasto anulado y saldo liberado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GastoAnulado'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: El gasto no está confirmado o ya está anulado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /informes:
+    get:
+      tags: [Informes]
+      summary: Listar informes de ejecución
+      operationId: listarInformes
+      x-permisos: [informes:read]
+      parameters:
+        - name: convenioId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de informes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Informes]
+      summary: Generar el informe de ejecución de un convenio a una fecha de corte
+      operationId: generarInforme
+      x-permisos: [informes:generate]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InformeCreate'
+      responses:
+        '201':
+          description: Informe emitido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeEjecucion'
+        '200':
+          description: Ya existía un informe para ese convenio y fecha de corte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeEjecucion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Fecha de corte o convenio inválidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /informes/{informeId}:
+    get:
+      tags: [Informes]
+      summary: Consultar un informe de ejecución
+      operationId: obtenerInforme
+      x-permisos: [informes:read]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      responses:
+        '200':
+          description: Informe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeEjecucion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /informes/{informeId}/pdf:
+    get:
+      tags: [Informes]
+      summary: Descargar el PDF inmutable del informe
+      operationId: descargarInformePdf
+      x-permisos: [informes:read]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      responses:
+        '200':
+          description: PDF del informe
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /consultas-normativas:
+    post:
+      tags: [Normativa]
+      summary: Responder una consulta normativa con RAG y citas verificables
+      operationId: consultarNormativa
+      x-permisos: [normativa:read]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultaNormativaCreate'
+      responses:
+        '200':
+          description: >-
+            Respuesta Fundamentada con al menos una Cita, o SinFundamento si
+            ningún Fragmento supera 0,75 (INV-NOR-01)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaNormativa'
+              examples:
+                fundamentada:
+                  value:
+                    id: 5a1b2c3d-0000-0000-0000-000000000001
+                    organizacionId: 1a2b3c4d-0000-0000-0000-000000000001
+                    pregunta: ¿Qué gastos admite el RTE?
+                    respuesta: El RTE admite gastos relacionados con la actividad meritoria.
+                    estadoRespuesta: Fundamentada
+                    umbralRelevancia: 0.75
+                    mejorPuntaje: 0.9
+                    modelo: gemini-2.5-flash
+                    citas:
+                      - id: 6b2c3d4e-0000-0000-0000-000000000001
+                        documentoFuenteId: 7c3d4e5f-0000-0000-0000-000000000001
+                        tituloDocumento: Estatuto Tributario
+                        versionDocumento: 1
+                        articulo: Artículo 356-2
+                        seccion: null
+                        fragmentoTexto: Texto del fragmento citado.
+                        puntaje: 0.9
+                    createdAt: '2026-12-06T10:00:00Z'
+                sinFundamento:
+                  value:
+                    id: 5a1b2c3d-0000-0000-0000-000000000002
+                    organizacionId: 1a2b3c4d-0000-0000-0000-000000000001
+                    pregunta: ¿Puedo deducir una multa?
+                    respuesta: Sin fundamento en el corpus normativo disponible.
+                    estadoRespuesta: SinFundamento
+                    umbralRelevancia: 0.75
+                    mejorPuntaje: 0.6
+                    modelo: gemini-2.5-flash
+                    citas: []
+                    createdAt: '2026-12-06T10:01:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /consultas-normativas/{consultaId}:
+    get:
+      tags: [Normativa]
+      summary: Consultar una consulta normativa y sus citas
+      operationId: obtenerConsultaNormativa
+      x-permisos: [normativa:read]
+      parameters:
+        - $ref: '#/components/parameters/ConsultaId'
+      responses:
+        '200':
+          description: Consulta normativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaNormativa'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /auditoria:
+    get:
+      tags: [Auditoria]
+      summary: Consultar la bitácora de solo anexado
+      description: >-
+        La bitácora no admite PUT, PATCH ni DELETE; un intento devuelve 405 y
+        el registro permanece intacto (INV-AUD-01).
+      operationId: consultarAuditoria
+      x-permisos: [auditoria:read]
+      parameters:
+        - name: entidad
+          in: query
+          schema:
+            type: string
+            maxLength: 50
+        - name: entidadId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: accion
+          in: query
+          schema:
+            type: string
+            maxLength: 50
+        - name: actorTipo
+          in: query
+          schema:
+            type: string
+            enum: [Humano, Agente, Sistema]
+        - name: desde
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: hasta
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de registros de auditoría
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistroAuditoriaPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /auditoria/{registroId}:
+    get:
+      tags: [Auditoria]
+      summary: Consultar un registro de auditoría
+      operationId: obtenerRegistroAuditoria
+      x-permisos: [auditoria:read]
+      parameters:
+        - $ref: '#/components/parameters/RegistroId'
+      responses:
+        '200':
+          description: Registro de auditoría
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistroAuditoria'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        JWT con claims sub, org, rol y scope. Scopes: `fondos:read`,
+        `fondos:write`, `gastos:propose`, `gastos:write`, `gastos:read`,
+        `informes:read`, `informes:generate`, `normativa:read` y
+        `auditoria:read`. `gastos:write` es exclusivo de humanos; el agente
+        solo recibe `gastos:propose`.
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+      description: >-
+        Clave de idempotencia por organización. Una repetición con el mismo
+        cuerpo devuelve la respuesta original; con otro cuerpo devuelve 409.
+    DonanteId:
+      name: donanteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ConvenioId:
+      name: convenioId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RubroId:
+      name: rubroId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    GastoId:
+      name: gastoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InformeId:
+      name: informeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ConsultaId:
+      name: consultaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RegistroId:
+      name: registroId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthorized:
+      description: Token ausente, expirado o inválido
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: El rol o scope no permite la operación
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Recurso inexistente o de otra organización
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: Dependencia no disponible
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+        - codigo
+        - request_id
+        - trace_id
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 100
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+        codigo:
+          type: string
+          enum:
+            - SOBRE_EJECUCION
+            - FUERA_DE_VIGENCIA
+            - LIMITE_ADMINISTRATIVO
+            - SOPORTE_INVALIDO
+            - GASTO_CONFIRMADO_INMUTABLE
+            - SOLICITUD_INVALIDA
+            - RECURSO_DUPLICADO
+            - NO_ENCONTRADO
+            - NO_AUTENTICADO
+            - SIN_PERMISO
+            - CONFLICTO_CONCURRENCIA
+            - LLM_NO_DISPONIBLE
+        request_id:
+          type: string
+        trace_id:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    Dinero:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,11})\.[0-9]{2}$'
+      example: '500000.00'
+      description: Monto COP no negativo con exactamente 2 decimales.
+    NIT:
+      type: string
+      pattern: '^([0-9]{9}-?[0-9]|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9])$'
+      example: '900.123.456-6'
+      description: >-
+        NIT colombiano de 9 dígitos más dígito de verificación módulo 11. Se
+        normaliza a 10 dígitos antes de persistir.
+    DonanteCreate:
+      type: object
+      required: [nit, razonSocial, tipoDonante]
+      properties:
+        nit:
+          $ref: '#/components/schemas/NIT'
+        razonSocial:
+          type: string
+          minLength: 1
+          maxLength: 200
+        tipoDonante:
+          type: string
+          minLength: 1
+          maxLength: 50
+    Donante:
+      type: object
+      required:
+        - id
+        - organizacionId
+        - nit
+        - razonSocial
+        - tipoDonante
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizacionId:
+          type: string
+          format: uuid
+        nit:
+          type: string
+          pattern: '^[0-9]{10}$'
+        razonSocial:
+          type: string
+        tipoDonante:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    DonantePage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Donante'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    RubroCreate:
+      type: object
+      required: [codigo, nombre, tope]
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 30
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 200
+        tope:
+          $ref: '#/components/schemas/Dinero'
+    Rubro:
+      type: object
+      required: [id, codigo, nombre, tope, ejecutado, saldoDisponible]
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tope:
+          $ref: '#/components/schemas/Dinero'
+        ejecutado:
+          $ref: '#/components/schemas/Dinero'
+        saldoDisponible:
+          $ref: '#/components/schemas/Dinero'
+    ConvenioCreate:
+      type: object
+      required:
+        - donanteId
+        - nombre
+        - monto
+        - vigenciaInicio
+        - vigenciaFin
+        - rubros
+      properties:
+        donanteId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 200
+        monto:
+          $ref: '#/components/schemas/Dinero'
+        vigenciaInicio:
+          type: string
+          format: date
+        vigenciaFin:
+          type: string
+          format: date
+        porcentajeAdministrativo:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.1
+          description: 0.10 por defecto (INV-CON-04).
+        rubros:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RubroCreate'
+    Convenio:
+      type: object
+      required:
+        - id
+        - organizacionId
+        - donanteId
+        - nombre
+        - monto
+        - vigenciaInicio
+        - vigenciaFin
+        - porcentajeAdministrativo
+        - ejecutadoAdministrativo
+        - limiteAdministrativo
+        - rubros
+        - version
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizacionId:
+          type: string
+          format: uuid
+        donanteId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        monto:
+          $ref: '#/components/schemas/Dinero'
+        vigenciaInicio:
+          type: string
+          format: date
+        vigenciaFin:
+          type: string
+          format: date
+        porcentajeAdministrativo:
+          type: number
+        ejecutadoAdministrativo:
+          $ref: '#/components/schemas/Dinero'
+        limiteAdministrativo:
+          $ref: '#/components/schemas/Dinero'
+        rubros:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rubro'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    ConvenioPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Convenio'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    SaldoRubro:
+      type: object
+      required:
+        - convenioId
+        - rubroId
+        - codigo
+        - nombre
+        - tope
+        - ejecutado
+        - saldoDisponible
+        - ejecutadoAdministrativo
+        - limiteAdministrativo
+        - vigenciaInicio
+        - vigenciaFin
+        - version
+      properties:
+        convenioId:
+          type: string
+          format: uuid
+        rubroId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tope:
+          $ref: '#/components/schemas/Dinero'
+        ejecutado:
+          $ref: '#/components/schemas/Dinero'
+        saldoDisponible:
+          $ref: '#/components/schemas/Dinero'
+        ejecutadoAdministrativo:
+          $ref: '#/components/schemas/Dinero'
+        limiteAdministrativo:
+          $ref: '#/components/schemas/Dinero'
+        vigenciaInicio:
+          type: string
+          format: date
+        vigenciaFin:
+          type: string
+          format: date
+        version:
+          type: integer
+    SoporteMeta:
+      type: object
+      required:
+        - id
+        - nombreArchivo
+        - contentType
+        - tamanoBytes
+        - hashSha256
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombreArchivo:
+          type: string
+        contentType:
+          type: string
+          enum: [application/pdf, image/jpeg, image/png]
+        tamanoBytes:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+        hashSha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        createdAt:
+          type: string
+          format: date-time
+    CampoExtraido:
+      type: object
+      required: [campo, valor, confianza]
+      properties:
+        campo:
+          type: string
+          enum: [proveedor, nit, fecha, valor, items]
+        valor:
+          oneOf:
+            - type: string
+            - type: number
+            - type: array
+              items: {}
+            - type: object
+        confianza:
+          type: number
+          minimum: 0
+          maximum: 1
+    PropuestaExtraccion:
+      type: object
+      required:
+        - id
+        - gastoId
+        - modelo
+        - versionPrompt
+        - campos
+        - emitidaAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        gastoId:
+          type: string
+          format: uuid
+        modelo:
+          type: string
+        versionPrompt:
+          type: string
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampoExtraido'
+        convenioPropuestoId:
+          type: [string, 'null']
+          format: uuid
+        rubroPropuestoId:
+          type: [string, 'null']
+          format: uuid
+        saldoResultante:
+          oneOf:
+            - $ref: '#/components/schemas/Dinero'
+            - type: 'null'
+        emitidaAt:
+          type: string
+          format: date-time
+    Gasto:
+      type: object
+      required:
+        - id
+        - organizacionId
+        - convenioId
+        - valor
+        - fechaSoporte
+        - proveedorNombre
+        - proveedorNit
+        - esAdministrativo
+        - estado
+        - createdAt
+        - soporte
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizacionId:
+          type: string
+          format: uuid
+        convenioId:
+          type: string
+          format: uuid
+        rubroId:
+          type: [string, 'null']
+          format: uuid
+        propuestaId:
+          type: [string, 'null']
+          format: uuid
+        valor:
+          $ref: '#/components/schemas/Dinero'
+        fechaSoporte:
+          type: string
+          format: date
+        proveedorNombre:
+          type: string
+        proveedorNit:
+          type: string
+          pattern: '^[0-9]{10}$'
+        esAdministrativo:
+          type: boolean
+        estado:
+          type: string
+          enum: [Propuesto, Confirmado, Anulado]
+        motivoAnulacion:
+          type: [string, 'null']
+        confirmadoAt:
+          type: [string, 'null']
+          format: date-time
+        confirmadoPor:
+          type: [string, 'null']
+          format: uuid
+        anuladoAt:
+          type: [string, 'null']
+          format: date-time
+        anuladoPor:
+          type: [string, 'null']
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        soporte:
+          $ref: '#/components/schemas/SoporteMeta'
+        propuesta:
+          oneOf:
+            - $ref: '#/components/schemas/PropuestaExtraccion'
+            - type: 'null'
+    GastoPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gasto'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    ConfirmacionCreate:
+      type: object
+      required: [rubroId]
+      properties:
+        convenioId:
+          type: string
+          format: uuid
+          description: Opcional; permite corregir el convenio propuesto.
+        rubroId:
+          type: string
+          format: uuid
+          description: Rubro definitivo aceptado o corregido por el humano.
+        valor:
+          $ref: '#/components/schemas/Dinero'
+        fechaSoporte:
+          type: string
+          format: date
+        proveedorNombre:
+          type: string
+          maxLength: 200
+        proveedorNit:
+          $ref: '#/components/schemas/NIT'
+        esAdministrativo:
+          type: boolean
+    GastoConfirmado:
+      type: object
+      required:
+        - gastoId
+        - estado
+        - convenioId
+        - rubroId
+        - valor
+        - fechaSoporte
+        - saldoRubro
+        - confirmadoAt
+        - confirmadoPor
+        - registroAuditoriaId
+      properties:
+        gastoId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          const: Confirmado
+        convenioId:
+          type: string
+          format: uuid
+        rubroId:
+          type: string
+          format: uuid
+        valor:
+          $ref: '#/components/schemas/Dinero'
+        fechaSoporte:
+          type: string
+          format: date
+        saldoRubro:
+          $ref: '#/components/schemas/SaldoRubro'
+        confirmadoAt:
+          type: string
+          format: date-time
+        confirmadoPor:
+          type: string
+          format: uuid
+        registroAuditoriaId:
+          type: string
+          format: uuid
+    AnulacionCreate:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 500
+    GastoAnulado:
+      type: object
+      required:
+        - gastoId
+        - estado
+        - motivoAnulacion
+        - anuladoAt
+        - anuladoPor
+        - saldoRubro
+        - registroAuditoriaId
+      properties:
+        gastoId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          const: Anulado
+        motivoAnulacion:
+          type: string
+        anuladoAt:
+          type: string
+          format: date-time
+        anuladoPor:
+          type: string
+          format: uuid
+        saldoRubro:
+          $ref: '#/components/schemas/SaldoRubro'
+        registroAuditoriaId:
+          type: string
+          format: uuid
+    ExtraccionAceptada:
+      type: object
+      required: [gastoId, estadoExtraccion, mensaje]
+      properties:
+        gastoId:
+          type: string
+          format: uuid
+        estadoExtraccion:
+          type: string
+          enum: [EnProceso, Emitida, NoDisponible]
+        mensaje:
+          type: string
+        propuesta:
+          oneOf:
+            - $ref: '#/components/schemas/PropuestaExtraccion'
+            - type: 'null'
+    InformeCreate:
+      type: object
+      required: [convenioId, fechaCorte]
+      properties:
+        convenioId:
+          type: string
+          format: uuid
+        fechaCorte:
+          type: string
+          format: date
+    LineaInforme:
+      type: object
+      required:
+        - id
+        - gastoId
+        - rubroId
+        - fechaSoporte
+        - valor
+        - proveedorNombre
+        - proveedorNit
+        - soporteId
+        - soporteNombreArchivo
+        - soporteHashSha256
+      properties:
+        id:
+          type: string
+          format: uuid
+        gastoId:
+          type: string
+          format: uuid
+        rubroId:
+          type: string
+          format: uuid
+        fechaSoporte:
+          type: string
+          format: date
+        valor:
+          $ref: '#/components/schemas/Dinero'
+        proveedorNombre:
+          type: string
+        proveedorNit:
+          type: string
+          pattern: '^[0-9]{10}$'
+        soporteId:
+          type: string
+          format: uuid
+        soporteNombreArchivo:
+          type: string
+        soporteHashSha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+    SaldoInforme:
+      type: object
+      required:
+        - convenioId
+        - rubroId
+        - codigo
+        - nombre
+        - tope
+        - ejecutadoHastaCorte
+        - saldoDisponible
+      properties:
+        convenioId:
+          type: string
+          format: uuid
+        rubroId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tope:
+          $ref: '#/components/schemas/Dinero'
+        ejecutadoHastaCorte:
+          $ref: '#/components/schemas/Dinero'
+        saldoDisponible:
+          $ref: '#/components/schemas/Dinero'
+    InformeEjecucion:
+      type: object
+      required:
+        - id
+        - organizacionId
+        - convenioId
+        - fechaCorte
+        - total
+        - estado
+        - hashPdf
+        - emitidoAt
+        - lineas
+        - saldos
+        - pdfUrl
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizacionId:
+          type: string
+          format: uuid
+        convenioId:
+          type: string
+          format: uuid
+        fechaCorte:
+          type: string
+          format: date
+        total:
+          $ref: '#/components/schemas/Dinero'
+        estado:
+          type: string
+          const: Emitido
+        hashPdf:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        emitidoAt:
+          type: string
+          format: date-time
+        lineas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineaInforme'
+        saldos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaldoInforme'
+        pdfUrl:
+          type: string
+          format: uri
+    InformePage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InformeEjecucion'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    ConsultaNormativaCreate:
+      type: object
+      required: [pregunta]
+      properties:
+        pregunta:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    Cita:
+      type: object
+      required:
+        - id
+        - documentoFuenteId
+        - tituloDocumento
+        - versionDocumento
+        - fragmentoTexto
+        - puntaje
+      properties:
+        id:
+          type: string
+          format: uuid
+        documentoFuenteId:
+          type: string
+          format: uuid
+        tituloDocumento:
+          type: string
+        versionDocumento:
+          type: integer
+          minimum: 1
+        articulo:
+          type: [string, 'null']
+        seccion:
+          type: [string, 'null']
+        fragmentoTexto:
+          type: string
+        puntaje:
+          type: number
+          exclusiveMinimum: 0.75
+          maximum: 1
+    ConsultaNormativa:
+      type: object
+      required:
+        - id
+        - organizacionId
+        - pregunta
+        - estadoRespuesta
+        - umbralRelevancia
+        - modelo
+        - citas
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizacionId:
+          type: string
+          format: uuid
+        pregunta:
+          type: string
+        respuesta:
+          type: [string, 'null']
+        estadoRespuesta:
+          type: string
+          enum: [Fundamentada, SinFundamento]
+        umbralRelevancia:
+          type: number
+          const: 0.75
+        mejorPuntaje:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        modelo:
+          type: string
+        citas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cita'
+        createdAt:
+          type: string
+          format: date-time
+    RegistroAuditoria:
+      type: object
+      required:
+        - id
+        - organizacionId
+        - actorTipo
+        - accion
+        - entidad
+        - entidadId
+        - cambios
+        - requestId
+        - traceId
+        - ocurridoAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizacionId:
+          type: string
+          format: uuid
+        usuarioId:
+          type: [string, 'null']
+          format: uuid
+        actorTipo:
+          type: string
+          enum: [Humano, Agente, Sistema]
+        accion:
+          type: string
+        entidad:
+          type: string
+        entidadId:
+          type: string
+          format: uuid
+        cambios:
+          type: object
+          additionalProperties: true
+        requestId:
+          type: string
+        traceId:
+          type: string
+        ocurridoAt:
+          type: string
+          format: date-time
+    RegistroAuditoriaPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistroAuditoria'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
