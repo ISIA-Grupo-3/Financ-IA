@@ -112,3 +112,15 @@ class DependenciaNoDisponibleError(FinanciaError):
     codigo = CodigoError.DEPENDENCIA_NO_DISPONIBLE
     status_code = 503
     title = "Dependencia no disponible"
+
+
+class LlmNoDisponibleError(FinanciaError):
+    codigo = CodigoError.LLM_NO_DISPONIBLE
+    status_code = 503
+    title = "Servicio de extracción no disponible"
+
+    def __init__(self, detail: str | None = None) -> None:
+        super().__init__(
+            detail
+            or "El proveedor LLM no respondió; registre el gasto manualmente."
+        )

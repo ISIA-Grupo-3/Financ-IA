@@ -15,6 +15,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src ./src
 COPY scripts ./scripts
+COPY prompts ./prompts
+
+RUN mkdir -p /app/.cache/llm /app/evidence/e2 \
+    && chown -R financia:financia /app/.cache /app/evidence
 
 USER financia
 

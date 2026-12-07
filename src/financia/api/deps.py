@@ -17,6 +17,7 @@ from uuid import UUID
 from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from financia.contexts.asistencia_ia.application.ports import LLMProvider
 from financia.contexts.identidad_auditoria.domain.registro_auditoria import (
     ActorTipo,
 )
@@ -193,8 +194,23 @@ async def obtener_sesion(request: Request) -> AsyncIterator[AsyncSession]:
             raise
 
 
+async def obtener_llm_provider(request: Request) -> LLMProvider:
+    """Proveedor LLM del proceso, creado perezosamente con `LLM_MODE`."""
+
+    provider = getattr(request.app.state, "llm_provider", None)
+    if provider is None:
+        # Import local: la raíz de composición importa adaptadores de varios
+        # contextos y no debe ejecutarse al cargar las dependencias HTTP.
+        from financia.api.composition import crear_llm_provider
+
+        provider = crear_llm_provider(get_settings())
+        request.app.state.llm_provider = provider
+    return provider
+
+
 ActorDependencia = Annotated[Actor, Depends(obtener_actor)]
 SesionDependencia = Annotated[AsyncSession, Depends(obtener_sesion)]
+LLMDependencia = Annotated[LLMProvider, Depends(obtener_llm_provider)]
 IdempotencyKey = Annotated[
     str | None,
     Header(alias="Idempotency-Key", min_length=1, max_length=100),

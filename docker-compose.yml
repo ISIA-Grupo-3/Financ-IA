@@ -31,6 +31,10 @@ services:
       FINANCIA_SERVICE_TOKEN: ${FINANCIA_SERVICE_TOKEN}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      LLM_MODE: ${LLM_MODE:-gemini}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-12}
+      LLM_CACHE_DIR: ${LLM_CACHE_DIR:-.cache/llm}
+      LLM_EVIDENCE_PATH: ${LLM_EVIDENCE_PATH:-evidence/e2/llm-calls.jsonl}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       RAG_UMBRAL: ${RAG_UMBRAL:-0.75}
     depends_on:

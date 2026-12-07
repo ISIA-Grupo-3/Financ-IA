@@ -1,0 +1,5 @@
+# Fixtures binarios: nunca normalizar saltos de línea.
+*.pdf -text
+*.png -text
+*.jpg -text
+*.jpeg -text

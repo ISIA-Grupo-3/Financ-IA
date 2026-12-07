@@ -21,6 +21,9 @@ from financia.api.schemas.gastos import (
     PropuestaExtraccionOut,
     SoporteMetaOut,
 )
+from financia.contexts.asistencia_ia.domain.campo_extraido import (
+    UMBRAL_REVISION,
+)
 from financia.contexts.asistencia_ia.infrastructure.models import (
     PropuestaCampoModel,
     PropuestaExtraccionModel,
@@ -155,6 +158,7 @@ async def _propuesta(
                 campo=campo.campo,
                 valor=campo.valor,
                 confianza=float(campo.confianza),
+                requiereRevision=campo.confianza < UMBRAL_REVISION,
             )
             for campo in campos
         ],

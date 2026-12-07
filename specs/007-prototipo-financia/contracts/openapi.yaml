@@ -456,6 +456,89 @@ paths:
                     codigo: SOPORTE_INVALIDO
                     request_id: 7f3c2b1a
                     trace_id: 4d2e1f0a
+  /soportes:
+    post:
+      tags: [Gastos]
+      summary: >-
+        Cargar un soporte PDF/JPG/PNG de hasta 10 MB y crear el Gasto Propuesto
+      operationId: cargarSoporte
+      x-permisos: [gastos:propose]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - soporte
+                - convenioId
+                - valor
+                - fechaSoporte
+                - proveedorNombre
+                - proveedorNit
+              properties:
+                soporte:
+                  type: string
+                  format: binary
+                  description: PDF, JPG o PNG de hasta 10.485.760 bytes.
+                convenioId:
+                  type: string
+                  format: uuid
+                rubroId:
+                  type: string
+                  format: uuid
+                  description: Imputación sugerida; puede corregirse al confirmar.
+                valor:
+                  $ref: '#/components/schemas/Dinero'
+                fechaSoporte:
+                  type: string
+                  format: date
+                proveedorNombre:
+                  type: string
+                  maxLength: 200
+                proveedorNit:
+                  $ref: '#/components/schemas/NIT'
+                esAdministrativo:
+                  type: boolean
+                  default: false
+      responses:
+        '201':
+          description: Gasto Propuesto creado con su Soporte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gasto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Clave de idempotencia repetida con cuerpo distinto
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Soporte inválido por tamaño o formato
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                soporteInvalido:
+                  value:
+                    type: https://financia.example/problems/soporte-invalido
+                    title: Soporte inválido
+                    status: 422
+                    detail: El soporte debe ser PDF, JPG o PNG y no superar 10 MB.
+                    instance: /api/v1/soportes
+                    codigo: SOPORTE_INVALIDO
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
   /gastos/{gastoId}:
     get:
       tags: [Gastos]
@@ -520,6 +603,60 @@ paths:
                     status: 503
                     detail: El proveedor LLM no respondió; registre el gasto manualmente.
                     instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/extraccion
+                    codigo: LLM_NO_DISPONIBLE
+                    request_id: 7f3c2b1a
+                    trace_id: 4d2e1f0a
+  /gastos/{gastoId}/propuesta:
+    post:
+      tags: [Gastos]
+      summary: Extraer el Soporte y proponer Convenio y Rubro sin confirmar
+      operationId: proponerImputacion
+      x-permisos: [gastos:propose]
+      parameters:
+        - $ref: '#/components/parameters/GastoId'
+      responses:
+        '200':
+          description: >-
+            Propuesta de extracción e imputación emitida; el Gasto sigue
+            Propuesto y el Saldo disponible no cambia (RF-04, RF-05).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaExtraccion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: El Gasto no está en estado Propuesto
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: El Gasto no tiene Soporte válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: >-
+            Proveedor LLM no disponible tras reintentos o con circuito abierto;
+            el Gasto sigue Propuesto y se habilita el registro manual (NFR-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                llmNoDisponible:
+                  value:
+                    type: https://financia.example/problems/llm-no-disponible
+                    title: Servicio de extracción no disponible
+                    status: 503
+                    detail: El proveedor LLM no respondió; registre el gasto manualmente.
+                    instance: /api/v1/gastos/3f1c2d4e-0000-0000-0000-000000000001/propuesta
                     codigo: LLM_NO_DISPONIBLE
                     request_id: 7f3c2b1a
                     trace_id: 4d2e1f0a
@@ -1355,7 +1492,7 @@ components:
           format: date-time
     CampoExtraido:
       type: object
-      required: [campo, valor, confianza]
+      required: [campo, valor, confianza, requiereRevision]
       properties:
         campo:
           type: string
@@ -1371,6 +1508,11 @@ components:
           type: number
           minimum: 0
           maximum: 1
+        requiereRevision:
+          type: boolean
+          description: >-
+            Verdadero si la confianza es menor a 0,80; el humano debe revisar
+            el campo antes de confirmar (escenario RF-04 de asistencia_ia).
     PropuestaExtraccion:
       type: object
       required:
@@ -1398,13 +1540,22 @@ components:
         convenioPropuestoId:
           type: [string, 'null']
           format: uuid
+        convenioNombre:
+          type: [string, 'null']
         rubroPropuestoId:
           type: [string, 'null']
           format: uuid
+        rubroCodigo:
+          type: [string, 'null']
+        rubroNombre:
+          type: [string, 'null']
         saldoResultante:
           oneOf:
             - $ref: '#/components/schemas/Dinero'
             - type: 'null'
+        desdeCache:
+          type: boolean
+          default: false
         emitidaAt:
           type: string
           format: date-time

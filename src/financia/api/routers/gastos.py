@@ -28,12 +28,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from financia.api.composition import (
+    AsistenciaConvenioAdapter,
+    AsistenciaGastoAdapter,
     ConvenioEjecucionAdapter,
     ConvenioResolverAdapter,
 )
 from financia.api.deps import (
     Actor,
     IdempotencyKey,
+    LLMDependencia,
     SesionDependencia,
     requiere_scope,
 )
@@ -41,17 +44,28 @@ from financia.api.schemas.common import RESPUESTAS_ERROR
 from financia.api.schemas.convenios import SaldoRubroOut
 from financia.api.schemas.gastos import (
     AnulacionCreate,
+    CampoExtraidoOut,
     ConfirmacionCreate,
     EstadoGastoFiltro,
     GastoAnuladoOut,
     GastoConfirmadoOut,
     GastoOut,
     GastoPage,
+    PropuestaExtraccionOut,
 )
 from financia.api.serializers import gasto_out
+from financia.contexts.asistencia_ia.application.extraer_soporte import (
+    ExtraerSoporte,
+)
+from financia.contexts.asistencia_ia.application.proponer_imputacion import (
+    ProponerImputacion,
+)
 from financia.contexts.asistencia_ia.infrastructure.models import (
     PropuestaCampoModel,
     PropuestaExtraccionModel,
+)
+from financia.contexts.asistencia_ia.infrastructure.repositories import (
+    PropuestaSqlAlchemyRepository,
 )
 from financia.contexts.ejecucion_gastos.application.anular_gasto import (
     AnularGasto,
@@ -256,27 +270,24 @@ async def listar_gastos(
     )
 
 
-@router.post(
-    "",
-    response_model=GastoOut,
-    status_code=status.HTTP_201_CREATED,
-    summary="Cargar soporte y crear un gasto en estado Propuesto",
-    responses=RESPUESTAS_ERROR,
-)
-async def registrar_gasto(
+async def registrar_gasto_desde_soporte(
+    *,
     request: Request,
-    session: SesionDependencia,
-    actor: Annotated[Actor, Depends(requiere_scope("gastos:propose"))],
-    soporte: Annotated[UploadFile, File()],
-    convenioId: Annotated[UUID, Form()],
-    valor: Annotated[Decimal, Form(ge=0)],
-    fechaSoporte: Annotated[date, Form()],
-    proveedorNombre: Annotated[str, Form(max_length=200)],
-    proveedorNit: Annotated[str, Form()],
-    rubroId: Annotated[UUID | None, Form()] = None,
-    esAdministrativo: Annotated[bool, Form()] = False,
-    idempotency_key: IdempotencyKey = None,
-) -> GastoOut:
+    session: AsyncSession,
+    actor: Actor,
+    soporte: UploadFile,
+    convenio_id: UUID,
+    valor: Decimal,
+    fecha_soporte: date,
+    proveedor_nombre: str,
+    proveedor_nit: str,
+    rubro_id: UUID | None,
+    es_administrativo: bool,
+    idempotency_key: str | None,
+    accion: str = "registrar_gasto",
+) -> GastoOut | JSONResponse:
+    """Crea el Gasto Propuesto y su Soporte; reutilizado por /gastos y /soportes."""
+
     contenido = await soporte.read(TAMANO_MAXIMO_SOPORTE + 1)
     if not contenido or len(contenido) > TAMANO_MAXIMO_SOPORTE:
         raise SoporteInvalidoError(
@@ -284,13 +295,13 @@ async def registrar_gasto(
         )
     request_hash = hash_solicitud(
         {
-            "convenioId": str(convenioId),
-            "rubroId": str(rubroId) if rubroId else None,
+            "convenioId": str(convenio_id),
+            "rubroId": str(rubro_id) if rubro_id else None,
             "valor": str(valor),
-            "fechaSoporte": fechaSoporte.isoformat(),
-            "proveedorNombre": proveedorNombre,
-            "proveedorNit": proveedorNit,
-            "esAdministrativo": esAdministrativo,
+            "fechaSoporte": fecha_soporte.isoformat(),
+            "proveedorNombre": proveedor_nombre,
+            "proveedorNit": proveedor_nit,
+            "esAdministrativo": es_administrativo,
             "soporte": hashlib.sha256(contenido).hexdigest(),
         }
     )
@@ -316,13 +327,13 @@ async def registrar_gasto(
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
         usuario_id=actor.usuario_id,
-        convenio_id=convenioId,
-        rubro_id=rubroId,
+        convenio_id=convenio_id,
+        rubro_id=rubro_id,
         valor=valor,
-        fecha_soporte=fechaSoporte,
-        proveedor_nombre=proveedorNombre,
-        proveedor_nit=proveedorNit,
-        es_administrativo=esAdministrativo,
+        fecha_soporte=fecha_soporte,
+        proveedor_nombre=proveedor_nombre,
+        proveedor_nit=proveedor_nit,
+        es_administrativo=es_administrativo,
         nombre_archivo=(soporte.filename or "soporte")[:255],
         content_type=soporte.content_type,
         contenido=contenido,
@@ -338,7 +349,7 @@ async def registrar_gasto(
         body=salida.model_dump(mode="json"),
     )
     request.state.auditoria_resumen = {
-        "accion": "registrar_gasto",
+        "accion": accion,
         "entidad": "Gasto",
         "entidad_id": gasto.id,
         "cambios": {
@@ -351,6 +362,43 @@ async def registrar_gasto(
         },
     }
     return salida
+
+
+@router.post(
+    "",
+    response_model=GastoOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Cargar soporte y crear un gasto en estado Propuesto",
+    responses=RESPUESTAS_ERROR,
+)
+async def registrar_gasto(
+    request: Request,
+    session: SesionDependencia,
+    actor: Annotated[Actor, Depends(requiere_scope("gastos:propose"))],
+    soporte: Annotated[UploadFile, File()],
+    convenioId: Annotated[UUID, Form()],
+    valor: Annotated[Decimal, Form(ge=0)],
+    fechaSoporte: Annotated[date, Form()],
+    proveedorNombre: Annotated[str, Form(max_length=200)],
+    proveedorNit: Annotated[str, Form()],
+    rubroId: Annotated[UUID | None, Form()] = None,
+    esAdministrativo: Annotated[bool, Form()] = False,
+    idempotency_key: IdempotencyKey = None,
+) -> GastoOut | JSONResponse:
+    return await registrar_gasto_desde_soporte(
+        request=request,
+        session=session,
+        actor=actor,
+        soporte=soporte,
+        convenio_id=convenioId,
+        valor=valor,
+        fecha_soporte=fechaSoporte,
+        proveedor_nombre=proveedorNombre,
+        proveedor_nit=proveedorNit,
+        rubro_id=rubroId,
+        es_administrativo=esAdministrativo,
+        idempotency_key=idempotency_key,
+    )
 
 
 @router.get(
@@ -370,6 +418,88 @@ async def obtener_gasto(
     if gasto is None:
         raise NoEncontradoError("No existe el Gasto solicitado.")
     return await gasto_out(session, gasto)
+
+
+@router.post(
+    "/{gastoId}/propuesta",
+    response_model=PropuestaExtraccionOut,
+    summary="Extraer el soporte y proponer convenio y rubro sin confirmar",
+    responses=RESPUESTAS_ERROR,
+)
+async def proponer_imputacion(
+    gastoId: UUID,
+    request: Request,
+    session: SesionDependencia,
+    actor: Annotated[Actor, Depends(requiere_scope("gastos:propose"))],
+    proveedor_llm: LLMDependencia,
+) -> PropuestaExtraccionOut:
+    resultado = await ProponerImputacion(
+        extraer=ExtraerSoporte(proveedor_llm),
+        gastos=AsistenciaGastoAdapter(session),
+        convenios=AsistenciaConvenioAdapter(session),
+        propuestas=PropuestaSqlAlchemyRepository(session),
+    ).ejecutar(
+        organizacion_id=actor.organizacion_id,
+        gasto_id=gastoId,
+    )
+    salida = PropuestaExtraccionOut(
+        id=resultado.propuesta_id,
+        gastoId=resultado.gasto_id,
+        modelo=resultado.modelo,
+        versionPrompt=resultado.version_prompt,
+        campos=[
+            CampoExtraidoOut(
+                campo=campo.campo,
+                valor=campo.valor,
+                confianza=float(campo.confianza.valor),
+                requiereRevision=campo.requiere_revision,
+            )
+            for campo in resultado.campos
+        ],
+        convenioPropuestoId=resultado.convenio_id,
+        convenioNombre=resultado.convenio_nombre,
+        rubroPropuestoId=resultado.rubro_id,
+        rubroCodigo=resultado.rubro_codigo,
+        rubroNombre=resultado.rubro_nombre,
+        saldoResultante=(
+            f"{resultado.saldo_resultante:.2f}"
+            if resultado.saldo_resultante is not None
+            else None
+        ),
+        desdeCache=resultado.desde_cache,
+        emitidaAt=resultado.emitida_at,
+    )
+    request.state.auditoria_resumen = {
+        "accion": "proponer_imputacion",
+        "entidad": "PropuestaExtraccion",
+        "entidad_id": resultado.propuesta_id,
+        "cambios": {
+            "gastoId": str(resultado.gasto_id),
+            "modelo": resultado.modelo,
+            "versionPrompt": resultado.version_prompt,
+            "convenioPropuestoId": (
+                str(resultado.convenio_id)
+                if resultado.convenio_id is not None
+                else None
+            ),
+            "rubroPropuestoId": (
+                str(resultado.rubro_id)
+                if resultado.rubro_id is not None
+                else None
+            ),
+            "saldoResultante": (
+                f"{resultado.saldo_resultante:.2f}"
+                if resultado.saldo_resultante is not None
+                else None
+            ),
+            "confianzas": {
+                campo.campo: float(campo.confianza.valor)
+                for campo in resultado.campos
+            },
+            "efectoContable": "ninguno",
+        },
+    }
+    return salida
 
 
 @router.post(

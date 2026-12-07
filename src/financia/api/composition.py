@@ -12,15 +12,46 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from financia.contexts.asistencia_ia.application.llm_contracts import (
+    SolicitudExtraccion,
+)
+from financia.contexts.asistencia_ia.application.ports import (
+    ConvenioPropuesta,
+    GastoParaPropuesta,
+    RubroPropuesta,
+)
+from financia.contexts.asistencia_ia.infrastructure.extraction_cache import (
+    ExtractionCache,
+)
+from financia.contexts.asistencia_ia.infrastructure.gemini_provider import (
+    GeminiAdapter,
+)
+from financia.contexts.asistencia_ia.infrastructure.llm_log import LLMCallLogger
+from financia.contexts.asistencia_ia.infrastructure.prompt_loader import (
+    PromptLoader,
+)
+from financia.contexts.asistencia_ia.infrastructure.resilient_provider import (
+    ResilientProvider,
+)
+from financia.contexts.asistencia_ia.infrastructure.simulated_provider import (
+    SimulatedAdapter,
+)
 from financia.contexts.ejecucion_gastos.application.ports import (
     ConvenioEjecucion,
     ConvenioReferencia,
     RubroEjecucion,
 )
 from financia.contexts.ejecucion_gastos.domain.dinero import Dinero
+from financia.contexts.ejecucion_gastos.infrastructure.models import GastoModel
+from financia.contexts.ejecucion_gastos.infrastructure.repositories import (
+    GastoSqlAlchemyRepository,
+)
+from financia.contexts.ejecucion_gastos.infrastructure.rubro_resolver import (
+    RubroResolverSqlAlchemy,
+)
 from financia.contexts.gestion_fondos.domain.convenio import Convenio
 from financia.contexts.gestion_fondos.infrastructure.models import ConvenioModel
 from financia.contexts.gestion_fondos.infrastructure.repositories import (
@@ -30,6 +61,7 @@ from financia.shared.domain.errors import (
     ConflictoConcurrenciaError,
     NoEncontradoError,
 )
+from financia.shared.infrastructure.config import Settings
 
 _REINTENTOS_CONCURRENCIA = 4
 
@@ -142,6 +174,114 @@ class ConvenioEjecucionAdapter:
         raise ConflictoConcurrenciaError(
             "No fue posible actualizar el Convenio; reintente."
         )
+
+
+class AsistenciaGastoAdapter:
+    """Implementa `GastoPropuestaPort` sin exponer el dominio de Gastos."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+        self._gastos = GastoSqlAlchemyRepository(
+            session, RubroResolverSqlAlchemy(session)
+        )
+
+    async def obtener(
+        self, organizacion_id: UUID, gasto_id: UUID
+    ) -> GastoParaPropuesta | None:
+        gasto = await self._gastos.obtener(organizacion_id, gasto_id)
+        if gasto is None:
+            return None
+        soporte = None
+        if gasto.soporte is not None and gasto.soporte.contenido is not None:
+            soporte = SolicitudExtraccion(
+                contenido=gasto.soporte.contenido,
+                content_type=gasto.soporte.content_type,
+                nombre_archivo=gasto.soporte.nombre_archivo,
+            )
+        return GastoParaPropuesta(
+            id=gasto.id,
+            organizacion_id=gasto.organizacion_id,
+            convenio_id=gasto.convenio_id,
+            rubro_id=gasto.rubro_id,
+            valor=gasto.valor,
+            estado=gasto.estado.value,
+            propuesta_id=gasto.propuesta_id,
+            soporte=soporte,
+        )
+
+    async def vincular_propuesta(
+        self,
+        organizacion_id: UUID,
+        gasto_id: UUID,
+        propuesta_id: UUID,
+    ) -> None:
+        resultado = await self._session.execute(
+            update(GastoModel)
+            .where(
+                GastoModel.id == gasto_id,
+                GastoModel.organizacion_id == organizacion_id,
+            )
+            .values(propuesta_id=propuesta_id)
+            .execution_options(synchronize_session=False)
+        )
+        if resultado.rowcount != 1:
+            raise NoEncontradoError("No existe el Gasto solicitado.")
+
+
+class AsistenciaConvenioAdapter:
+    """Implementa `ConvenioPropuestaPort` sobre el agregado Convenio."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._convenios = ConvenioSqlAlchemyRepository(session)
+
+    async def obtener(
+        self, organizacion_id: UUID, convenio_id: UUID
+    ) -> ConvenioPropuesta | None:
+        convenio = await self._convenios.obtener(
+            organizacion_id, convenio_id
+        )
+        if convenio is None:
+            return None
+        return ConvenioPropuesta(
+            id=convenio.id,
+            nombre=convenio.nombre,
+            rubros=tuple(
+                RubroPropuesta(
+                    id=rubro.id,
+                    codigo=rubro.codigo,
+                    nombre=rubro.nombre,
+                    saldo_disponible=rubro.saldo_disponible,
+                )
+                for rubro in convenio.rubros
+            ),
+        )
+
+
+def crear_llm_provider(settings: Settings) -> ResilientProvider:
+    """Selecciona adaptador por `LLM_MODE` y envuelve la cadena NFR-06."""
+
+    logger = LLMCallLogger(settings.llm_evidence_path)
+    prompt_loader = PromptLoader()
+    if settings.llm_mode == "simulated":
+        base = SimulatedAdapter(prompt_loader=prompt_loader)
+    else:
+        base = GeminiAdapter(
+            api_key=(
+                settings.gemini_api_key.get_secret_value()
+                if settings.gemini_api_key is not None
+                else None
+            ),
+            modelo=settings.gemini_model,
+            timeout_segundos=settings.llm_timeout_seconds,
+            prompt_loader=prompt_loader,
+            logger=logger,
+        )
+    return ResilientProvider(
+        proveedor=base,
+        cache=ExtractionCache(settings.llm_cache_dir),
+        logger=logger,
+        timeout_segundos=settings.llm_timeout_seconds,
+    )
 
 
 def _snapshot(convenio: Convenio) -> ConvenioEjecucion:

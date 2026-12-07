@@ -9,6 +9,7 @@ host `db` por `localhost`. No se versiona ninguna credencial.
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 import pytest_asyncio
@@ -42,6 +43,15 @@ def _database_url_de_pruebas() -> str:
 os.environ["DATABASE_URL"] = _database_url_de_pruebas()
 os.environ.setdefault("FINANCIA_SERVICE_TOKEN", "test-service-token")
 os.environ.setdefault("GEMINI_MODEL", "gemini-2.5-flash")
+os.environ.setdefault("LLM_MODE", "simulated")
+os.environ.setdefault(
+    "LLM_CACHE_DIR",
+    str(Path(tempfile.gettempdir()) / "financia-llm-cache-tests"),
+)
+os.environ.setdefault(
+    "LLM_EVIDENCE_PATH",
+    str(Path(tempfile.gettempdir()) / "financia-llm-calls-tests.jsonl"),
+)
 os.environ.setdefault("LOG_LEVEL", "INFO")
 os.environ.setdefault("RAG_UMBRAL", "0.75")
 

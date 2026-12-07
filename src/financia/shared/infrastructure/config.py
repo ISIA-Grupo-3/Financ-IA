@@ -13,6 +13,7 @@ from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _NIVELES_LOG = {"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"}
+_MODOS_LLM = {"gemini", "simulated"}
 _UMBRAL_RAG = Decimal("0.75")
 
 
@@ -29,9 +30,27 @@ class Settings(BaseSettings):
     database_url: str = Field(..., min_length=1)
     gemini_api_key: SecretStr | None = None
     gemini_model: str = Field(default="gemini-2.5-flash", min_length=1)
+    llm_mode: str = "gemini"
+    llm_timeout_seconds: float = Field(default=12.0, gt=0)
+    llm_cache_dir: str = Field(default=".cache/llm", min_length=1)
+    llm_evidence_path: str = Field(
+        default="evidence/e2/llm-calls.jsonl", min_length=1
+    )
     financia_service_token: SecretStr
     log_level: str = "INFO"
     rag_umbral: Decimal = Field(default=_UMBRAL_RAG, ge=Decimal("0"), le=Decimal("1"))
+
+    @field_validator("llm_mode")
+    @classmethod
+    def _validar_llm_mode(cls, valor: str) -> str:
+        normalizado = valor.strip().lower()
+        if not normalizado:
+            return "gemini"
+        if normalizado not in _MODOS_LLM:
+            raise ValueError(
+                f"LLM_MODE debe ser uno de {sorted(_MODOS_LLM)}"
+            )
+        return normalizado
 
     @field_validator("database_url")
     @classmethod

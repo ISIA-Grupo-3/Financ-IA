@@ -266,6 +266,70 @@ con un verificador determinista externo y el resultado real se guarda en
 
 ---
 
+### Sesión IA — Extracción asistida con Gemini (C6)
+
+**PL-06 — Extracción multimodal, propuesta sin confirmar y resiliencia NFR-06**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA)
+- **Técnica:** contexto anclado en la fuente de verdad + puerto/adaptadores
+  (anticorrupción LLM) + TDD con adaptador simulado + verificación real de
+  resiliencia contra un proveedor 503.
+- **Prompt (resumen):**
+  > "Implementa C6: puerto `LLMProvider` en AsistenciaIA con
+  > `GeminiAdapter` (google-genai, `GEMINI_MODEL`) y `SimulatedAdapter`
+  > determinista activado por `LLM_MODE=simulated`; extracción multimodal de
+  > proveedor, NIT, fecha, valor e ítems con confianza por campo y salida
+  > Pydantic; si el JSON no valida, reintenta una vez con instrucción de
+  > corrección y registra el fallo; prompt versionado en
+  > `prompts/extract_v1.md` con hash y caché por SHA-256; timeout, 3 reintentos
+  > de 1/2/4 s, circuit breaker 5 fallos/60 s abierto 30 s y aviso en menos de
+  > 1 s; `POST /soportes` y `POST /gastos/{id}/propuesta` sin confirmar;
+  > pruebas unitarias con simulador, integración real marcada y prueba 503.
+  > Corre `pytest -q` y pega la evidencia real."
+- **Qué falló o quedó ambiguo:** (1) la misión pide `POST /soportes` y
+  `POST /gastos/{id}/propuesta`, pero el OpenAPI versionado solo definía
+  `POST /gastos` y `POST /gastos/{gastoId}/extraccion`; (2) AD-02 y el plan
+  usan `LLM_PROVIDER`, mientras la misión fija `LLM_MODE`; (3) `POST /soportes`
+  no puede crear un Soporte huérfano porque `data-model.md` exige
+  `soportes.gasto_id` no nulo; (4) el SDD no define el algoritmo para elegir
+  Rubro cuando el Gasto no lo trae; (5) no hay `GEMINI_API_KEY` ni cuota en el
+  entorno, por lo que la prueba real no podía ejecutarse.
+- **Refinamiento:** se actualizó **primero** `contracts/openapi.yaml` con las
+  dos rutas nuevas y se conservaron las rutas de C5, respetando E2-02. Se
+  adoptó `LLM_MODE` como variable de selección y se mantuvo el modo simulado
+  solo por configuración, nunca como fallback. `POST /soportes` reutiliza el
+  multipart de `POST /gastos` y crea el Gasto Propuesto con su Soporte. La
+  selección de Rubro es determinista: respeta el Rubro del Gasto; si falta,
+  toma el primero con saldo suficiente y, si ninguno alcanza, el de mayor
+  saldo sin afirmar un saldo resultante. El hash del prompt se calcula en
+  ejecución y se registra en la evidencia; la Propuesta guarda
+  `extraccion@1.0.0` en `versionPrompt`. La prueba real quedó marcada
+  `llm_real` y se omitió limpiamente por falta de clave.
+- **Verificación:** `pytest -q` → **81 passed, 1 skipped, 1 warning**;
+  `ruff check src tests scripts` → **All checks passed**; `rtm-audit --write`
+  → **0 errores**, 15 RF + 11 NFR, 42 escenarios, 100 % de cobertura;
+  `scripts/resilience/nfr06_llm.py` → esperas `[1,2,4]`, 4 llamadas iniciales,
+  quinto fallo abre el circuito, aviso **0,921 ms**; la prueba real Gemini se
+  omitió por falta de `GEMINI_API_KEY`. Evidencia completa en
+  `evidence/e2/pl-06-c6-llm.md` y `evidence/e2/llm-calls.jsonl`.
+- **Artefacto:** `prompts/extract_v1.md`,
+  `src/financia/contexts/asistencia_ia/application/{llm_contracts,llm_errors,extraer_soporte,proponer_imputacion,ports}.py`,
+  `src/financia/contexts/asistencia_ia/infrastructure/{gemini_provider,simulated_provider,resilient_provider,circuit_breaker,extraction_cache,llm_log,prompt_loader}.py`,
+  `src/financia/api/{app,composition,deps,serializers}.py`,
+  `src/financia/api/routers/{gastos,soportes}.py`,
+  `src/financia/api/schemas/gastos.py`,
+  `src/financia/shared/{domain/errors,infrastructure/config}.py`,
+  `specs/007-prototipo-financia/contracts/openapi.yaml`,
+  `scripts/resilience/nfr06_llm.py`,
+  `tests/unit/test_c6_simulated_llm.py`,
+  `tests/resilience/test_nfr06_llm.py`,
+  `tests/integration/test_c6_{soportes_propuesta,llm_real}.py`,
+  `tests/fixtures/soportes/*`,
+  `evidence/e2/{pl-06-c6-llm.md,llm-calls.jsonl}` y esta entrada.
+
+---
+
 ## 3. Plantilla de sesión
 
 Cada integrante copia esta plantilla al registrar una nueva sesión:

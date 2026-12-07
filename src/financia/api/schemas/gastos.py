@@ -51,6 +51,7 @@ class CampoExtraidoOut(BaseModel):
     campo: str
     valor: Any
     confianza: float
+    requiereRevision: bool = False
 
 
 class PropuestaExtraccionOut(BaseModel):
@@ -60,8 +61,12 @@ class PropuestaExtraccionOut(BaseModel):
     versionPrompt: str
     campos: list[CampoExtraidoOut]
     convenioPropuestoId: UUID | None = None
+    convenioNombre: str | None = None
     rubroPropuestoId: UUID | None = None
+    rubroCodigo: str | None = None
+    rubroNombre: str | None = None
     saldoResultante: DineroTexto | None = None
+    desdeCache: bool = False
     emitidaAt: datetime
 
 

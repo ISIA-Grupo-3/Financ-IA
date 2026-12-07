@@ -18,6 +18,7 @@ asyncio_mode = "auto"
 markers = [
     "rf(id): requisito funcional verificado por la prueba",
     "nfr(id): requisito no funcional verificado por la prueba",
+    "llm_real: prueba de integración real con Gemini; requiere RUN_LLM_TESTS=1 y GEMINI_API_KEY",
 ]
 
 [tool.ruff]
