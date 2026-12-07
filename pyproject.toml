@@ -2,7 +2,7 @@
 name = "financia-specs"
 version = "0.1.0"
 description = "Especificación SDD/BDD de FinancIA: scripts deterministas para RTM y auditoría"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0",
 ]
@@ -14,6 +14,7 @@ package = false
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
+asyncio_mode = "auto"
 markers = [
     "rf(id): requisito funcional verificado por la prueba",
     "nfr(id): requisito no funcional verificado por la prueba",

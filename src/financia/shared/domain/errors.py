@@ -72,6 +72,24 @@ class GastoConfirmadoInmutableError(FinanciaError):
     title = "Gasto confirmado inmutable"
 
 
+class SolicitudInvalidaError(FinanciaError):
+    codigo = CodigoError.SOLICITUD_INVALIDA
+    status_code = 422
+    title = "Solicitud inválida"
+
+
+class RecursoDuplicadoError(FinanciaError):
+    codigo = CodigoError.RECURSO_DUPLICADO
+    status_code = 409
+    title = "Recurso duplicado"
+
+
+class NoEncontradoError(FinanciaError):
+    codigo = CodigoError.NO_ENCONTRADO
+    status_code = 404
+    title = "Recurso no encontrado"
+
+
 class ConflictoConcurrenciaError(FinanciaError):
     codigo = CodigoError.CONFLICTO_CONCURRENCIA
     status_code = 409

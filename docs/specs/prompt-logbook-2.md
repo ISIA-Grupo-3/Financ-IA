@@ -19,6 +19,7 @@ con un verificador determinista externo y el resultado real se guarda en
 | PL-01 | Gobernanza E2 y especificación del prototipo 007 | Faltaban `specs/007-prototipo-financia/*` y `docs/e2/DECISIONES.md`; el borde RAG en 0,75 era ambiguo entre "por debajo" y "supera" | Se derivó el spec solo del SDD y se aplicó la fuente de verdad: INV-NOR-01 exige superar 0,75 | Constitución 1.1.0 y `specs/007-prototipo-financia/spec.md` con 15/15 RF y 11/11 NFR |
 | PL-02 | Diseño técnico 007 con spec-kit, contratos y AD-01..AD-06 | US7.2 asumía una herramienta MCP de confirmación que no está entre las 5; NFR-06 no definía el aviso con extracción asíncrona; RF-11 no definía el corte; faltaban contratos, plan, tareas y ADs; NFR-06/NFR-10 no tenían script en `scripts/` | Se resolvió `registrar_gasto(confirmar=true)` con scope humano `gastos:write` sin sexta herramienta; R-18/R-19; `SaldoInforme`; scripts de resiliencia/aislamiento; `x-permisos` por operación | 10 artefactos; 15/15 RF, 11/11 NFR, 146 tareas, OpenAPI 3.1 válido, 28/28 campos citados |
 | PL-03 | Esqueleto ejecutable C3: estructura, settings, logging JSON, Problem Details, `/health`, `/ready` y Compose | La misión pedía `/health` y `/ready`, pero el contrato, `plan.md` y `tasks.md` T020 definían `/api/v1/salud` y `/api/v1/listo`; no existía `.env`; la sonda de pgvector no estaba especificada | Se preguntó y se acordó implementar `/health` y `/ready` en la raíz, añadirlos al OpenAPI y dejar `/salud`/`listo` para T020; `.env` local ignorado y pruebas sin credenciales versionadas | 4/4 contenedores `healthy`, 3/3 pruebas, `rtm-audit` 0 errores |
+| PL-04 | Modelo de dominio DDD, persistencia async, puertos/repositorios, seed y pruebas de C4 | `registrar_ejecucion(rubro, valor)` no podía cumplir INV-CON-03 sin la fecha del Soporte; el NIT 900.123.456-6 solo valida con pesos de izquierda a derecha; `Gasto.anular` no puede mutar Convenio por ser otro agregado; `create_all` no crea esquemas | Se añadió `fecha_soporte` obligatoria y `es_administrativo`; se fijó el algoritmo del DV y se probó; la anulación emite evento y el caso de uso libera el saldo; `crear_esquema` crea los siete esquemas y pgvector | 43/43 pruebas, 19 tablas en `\dt`, seed con saldos coherentes, `ruff` limpio y `rtm-audit` 0 errores |
 
 ## 2. Sesiones
 
@@ -148,6 +149,60 @@ con un verificador determinista externo y el resultado real se guarda en
   `src/financia/**`, `src/financia_mcp/**`, `web/**`, `tests/**`, `scripts/**`,
   `infra/postgres/init.sql`, `corpus/README.md`, `skills/README.md`,
   `specs/007-prototipo-financia/contracts/openapi.yaml` y esta entrada.
+
+---
+
+### Sesión IA — modelo de dominio y persistencia (C4)
+
+**PL-04 — Modelo DDD y persistencia fiel a los seis contextos**
+
+- **Fecha:** 2026-12-07
+- **Autor:** Equipo FinancIA (sesión asistida por IA)
+- **Técnica:** contexto anclado en la fuente de verdad + DDD táctico +
+  implementación incremental + verificación real contra PostgreSQL.
+- **Prompt (resumen):**
+  > "Implementa C4: seis contextos con `domain/application/infrastructure`;
+  > objetos de valor Dinero, NIT, PeriodoVigencia, Imputacion, Confianza,
+  > EstadoGasto y EstadoRespuesta; agregados con las invariantes INV-xxx en el
+  > docstring; persistencia SQLAlchemy 2 async según `data-model.md` con
+  > `organizacion_id`, `Numeric(14,2)`, UK de NIT por organización, índice de
+  > Rubro y `version` en Convenio; repositorios como puertos y adaptadores;
+  > `scripts/seed.py` con una ESAL, dos Donantes, dos Convenios, cuatro Rubros
+  > y un Gasto Confirmado; pruebas de NIT, Dinero, topes, sobre-ejecución,
+  > vigencia, límite administrativo, anulación y conflicto de versión. Corre
+  > `pytest -q` y `psql -c '\dt'` y pega la salida real."
+- **Qué falló o quedó ambiguo:** (1) la firma pedida
+  `Convenio.registrar_ejecucion(rubro, valor)` no permite aplicar INV-CON-03,
+  que compara la fecha del Soporte con la vigencia; (2) el NIT de ejemplo
+  900.123.456-6 solo es válido si los pesos 3,7,13,17,19,23,29,37,41 se aplican
+  de izquierda a derecha; (3) `Gasto.anular` no puede descontar el Rubro porque
+  Convenio es otro agregado y otro contexto; (4) `create_all` no crea los
+  esquemas `identidad`, `fondos`, `ejecucion`, `asistencia`, `normativa`,
+  `rendicion` ni `shared`; (5) `Imputacion` guarda el código de Rubro, pero la
+  tabla `gastos` solo guarda `rubro_id`.
+- **Refinamiento:** se añadió `fecha_soporte: date` obligatoria y
+  `es_administrativo: bool` a `registrar_ejecucion`; se documentó y probó el
+  algoritmo del DV que valida el NIT de ejemplo; `Gasto.anular` emite
+  `GastoAnulado` y el caso de uso llama `Convenio.liberar_ejecucion`, con
+  prueba de saldo restituido; `crear_esquema` crea los siete esquemas y la
+  extensión `vector` antes de `create_all`; se añadió el puerto `RubroResolver`
+  y su adaptador para reconstruir la Imputación sin importar `domain` ni
+  `application` de GestionFondos. La versión de Convenio la incrementa el
+  repositorio en el `UPDATE` condicional (AD-06). No se modificaron los YAML ni
+  los `.feature`.
+- **Verificación:** `pytest -q` → **43 passed, 1 warning**; `ruff check src
+  tests scripts` → **All checks passed**; `python scripts/seed.py` → 2 Donantes,
+  2 Convenios, 4 Rubros y 1 Gasto Confirmado; `psql -c "\dt"` → **19 tablas** en
+  siete esquemas; saldos → MAT 60.000.000,00 con 1.500.000,00 ejecutado y
+  58.500.000,00 disponible, TRA 40.000.000,00 disponible; `rtm-audit --write` →
+  0 errores, 15 RF + 11 NFR, 42 escenarios y 100 % de cobertura. Evidencia
+  completa en `evidence/e2/pl-04-c4-dominio.md`.
+- **Artefacto:** `src/financia/shared/domain/{dinero,nit,ids}.py`,
+  `src/financia/shared/infrastructure/{orm,models,schema}.py`,
+  `src/financia/contexts/*/{domain,application,infrastructure}/**`,
+  `scripts/seed.py`, `tests/unit/**`, `tests/integration/**`,
+  `tests/conftest.py`, `requirements.txt`, `requirements-dev.txt`,
+  `pyproject.toml` y esta entrada.
 
 ---
 

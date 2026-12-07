@@ -11,7 +11,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import pytest_asyncio
 from dotenv import dotenv_values
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+
+from financia.shared.infrastructure.schema import (
+    crear_esquema,
+    crear_sessionmaker,
+)
 
 _RAIZ = Path(__file__).resolve().parents[1]
 
@@ -35,3 +42,25 @@ os.environ.setdefault("FINANCIA_SERVICE_TOKEN", "test-service-token")
 os.environ.setdefault("GEMINI_MODEL", "gemini-2.5-flash")
 os.environ.setdefault("LOG_LEVEL", "INFO")
 os.environ.setdefault("RAG_UMBRAL", "0.75")
+
+
+@pytest_asyncio.fixture
+async def motor() -> AsyncEngine:
+    """Motor de pruebas contra PostgreSQL real; crea el esquema si falta."""
+
+    engine = create_async_engine(
+        os.environ["DATABASE_URL"],
+        pool_pre_ping=True,
+        pool_size=2,
+        max_overflow=2,
+    )
+    await crear_esquema(engine)
+    try:
+        yield engine
+    finally:
+        await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def fabrica_sesiones(motor: AsyncEngine):
+    return crear_sessionmaker(motor)
