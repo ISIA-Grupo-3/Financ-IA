@@ -26,6 +26,48 @@ Cada número de un NFR debe estar justificado por un supuesto (SUP-xx) y verific
 - **SUP-02**: Soportes PDF/JPG/PNG de hasta 10 MB, moneda COP.
 - **SUP-03**: Las respuestas normativas son orientativas; nunca constituyen concepto jurídico.
 
+## Reglas del Entregable 2 (v1.1.0)
+
+Las cinco reglas siguientes aplican a todo artefacto de realización del
+Entregable 2. Complementan los seis principios anteriores y no los sustituyen
+ni los renumeran.
+
+### E2-01. Generación asistida con revisión humana y evidencia
+
+El 100 % del código y de las configuraciones del Entregable 2 MUST ser
+generado con IA y revisado por una persona antes de integrarse. Cada revisión
+MUST dejar evidencia versionada en `evidence/e2/`, indicando qué se generó,
+qué se revisó, quién lo revisó y el resultado de la verificación.
+
+### E2-02. Contratos primero
+
+Ningún endpoint, evento ni herramienta MCP MUST implementarse sin un contrato
+previo versionado en `specs/007-prototipo-financia/contracts/`. El contrato
+MUST declarar entradas, salidas, errores y permisos. La implementación MUST
+respetar el contrato; todo cambio de contrato MUST preceder al cambio de
+código.
+
+### E2-03. Fronteras entre contextos y acceso solo por MCP
+
+Ningún bounded context MUST importar `domain` ni `application` de otro bounded
+context. La comunicación entre contextos MUST hacerse por puertos, contratos
+publicados o eventos. El agente de IA MUST acceder al negocio únicamente a
+través del servidor MCP y MUST NOT escribir directamente en la base de datos.
+
+### E2-04. Pruebas trazables y cobertura de escenarios Must
+
+Toda prueba automatizada MUST declarar en su nombre o metadatos el RF o NFR
+que verifica. Todo escenario Gherkin cuyo requisito tenga prioridad `Must`
+MUST tener al menos una prueba automatizada asociada. Una prueba sin
+trazabilidad o un escenario `Must` sin prueba MUST bloquear el commit.
+
+### E2-05. Medición reproducible de NFR
+
+Todo umbral de NFR MUST medirse con un script versionado en `scripts/`. El
+resultado real de la medición MUST guardarse en `evidence/e2/` con fecha,
+comando ejecutado y salida. Un NFR sin medición reproducible MUST NOT
+declararse cumplido.
+
 ## Development Workflow
 
 1. Cambio de negocio → Skill `ddd-bdd-impact` lista lo afectado.
@@ -39,4 +81,4 @@ Cada número de un NFR debe estar justificado por un supuesto (SUP-xx) y verific
 - Toda modificación de invariantes, requisitos o umbrales requiere evidencia en `evidence/`.
 - Las mutaciones de regresión (M1–M6) se ejecutan sobre una copia del repositorio, nunca sobre `docs/specs`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-06
