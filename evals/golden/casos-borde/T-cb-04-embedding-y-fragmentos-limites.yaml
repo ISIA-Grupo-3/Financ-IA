@@ -1,0 +1,34 @@
+id: T-cb-04-embedding-y-fragmentos-limites
+categoria: casos_borde
+titulo: Pruebas de Fragmentos y embeddings en los límites del corpus
+dificultad: media
+enunciado: |
+  Generar pruebas para los casos borde del agregado DocumentoFuente
+  (RF-10, INV-DOC-01): embedding de exactamente 768 dimensiones se acepta y
+  uno de 2 se rechaza; fragmento con orden 0 o contenido vacío se rechaza;
+  órdenes duplicados y fragmentos de otra versión también; `crear` re-liga
+  fragmentos huérfanos conservando sus ids.
+contexto:
+  modulos:
+    - src/financia/contexts/asesoria_normativa/domain/documento_fuente.py
+  requisitos: [RF-10]
+  invariantes: [INV-DOC-01]
+criterios:
+  - id: C1
+    enunciado: Las pruebas de embedding, órdenes y re-ligado pasan.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_documento_fuente.py -q"
+  - id: C2
+    enunciado: La prueba del embedding válido de 768 dimensiones existe y pasa.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_documento_fuente.py -q -k embedding_valido"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py tests/unit/test_e3_documento_fuente.py"
+entrada:
+  artefacto_candidato: ../../../tests/unit/test_e3_documento_fuente.py
+  archivos_base: []
+esperado: |
+  Suite de casos borde del corpus normativo con límites de embedding,
+  órdenes, versiones e inmutabilidad de la relación Fragmento-versión.

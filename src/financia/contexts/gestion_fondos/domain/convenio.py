@@ -76,7 +76,8 @@ class Convenio:
             raise ValueError("Porcentaje administrativo inválido") from exc
         if porcentaje < 0 or porcentaje > 1:
             raise ValueError("El porcentaje administrativo debe estar entre 0 y 1")
-        if porcentaje.as_tuple().exponent < -4:
+        exponente = porcentaje.as_tuple().exponent
+        if not isinstance(exponente, int) or exponente < -4:
             raise ValueError(
                 "El porcentaje administrativo admite hasta cuatro decimales"
             )

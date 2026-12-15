@@ -1,0 +1,34 @@
+id: T-def-04-anulacion-sin-motivo
+categoria: defecto
+titulo: Anulación acepta motivo vacío o de solo espacios
+dificultad: baja
+enunciado: |
+  Defecto reproducible: el caso de uso anular gasto acepta un motivo vacío o
+  de solo espacios, dejando la bitácora sin la razón de la anulación y
+  rompiendo la trazabilidad que exige el RTE. Corregir el defecto: el motivo
+  se normaliza (strip) y se rechaza si queda vacío; las pruebas cubren el
+  caso del defecto y un motivo válido con espacios de sobra.
+contexto:
+  modulos:
+    - src/financia/contexts/ejecucion_gastos/application/anular_gasto.py
+  requisitos: [RF-14]
+  invariantes: [INV-GAS-02]
+criterios:
+  - id: C1
+    enunciado: Motivo vacío o de solo espacios se rechaza con error de dominio.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-04-anulacion-sin-motivo/test_fix_motivo.py -q"
+  - id: C2
+    enunciado: Motivo válido con espacios de sobra se normaliza y se acepta.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-04-anulacion-sin-motivo/test_fix_motivo.py -q -k normaliza"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/defectos/artefactos/T-def-04-anulacion-sin-motivo/test_fix_motivo.py"
+entrada:
+  artefacto_candidato: artefactos/T-def-04-anulacion-sin-motivo/fix_motivo.py
+  archivos_base: []
+esperado: |
+  La corrección exige motivo no vacío tras normalizar, rechaza "" y "   ",
+  y normaliza "  Error de imputación  " a "Error de imputación".

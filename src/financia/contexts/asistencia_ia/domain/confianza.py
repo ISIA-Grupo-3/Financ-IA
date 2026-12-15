@@ -25,7 +25,8 @@ class Confianza:
             raise ValueError("La Confianza debe ser un decimal") from exc
         if numero < 0 or numero > 1:
             raise ValueError("La Confianza debe estar entre 0 y 1")
-        if numero.as_tuple().exponent < -3:
+        exponente = numero.as_tuple().exponent
+        if not isinstance(exponente, int) or exponente < -3:
             raise ValueError("La Confianza admite como máximo tres decimales")
         object.__setattr__(
             self,

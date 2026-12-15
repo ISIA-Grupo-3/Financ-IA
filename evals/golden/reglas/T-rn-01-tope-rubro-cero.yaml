@@ -1,0 +1,36 @@
+id: T-rn-01-tope-rubro-cero
+categoria: regla_negocio
+titulo: Rechazar un Rubro con tope COP 0,00
+dificultad: baja
+enunciado: |
+  Agregar al dominio GestionFondos la regla de negocio: un Rubro cuyo tope es
+  COP 0,00 se rechaza con el error de dominio correspondiente, porque un rubro
+  sin presupuesto no tiene sentido en un Fondo restringido y rompería el cálculo
+  del Saldo disponible. La regla aplica tanto en la creación del Convenio como
+  al agregar un Rubro después.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/rubro.py
+  requisitos: [RF-02]
+  invariantes: [INV-CON-01]
+  escenarios_gherkin: [gestion_fondos.feature:22]
+criterios:
+  - id: C1
+    enunciado: Un Rubro con tope COP 0,00 se rechaza con ValueError al construirse.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-01-tope-rubro-cero/test_regla_tope_cero.py -q"
+  - id: C2
+    enunciado: Un Rubro con tope COP 0,01 se acepta (el límite es exclusivo del cero).
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-01-tope-rubro-cero/test_regla_tope_cero.py -q -k un_centavo"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/reglas/artefactos/T-rn-01-tope-rubro-cero/test_regla_tope_cero.py"
+entrada:
+  artefacto_candidato: artefactos/T-rn-01-tope-rubro-cero/regla_tope_cero.py
+  archivos_base: []
+esperado: |
+  La regla rechaza topes de COP 0,00 en la construcción del Rubro con un
+  mensaje de dominio claro, acepta COP 0,01, y trae pruebas unitarias que
+  cubren ambos lados del límite sin mocks triviales ni aserciones vacías.

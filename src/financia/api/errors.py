@@ -68,8 +68,9 @@ def problema(
 
 
 async def _manejar_financia_error(
-    request: Request, exc: FinanciaError
+    request: Request, exc: Exception
 ) -> JSONResponse:
+    assert isinstance(exc, FinanciaError)
     return problema(
         request,
         status=exc.status_code,
@@ -80,8 +81,9 @@ async def _manejar_financia_error(
 
 
 async def _manejar_http_error(
-    request: Request, exc: StarletteHTTPException
+    request: Request, exc: Exception
 ) -> JSONResponse:
+    assert isinstance(exc, StarletteHTTPException)
     status = exc.status_code
     if status == 404:
         codigo, title, detail = (
@@ -123,8 +125,9 @@ async def _manejar_http_error(
 
 
 async def _manejar_validacion(
-    request: Request, exc: RequestValidationError
+    request: Request, exc: Exception
 ) -> JSONResponse:
+    assert isinstance(exc, RequestValidationError)
     errores: list[dict[str, str]] = []
     for error in exc.errors():
         ubicacion = [

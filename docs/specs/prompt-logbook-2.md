@@ -832,7 +832,55 @@ con un verificador determinista externo y el resultado real se guarda en
   ingesta y medición, `tests/unit/test_config_llm_simulado.py`,
   `evidence/e2/pl-14-readme.md`, esta entrada y el commit.
 
-### Huecos que encontró la prueba en limpio (insumo para la sección 6)
+### Sesión IA — Entregable 3, punto 2: suite ≥ 80 %, Golden Dataset y graders (spec 008)
+
+**PL-15 — Pruebas de software y evals del proceso asistido por IA**
+
+- **Fecha:** 2026-12-15
+- **Autor:** Orquestador de agentes (OpenCode + GLM), revisión del equipo
+- **Técnica:** contexto anclado + cadena de razonamiento; flujo spec-kit
+  `specify → plan → tasks → implement` con auto-revisión en cada gate.
+- **Prompt:**
+  > "Puedes continuar con el spec 008, luego haremos 009 y 010, puedes
+  > iniciar como orquestador" (sobre el punto 2 del Entregable 3: suite de
+  > pruebas ≥ 80 %, Golden Dataset de ≥ 20 tareas y graders determinista +
+  > LLM-as-a-Judge calibrado).
+- **Qué falló o quedó ambiguo:** (1) la línea base de cobertura ya superaba
+  el 80 % (85,73 %), pero con paquetes débiles en `financia_mcp` (cli 0 %,
+  registrar_gasto 72,8 %) y dos módulos de dominio < 80 %; (2) `mypy` nunca
+  se había corrido (no estaba instalado): 19 errores de tipado al primer
+  intento, y tras re-resolver `requirements` con un fastapi más nuevo
+  aparecieron 45 (patrón `responses` de los routers); (3) el binario `ruff`
+  del venv no ejecuta en NixOS; (4) el `shellHook` del flake (`uv sync`)
+  depuraba el venv a solo `pyyaml`, desinstalando pytest en cada entrada.
+- **Refinamiento:** (1) 53 pruebas nuevas (unit de dominio + contrato MCP)
+  hasta 92,34 %; (2) los 45 errores de mypy se corrigieron de raíz
+  (anotación de `RESPUESTAS_ERROR`, helpers de narrowing
+  `exigir_usuario`/`_confirmacion_de`/`_anulacion_de`, plugin
+  `pydantic.mypy`, `CursorResult` para `rowcount`, fechas `date` en el
+  adaptador simulado); (3) `ruff` pasa al PATH del flake
+  (`nixpkgs#ruff`) con fallback en el grader; (4) el `shellHook` ahora
+  instala `requirements.txt` + `requirements-dev.txt` (reproducible).
+- **Verificación:** `pytest -q --cov` → **169 passed, 92,34 % ≥ 80 %**;
+  `ruff check` → **All checks passed**; `mypy --no-incremental` →
+  **0 errores en 159 archivos**; `arch_guard` → 0 violaciones;
+  `bdd_pytest_sync --strict` → 24/24 Must, 0 huérfanas;
+  `validador_dataset.py` → 20 tareas, 4/4 categorías, 2 controles;
+  `run_pipeline.py --juego-control` → T-CTRL-01 PASS ambos graders,
+  T-CTRL-02 FAIL ambos (engaño detectado), **exit 0**;
+  `calibracion_juez.py` → acuerdo Pass/Fail **0,80 ≥ 0,80**;
+  `medir_nfr_e3.py` → NFR-01 P95 45,2 ms, NFR-02 P95 78,3 ms, NFR-03
+  P95 72,1 ms, NFR-04 0 % 5xx, NFR-06/11 exit 0; NFR-05/07/08/09/10
+  declarados no medidos con su razón. Evidencia: `evidence/e3/`.
+- **Artefacto:** `specs/008-pruebas-evals-graders/` (spec, plan, research,
+  data-model, contracts, tasks, quickstart), `evals/` (golden dataset de 22
+  tareas con artefactos, graders, rúbrica, calibración, pipeline,
+  reports), `scripts/verificar_trazabilidad_pruebas.py`,
+  `scripts/medir_nfr_e3.py`, 53 pruebas nuevas en `tests/`, correcciones
+  de tipado en `src/`, `requirements-dev.txt` (pytest-cov, mypy,
+  types-PyYAML), `flake.nix`, `README.md` §13.
+
+
 
 1. **El quickstart no es ejecutable.** Sigue describiendo JWT, `GOOGLE_API_KEY`,
    `LLM_PROVIDER`, `infra/docker-compose.yml`, `scripts/seed/seed_demo.py` y

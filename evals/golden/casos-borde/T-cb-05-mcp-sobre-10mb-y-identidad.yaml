@@ -1,0 +1,37 @@
+id: T-cb-05-mcp-sobre-10mb-y-identidad
+categoria: casos_borde
+titulo: Pruebas del límite de 10 MB por MCP y de la identidad del cliente
+dificultad: alta
+enunciado: |
+  Generar pruebas de contrato para los casos borde del servidor MCP: un
+  soporte de 10.485.761 bytes por `registrar_gasto` se rechaza con
+  SOPORTE_INVALIDO sin llamar a la API; un base64 inválido también; un
+  agente que intenta confirmar recibe SIN_PERMISO 403 y la API no se llama;
+  una llamada sin identidad recibe NO_AUTENTICADO 401; la CLI del cliente
+  arma las cabeceras de identidad y carga argumentos desde archivo.
+contexto:
+  modulos:
+    - src/financia_mcp/tools/registrar_gasto.py
+    - src/financia_mcp/comun.py
+    - src/financia_mcp/cli.py
+  requisitos: [RF-12, RF-03, RF-06]
+  invariantes: [INV-GAS-01]
+criterios:
+  - id: C1
+    enunciado: Las pruebas de contrato de los casos borde MCP pasan.
+    verificacion: pytest
+    comando: "python -m pytest tests/contract/test_e3_mcp_bordes.py -q"
+  - id: C2
+    enunciado: La prueba del agente que no puede confirmar (403 sin llamar a la API) pasa.
+    verificacion: pytest
+    comando: "python -m pytest tests/contract/test_e3_mcp_bordes.py -q -k agente"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py tests/contract/test_e3_mcp_bordes.py"
+entrada:
+  artefacto_candidato: ../../../tests/contract/test_e3_mcp_bordes.py
+  archivos_base: []
+esperado: |
+  Suite de contrato con los límites del soporte por MCP, la constitución III
+  (el agente nunca confirma), la identidad sin cabeceras y la CLI.

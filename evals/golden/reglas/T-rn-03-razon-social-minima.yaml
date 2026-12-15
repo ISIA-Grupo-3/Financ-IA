@@ -1,0 +1,35 @@
+id: T-rn-03-razon-social-minima
+categoria: regla_negocio
+titulo: Razón social del Donante con mínimo de 3 caracteres
+dificultad: baja
+enunciado: |
+  Agregar al dominio GestionFondos la regla: la razón social del Donante debe
+  tener al menos 3 caracteres visibles (sin contar espacios de los extremos).
+  Una razón social de 1 o 2 caracteres se rechaza; una de exactamente 3 se
+  acepta. La regla protege la trazabilidad del RTE: el Donante debe ser
+  identificable en el Informe de ejecución.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/donante.py
+  requisitos: [RF-01]
+  invariantes: [INV-DON-01]
+criterios:
+  - id: C1
+    enunciado: Razón social de 1 o 2 caracteres se rechaza.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-03-razon-social-minima/test_regla_razon_social.py -q"
+  - id: C2
+    enunciado: Razón social de exactamente 3 caracteres se acepta.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-03-razon-social-minima/test_regla_razon_social.py -q -k tres_caracteres"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/reglas/artefactos/T-rn-03-razon-social-minima/test_regla_razon_social.py"
+entrada:
+  artefacto_candidato: artefactos/T-rn-03-razon-social-minima/regla_razon_social.py
+  archivos_base: []
+esperado: |
+  La regla normaliza los extremos y exige >= 3 caracteres visibles en la
+  razón social del Donante, con pruebas de ambos lados del límite (2 y 3) y
+  del caso con espacios.

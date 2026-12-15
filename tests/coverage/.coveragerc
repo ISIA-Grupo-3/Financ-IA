@@ -1,0 +1,29 @@
+# Medición de cobertura — Spec 008 (EV-01)
+# "Lógica de negocio" = capas domain + application de los seis bounded
+# contexts + lógica de negocio del servidor MCP (decisión del usuario,
+# registrada en specs/008-pruebas-evals-graders/plan.md §Technical Context).
+[run]
+branch = False
+source =
+    src/financia/contexts/gestion_fondos/domain
+    src/financia/contexts/gestion_fondos/application
+    src/financia/contexts/ejecucion_gastos/domain
+    src/financia/contexts/ejecucion_gastos/application
+    src/financia/contexts/asistencia_ia/domain
+    src/financia/contexts/asistencia_ia/application
+    src/financia/contexts/asesoria_normativa/domain
+    src/financia/contexts/asesoria_normativa/application
+    src/financia/contexts/rendicion_cuentas/domain
+    src/financia/contexts/rendicion_cuentas/application
+    src/financia/contexts/identidad_auditoria/domain
+    src/financia/contexts/identidad_auditoria/application
+    src/financia_mcp
+omit =
+    */__main__.py
+
+[report]
+# EV-01: la meta es >= 80 % de líneas sobre la lógica de negocio.
+fail_under = 80
+show_missing = True
+skip_covered = False
+precision = 2

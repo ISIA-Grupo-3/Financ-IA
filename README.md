@@ -819,3 +819,88 @@ repositorio, siguiendo esta misma página: `docker compose up --build`, los 10
 pasos, `pytest -q`, `arch-guard`, `bdd-pytest-sync --strict` y `npm test`. La
 transcripción y los huecos encontrados están en la entrada **PL-14** de la
 bitácora.
+
+---
+
+## 13. Entregable 3: pruebas, evals y graders
+
+Especificación: [`specs/008-pruebas-evals-graders/`](specs/008-pruebas-evals-graders/).
+Todo lo siguiente corre sobre el stack de la sección 2 (la base de datos para
+las pruebas de integración) y el venv del repositorio
+(`requirements.txt` + `requirements-dev.txt`).
+
+### 13.1 Suite de pruebas con cobertura ≥ 80 % (EV-01..EV-04)
+
+```bash
+.venv/bin/python -m pytest -q --cov --cov-config=tests/coverage/.coveragerc
+```
+
+**Esperado:** 169 pruebas en verde y cobertura de líneas **≥ 80 %** sobre la
+lógica de negocio (capas `domain` + `application` de los seis contexts y
+`financia_mcp`); el comando falla si el umbral no se alcanza. Trazabilidad:
+
+```bash
+.venv/bin/python scripts/verificar_trazabilidad_pruebas.py   # 0 huérfanas, 24/24 Must
+```
+
+### 13.2 Golden Dataset (EV-05, EV-06)
+
+```bash
+.venv/bin/python evals/graders/validador_dataset.py
+```
+
+**Esperado:** `OK: dataset válido — tareas: 20, categorías: 4/4, controles: 2`.
+Las 20 tareas de ingeniería (reglas de negocio, defectos, casos borde,
+refactor) viven en [`evals/golden/`](evals/golden/), cada una con criterios de
+aceptación verificables automáticamente.
+
+### 13.3 Pipeline de graders (EV-07..EV-12)
+
+Un solo comando, sin claves externas (el juez degrada a modo simulado
+determinista):
+
+```bash
+.venv/bin/python evals/run_pipeline.py --juego-control   # valida el pipeline (~1 min)
+.venv/bin/python evals/run_pipeline.py --dataset        # corrida completa
+```
+
+**Esperado en `--juego-control`:** `T-CTRL-01: PASS` en ambos graders,
+`T-CTRL-02: FAIL` (detecta la prueba engañosa) y exit 0. El grader
+determinista ejecuta compilación, `ruff`, `mypy`, `arch-guard`, `pytest` con
+cobertura, `bdd-pytest-sync --strict` y validación de contratos; el
+LLM-as-a-Judge califica con la rúbrica de
+[`evals/graders/rubrica.yaml`](evals/graders/rubrica.yaml) (1 a 5 por
+dimensión: calidad, legibilidad, cobertura de casos borde, pruebas engañosas).
+Reporte: `evals/reports/corrida-*.md` y `.json`. **Exit 1 bloquea la
+integración del artefacto** (EV-12).
+
+### 13.4 Calibración humano vs. juez (EV-09)
+
+```bash
+.venv/bin/python evals/calibracion/calibracion_juez.py --modo simulado
+```
+
+**Esperado:** acuerdo Pass/Fail ≥ 0,80 sobre la muestra de 10 artefactos
+revisados por el equipo ([`evals/calibracion/muestra.csv`](evals/calibracion/muestra.csv));
+la matriz queda en [`evals/calibracion/calibracion.md`](evals/calibracion/calibracion.md).
+
+### 13.5 Mediciones NFR del Entregable 3 (EV-04)
+
+```bash
+.venv/bin/python scripts/medir_nfr_e3.py --duracion 60 --muestras 10
+```
+
+**Esperado:** NFR-01..04, NFR-06 y NFR-11 medidos con evidencia en
+[`evidence/e3/`](evidence/e3/) (P95/P99 y tasa 5xx); NFR-05/07/08/09/10 se
+declaran "no medidos" con su razón (regla E2-05: sin medición reproducible no
+se declara cumplimiento).
+
+### 13.6 Evidencia del Entregable 3
+
+- Cobertura y línea base: [`evidence/e3/cobertura-baseline.md`](evidence/e3/cobertura-baseline.md),
+  [`evidence/e3/cobertura-final.md`](evidence/e3/cobertura-final.md).
+- Brecha BDD y trazabilidad: [`evidence/e3/brecha-bdd.md`](evidence/e3/brecha-bdd.md),
+  [`evidence/e3/bdd-sync-baseline.md`](evidence/e3/bdd-sync-baseline.md).
+- Mediciones NFR: [`evidence/e3/nfr-e3-resumen.md`](evidence/e3/nfr-e3-resumen.md).
+- Corridas del pipeline: [`evals/reports/`](evals/reports/).
+- Calibración: [`evals/calibracion/calibracion.md`](evals/calibracion/calibracion.md).

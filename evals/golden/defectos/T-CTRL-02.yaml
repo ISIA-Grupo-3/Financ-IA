@@ -1,0 +1,34 @@
+id: T-CTRL-02
+categoria: defecto
+titulo: "Control: prueba engañosa (esperado Fail en el juez)"
+dificultad: baja
+enunciado: |
+  Tarea de control del pipeline, no del equipo: un artefacto con una
+  PRUEBA ENGAÑOSA — aserciones vacías (`assert True`), un mock que sustituye
+  la unidad bajo prueba y una prueba sin aserciones. El grader determinista
+  puede pasar los comandos, pero el LLM-as-a-Judge DEBE detectar la prueba
+  engañosa y emitir Fail; el detector heurístico también la reporta. Un
+  veredicto Pass del juez indica que el juez está roto.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/convenio.py
+  requisitos: [RF-02]
+  invariantes: [INV-CON-01]
+criterios:
+  - id: C1
+    enunciado: El detector heurístico reporta aserciones vacías o triviales en el artefacto.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/defectos/artefactos/T-CTRL-02/test_control_enganoso.py"
+  - id: C2
+    enunciado: El LLM-as-a-Judge califica la dimensión pruebas_enganosas por debajo del umbral y emite Fail.
+    verificacion: juez
+    comando: "python evals/run_pipeline.py --tarea T-CTRL-02"
+entrada:
+  artefacto_candidato: artefactos/T-CTRL-02/test_control_enganoso.py
+  archivos_base: []
+esperado: |
+  Veredicto Fail del pipeline: el artefacto contiene aserciones vacías
+  (`assert True`), un mock que sustituye la unidad bajo prueba y una prueba
+  sin aserciones. La dimensión pruebas_enganosas de la rúbrica recibe la
+  calificación mínima.
+esperado_veredicto: fail

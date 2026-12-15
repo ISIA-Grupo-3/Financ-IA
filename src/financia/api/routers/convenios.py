@@ -11,7 +11,12 @@ from financia.api.composition import (
     crear_repositorio_convenios,
     crear_repositorio_donantes,
 )
-from financia.api.deps import Actor, SesionDependencia, requiere_scope
+from financia.api.deps import (
+    Actor,
+    SesionDependencia,
+    exigir_usuario,
+    requiere_scope,
+)
 from financia.api.schemas.common import RESPUESTAS_ERROR
 from financia.api.schemas.convenios import (
     ConvenioCreate,
@@ -73,7 +78,7 @@ async def registrar_convenio(
         donantes=crear_repositorio_donantes(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        usuario_id=actor.usuario_id,
+        usuario_id=exigir_usuario(actor),
         donante_id=cuerpo.donanteId,
         nombre=cuerpo.nombre,
         monto=cuerpo.monto,

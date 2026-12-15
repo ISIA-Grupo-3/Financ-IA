@@ -44,7 +44,8 @@ class Dinero:
             raise ValueError("Dinero debe ser un valor finito")
         if valor < 0:
             raise ValueError("Dinero no puede ser negativo")
-        if valor.as_tuple().exponent < -2:
+        exponente = valor.as_tuple().exponent
+        if not isinstance(exponente, int) or exponente < -2:
             raise ValueError("Dinero admite como máximo dos decimales")
         normalizado = valor.quantize(_DOS_DECIMALES, rounding=ROUND_HALF_UP)
         if normalizado > _MAXIMO:

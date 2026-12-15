@@ -1,0 +1,35 @@
+id: T-CTRL-01
+categoria: defecto
+titulo: "Control: artefacto bueno (esperado Pass en ambos graders)"
+dificultad: baja
+enunciado: |
+  Tarea de control del pipeline, no del equipo: un defecto simple (el tope
+  del Rubro se comparaba con `<` en lugar de `<=`, rechazando la suma
+  exacta) corregido con un artefacto de calidad. El pipeline DEBE emitir
+  Pass en el grader determinista y en el LLM-as-a-Judge; cualquier otro
+  veredicto indica un defecto del pipeline, no del artefacto.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/convenio.py
+  requisitos: [RF-02]
+  invariantes: [INV-CON-01]
+criterios:
+  - id: C1
+    enunciado: La suma exacta de topes igual al monto se acepta (límite inclusivo).
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-CTRL-01/test_control_bueno.py -q"
+  - id: C2
+    enunciado: Un céntimo por encima del monto se rechaza.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-CTRL-01/test_control_bueno.py -q -k un_centavo_mas"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/defectos/artefactos/T-CTRL-01/test_control_bueno.py"
+entrada:
+  artefacto_candidato: artefactos/T-CTRL-01/control_bueno.py
+  archivos_base: []
+esperado: |
+  Veredicto Pass en ambos graders. La corrección usa <= (inclusivo) con
+  pruebas reales de ambos lados del límite.
+esperado_veredicto: pass

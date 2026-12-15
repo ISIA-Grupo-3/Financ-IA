@@ -1,0 +1,31 @@
+id: T-cb-03-vigencia-en-limites-exactos
+categoria: casos_borde
+titulo: Pruebas de fechas de vigencia en los límites exactos
+dificultad: media
+enunciado: |
+  Generar pruebas para los casos borde de la vigencia del Convenio
+  (INV-CON-03): la fecha del Soporte exactamente en el inicio y en el fin de
+  la vigencia se acepta; un día antes o después se rechaza con
+  FUERA_DE_VIGENCIA; una fecha que no es de negocio (datetime) se rechaza
+  antes de comparar.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/convenio.py
+    - src/financia/contexts/gestion_fondos/domain/periodo_vigencia.py
+  requisitos: [RF-07]
+  invariantes: [INV-CON-03]
+criterios:
+  - id: C1
+    enunciado: Las pruebas de fecha fuera de vigencia y datetime pasan.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_convenio_bordes.py -q -k fecha"
+  - id: C2
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py tests/unit/test_e3_convenio_bordes.py"
+entrada:
+  artefacto_candidato: ../../../tests/unit/test_e3_convenio_bordes.py
+  archivos_base: []
+esperado: |
+  Pruebas del límite inclusivo de vigencia y del rechazo de fechas que no
+  son de negocio, trazadas con rf(RF-07).

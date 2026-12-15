@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import time
+from datetime import date
 from decimal import Decimal
 
 from financia.contexts.asistencia_ia.application.llm_contracts import (
@@ -61,7 +62,7 @@ class SimulatedAdapter:
                 ),
                 nit=CampoNit(valor="9001234566", confianza=0.98),
                 fecha=CampoFecha(
-                    valor="2026-06-15", confianza=confianza_fecha
+                    valor=date(2026, 6, 15), confianza=confianza_fecha
                 ),
                 valor=CampoValor(valor=Decimal("500000.00"), confianza=0.99),
                 items=CampoItems(
@@ -82,7 +83,7 @@ class SimulatedAdapter:
                 ),
                 nit=CampoNit(valor="8301145395", confianza=0.97),
                 fecha=CampoFecha(
-                    valor="2026-07-01", confianza=confianza_fecha
+                    valor=date(2026, 7, 1), confianza=confianza_fecha
                 ),
                 valor=CampoValor(valor=Decimal("850000.00"), confianza=0.98),
                 items=CampoItems(
@@ -103,7 +104,7 @@ class SimulatedAdapter:
                 ),
                 nit=CampoNit(valor="9012345673", confianza=0.96),
                 fecha=CampoFecha(
-                    valor="2026-08-10", confianza=confianza_fecha
+                    valor=date(2026, 8, 10), confianza=confianza_fecha
                 ),
                 valor=CampoValor(valor=Decimal("1200000.00"), confianza=0.97),
                 items=CampoItems(
@@ -129,7 +130,7 @@ class SimulatedAdapter:
                     valor=_nit_desde_semilla(sha), confianza=0.92
                 ),
                 fecha=CampoFecha(
-                    valor="2026-06-15", confianza=confianza_fecha
+                    valor=date(2026, 6, 15), confianza=confianza_fecha
                 ),
                 valor=CampoValor(valor=valor, confianza=0.95),
                 items=CampoItems(

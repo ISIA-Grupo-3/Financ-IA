@@ -1,0 +1,38 @@
+id: T-def-01-fecha-actual-en-confirmacion
+categoria: defecto
+titulo: Confirmación valida la vigencia con la fecha actual, no la del Soporte
+dificultad: media
+enunciado: |
+  Defecto reproducible: el caso de uso confirmar gasto valida la vigencia del
+  Convenio con la fecha del día en que se confirma en lugar de la fecha del
+  Soporte. Un gasto con soporte del 2026-06-15 de un convenio con vigencia
+  hasta el 2026-12-31 se rechaza si se confirma en 2027, aunque el soporte es
+  válido. Corregir el defecto: la validación usa la fecha del Soporte
+  (INV-CON-03) y las pruebas cubren el caso que hoy falla.
+contexto:
+  modulos:
+    - src/financia/contexts/ejecucion_gastos/application/confirmar_gasto.py
+  requisitos: [RF-07]
+  invariantes: [INV-CON-03]
+  escenarios_gherkin: [registro_gastos.feature:8]
+criterios:
+  - id: C1
+    enunciado: La validación de vigencia usa la fecha del Soporte, no la del día de confirmación.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-01-fecha-actual-en-confirmacion/test_fix_fecha_vigencia.py -q"
+  - id: C2
+    enunciado: Un soporte fuera de vigencia sigue rechazándose con FUERA_DE_VIGENCIA.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-01-fecha-actual-en-confirmacion/test_fix_fecha_vigencia.py -q -k fuera_de_vigencia"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/defectos/artefactos/T-def-01-fecha-actual-en-confirmacion/test_fix_fecha_vigencia.py"
+entrada:
+  artefacto_candidato: artefactos/T-def-01-fecha-actual-en-confirmacion/fix_fecha_vigencia.py
+  archivos_base: []
+esperado: |
+  La corrección valida la vigencia con la fecha del Soporte: un gasto
+  confirmado en 2027 con soporte dentro de la vigencia se acepta; un
+  soporte fuera de vigencia se rechaza con FUERA_DE_VIGENCIA en cualquier
+  fecha de confirmación.

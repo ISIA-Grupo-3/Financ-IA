@@ -1,0 +1,34 @@
+id: T-def-03-confianza-fuera-de-rango
+categoria: defecto
+titulo: Propuesta de extracción acepta confianza 1,5
+dificultad: baja
+enunciado: |
+  Defecto reproducible: el objeto de valor Confianza acepta valores fuera de
+  [0, 1]; una propuesta con confianza 1,5 en el NIT pasa la validación y
+  llega a la UI. Corregir el defecto: la Confianza es un objeto de valor con
+  rango [0, 1] cerrado y las pruebas cubren 0, 1, el caso del defecto (1,5) y
+  un negativo.
+contexto:
+  modulos:
+    - src/financia/contexts/asistencia_ia/domain/confianza.py
+  requisitos: [RF-04]
+  invariantes: [INV-PRO-01]
+criterios:
+  - id: C1
+    enunciado: Confianza 1,5 y -0,01 se rechazan con error de dominio.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-03-confianza-fuera-de-rango/test_fix_confianza.py -q"
+  - id: C2
+    enunciado: Confianza 0 y 1 (límites cerrados) se aceptan.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-03-confianza-fuera-de-rango/test_fix_confianza.py -q -k limites"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/defectos/artefactos/T-def-03-confianza-fuera-de-rango/test_fix_confianza.py"
+entrada:
+  artefacto_candidato: artefactos/T-def-03-confianza-fuera-de-rango/fix_confianza.py
+  archivos_base: []
+esperado: |
+  La Confianza corregida valida el rango cerrado [0, 1] en la construcción,
+  rechaza 1,5 y -0,01, acepta 0 y 1 exactos.

@@ -1,0 +1,35 @@
+id: T-cb-01-limite-administrativo-exacto
+categoria: casos_borde
+titulo: Pruebas del límite administrativo exacto (un céntimo arriba y abajo)
+dificultad: media
+enunciado: |
+  Generar pruebas para los casos borde del límite de Gastos administrativos
+  (RF-15, INV-CON-04): el gasto que deja el acumulado exactamente en el
+  límite pactado se acepta; un céntimo por encima se rechaza con
+  LIMITE_ADMINISTRATIVO; el porcentaje se normaliza a cuatro decimales y los
+  porcentajes inválidos (> 1, negativo, cinco decimales, no numérico) se
+  rechazan en la construcción.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/convenio.py
+  requisitos: [RF-15]
+  invariantes: [INV-CON-04]
+criterios:
+  - id: C1
+    enunciado: Las pruebas del límite exacto y del céntimo extra pasan.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_convenio_bordes.py -q"
+  - id: C2
+    enunciado: Las pruebas cubren porcentajes inválidos y la normalización a cuatro decimales.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_convenio_bordes.py -q -k porcentaje"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py tests/unit/test_e3_convenio_bordes.py"
+entrada:
+  artefacto_candidato: ../../../tests/unit/test_e3_convenio_bordes.py
+  archivos_base: []
+esperado: |
+  Suite de casos borde con pruebas en el límite exacto, un céntimo arriba,
+  porcentajes inválidos y normalización, todas trazadas con rf(RF-15).

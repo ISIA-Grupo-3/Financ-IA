@@ -1,0 +1,36 @@
+id: T-rn-05-umbral-relevancia-estricto
+categoria: regla_negocio
+titulo: Umbral de relevancia estricto sobre 0,75
+dificultad: baja
+enunciado: |
+  Agregar al dominio AsesoriaNormativa la regla del umbral estricto: un
+  Fragmento fundamenta la respuesta solo si su puntaje de relevancia es
+  ESTRICTAMENTE mayor que 0,75. Un puntaje de exactamente 0,75 no fundamenta
+  (la respuesta es SinFundamento) y uno de 0,750001 sí. La regla ya está
+  declarada en INV-NOR-01; el artefacto la hace explícita y verificable.
+contexto:
+  modulos:
+    - src/financia/contexts/asesoria_normativa/domain/relevancia.py
+  requisitos: [RF-09]
+  invariantes: [INV-NOR-01]
+  escenarios_gherkin: [asesoria_normativa.feature:23]
+criterios:
+  - id: C1
+    enunciado: Un puntaje de exactamente 0,75 no fundamenta la respuesta.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-05-umbral-relevancia-estricto/test_regla_umbral.py -q"
+  - id: C2
+    enunciado: Un puntaje de 0,750001 fundamenta la respuesta.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-05-umbral-relevancia-estricto/test_regla_umbral.py -q -k fundamenta"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/reglas/artefactos/T-rn-05-umbral-relevancia-estricto/test_regla_umbral.py"
+entrada:
+  artefacto_candidato: artefactos/T-rn-05-umbral-relevancia-estricto/regla_umbral.py
+  archivos_base: []
+esperado: |
+  La regla compara con > estricto contra 0,75 y decide Fundamentada o
+  SinFundamento, con pruebas en el límite exacto (0,75) y un epsilon por
+  encima (0,750001).

@@ -1,0 +1,36 @@
+id: T-rn-02-porcentaje-admin-cero
+categoria: regla_negocio
+titulo: Convenio con 0 % administrativo rechaza todo gasto administrativo
+dificultad: media
+enunciado: |
+  Agregar al dominio GestionFondos la regla: un Convenio pactado con
+  porcentaje administrativo 0,0000 rechaza todo Gasto administrativo con
+  LIMITE_ADMINISTRATIVO, porque el límite pactado es COP 0,00. La regla debe
+  conservar el comportamiento por defecto del 10 % para los convenios que no
+  pacten porcentaje.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/convenio.py
+  requisitos: [RF-15]
+  invariantes: [INV-CON-04]
+criterios:
+  - id: C1
+    enunciado: Con porcentaje 0,0000, todo gasto administrativo se rechaza con LIMITE_ADMINISTRATIVO.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-02-porcentaje-admin-cero/test_regla_admin_cero.py -q"
+  - id: C2
+    enunciado: El límite administrativo de un convenio con 0 % es exactamente COP 0,00.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-02-porcentaje-admin-cero/test_regla_admin_cero.py -q -k limite_cero"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/reglas/artefactos/T-rn-02-porcentaje-admin-cero/test_regla_admin_cero.py"
+entrada:
+  artefacto_candidato: artefactos/T-rn-02-porcentaje-admin-cero/regla_admin_cero.py
+  archivos_base: []
+esperado: |
+  La regla calcula el límite administrativo como monto * porcentaje y valida
+  cada gasto administrativo contra ese límite con el error de dominio
+  LIMITE_ADMINISTRATIVO; con 0 % el límite es COP 0,00 y todo gasto
+  administrativo se rechaza, incluido uno de COP 0,01.

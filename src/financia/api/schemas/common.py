@@ -31,7 +31,7 @@ class Pagina(BaseModel):
     total: int
 
 
-RESPUESTAS_ERROR = {
+RESPUESTAS_ERROR: dict[int | str, dict[str, Any]] = {
     401: {"model": Problem, "description": "Token ausente o inválido"},
     403: {"model": Problem, "description": "Scope insuficiente"},
     404: {

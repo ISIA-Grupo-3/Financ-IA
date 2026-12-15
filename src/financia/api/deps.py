@@ -160,6 +160,22 @@ async def obtener_actor(request: Request) -> Actor:
     return actor
 
 
+def exigir_usuario(actor: Actor) -> UUID:
+    """Narrowing tipado: acciones auditables exigen usuario identificado.
+
+    Los routers con scope de escritura registran quién actuó (RF-13); un
+    actor sin ``usuario_id`` no puede ejecutarlas. ``requiere_scope`` ya lo
+    garantiza para ``gastos:write``; este helper lo hace explícito para el
+    resto de escrituras y satisface al verificador de tipos.
+    """
+
+    if actor.usuario_id is None:
+        raise SinPermisoError(
+            "La operación exige un usuario humano identificado."
+        )
+    return actor.usuario_id
+
+
 def requiere_scope(*requeridos: str) -> Callable:
     """Dependencia que exige todos los scopes indicados."""
 

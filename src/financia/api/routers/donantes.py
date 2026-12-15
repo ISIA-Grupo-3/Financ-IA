@@ -11,6 +11,7 @@ from financia.api.composition import crear_repositorio_donantes
 from financia.api.deps import (
     Actor,
     SesionDependencia,
+    exigir_usuario,
     requiere_scope,
 )
 from financia.api.schemas.common import RESPUESTAS_ERROR
@@ -72,7 +73,7 @@ async def registrar_donante(
         crear_repositorio_donantes(session)
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        usuario_id=actor.usuario_id,
+        usuario_id=exigir_usuario(actor),
         nit=cuerpo.nit,
         razon_social=cuerpo.razonSocial,
         tipo_donante=cuerpo.tipoDonante,

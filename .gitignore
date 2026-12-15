@@ -27,3 +27,4 @@ npm-debug.log*
 
 # opencode settings
 .opencode/opencode.json
+*.pdf

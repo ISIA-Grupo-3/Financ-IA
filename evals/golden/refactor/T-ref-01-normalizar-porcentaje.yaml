@@ -1,0 +1,36 @@
+id: T-ref-01-normalizar-porcentaje
+categoria: refactor
+titulo: Refactorizar la normalización del porcentaje administrativo
+dificultad: media
+enunciado: |
+  Refactorizar la normalización del porcentaje administrativo del Convenio
+  sin cambiar su comportamiento: extraer la lógica a una función pura de
+  módulo con errores de dominio explícitos (porcentaje fuera de [0, 1],
+  más de cuatro decimales, valor no numérico), eliminando la anidación y
+  el `except Exception` amplio. La suite existente debe pasar sin cambios
+  antes y después del refactor.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/convenio.py
+  requisitos: [RF-15]
+  invariantes: [INV-CON-04]
+criterios:
+  - id: C1
+    enunciado: Las pruebas del comportamiento normalizado (antes y después del refactor) pasan.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/refactor/artefactos/T-ref-01-normalizar-porcentaje/test_refactor_porcentaje.py -q"
+  - id: C2
+    enunciado: La suite de dominio existente sigue en verde tras el refactor.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_convenio_bordes.py -q"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/refactor/artefactos/T-ref-01-normalizar-porcentaje/test_refactor_porcentaje.py"
+entrada:
+  artefacto_candidato: artefactos/T-ref-01-normalizar-porcentaje/refactor_porcentaje.py
+  archivos_base: []
+esperado: |
+  Función pura con errores de dominio explícitos, sin `except Exception`
+  amplio, con pruebas que fijan el comportamiento (0,1234 → 0,1234;
+  1,0001 → error; "abc" → error; 0,12345 → error).

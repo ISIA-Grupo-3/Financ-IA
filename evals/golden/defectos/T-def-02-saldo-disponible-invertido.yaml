@@ -1,0 +1,34 @@
+id: T-def-02-saldo-disponible-invertido
+categoria: defecto
+titulo: Saldo disponible calculado como ejecutado menos tope
+dificultad: baja
+enunciado: |
+  Defecto reproducible: el cálculo del Saldo disponible del Rubro devuelve
+  `ejecutado - tope` (negativo) en lugar de `tope - ejecutado`. Con tope
+  COP 1.000.000,00 y ejecutado COP 400.000,00 el sistema reporta
+  COP -600.000,00 en lugar de COP 600.000,00. Corregir el cálculo y agregar
+  pruebas del caso exacto del defecto y de los límites.
+contexto:
+  modulos:
+    - src/financia/contexts/gestion_fondos/domain/rubro.py
+  requisitos: [RF-05]
+  invariantes: [INV-CON-02]
+criterios:
+  - id: C1
+    enunciado: El saldo disponible es tope - ejecutado, nunca negativo con datos válidos.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-02-saldo-disponible-invertido/test_fix_saldo.py -q"
+  - id: C2
+    enunciado: Rubro agotado (ejecutado == tope) reporta saldo COP 0,00.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/defectos/artefactos/T-def-02-saldo-disponible-invertido/test_fix_saldo.py -q -k agotado"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/defectos/artefactos/T-def-02-saldo-disponible-invertido/test_fix_saldo.py"
+entrada:
+  artefacto_candidato: artefactos/T-def-02-saldo-disponible-invertido/fix_saldo.py
+  archivos_base: []
+esperado: |
+  El cálculo corregido devuelve tope - ejecutado con precisión de dos
+  decimales, cubre el caso exacto del defecto y el límite de rubro agotado.

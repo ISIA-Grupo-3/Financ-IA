@@ -11,9 +11,11 @@ import asyncio
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
+from typing import Any, cast
 from uuid import UUID
 
 from sqlalchemy import select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from financia.contexts.asesoria_normativa.application.ports import (
@@ -42,6 +44,9 @@ from financia.contexts.asistencia_ia.application.ports import (
     GastoParaPropuesta,
     RubroPropuesta,
     SaldoRubro,
+)
+from financia.contexts.asistencia_ia.application.ports import (
+    LLMProvider as LLMProviderExtraccion,
 )
 from financia.contexts.asistencia_ia.infrastructure.extraction_cache import (
     ExtractionCache,
@@ -280,7 +285,7 @@ class AsistenciaGastoAdapter:
             .values(propuesta_id=propuesta_id)
             .execution_options(synchronize_session=False)
         )
-        if resultado.rowcount != 1:
+        if cast(CursorResult[Any], resultado).rowcount != 1:
             raise NoEncontradoError("No existe el Gasto solicitado.")
 
 
@@ -655,6 +660,7 @@ def crear_llm_provider(settings: Settings) -> ResilientProvider:
 
     logger = LLMCallLogger(settings.llm_evidence_path)
     prompt_loader = PromptLoader()
+    base: LLMProviderExtraccion
     if settings.llm_mode == "simulated":
         base = SimulatedAdapter(prompt_loader=prompt_loader)
     else:

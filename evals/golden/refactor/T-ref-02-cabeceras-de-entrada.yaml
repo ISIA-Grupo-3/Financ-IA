@@ -1,0 +1,34 @@
+id: T-ref-02-cabeceras-de-entrada
+categoria: refactor
+titulo: Refactorizar cabeceras_entrada del servidor MCP
+dificultad: media
+enunciado: |
+  Refactorizar `cabeceras_entrada` de `financia_mcp/comun.py` sin cambiar
+  comportamiento: hoy encadena cuatro `if` de guardia con try/except; el
+  refactor debe aplanar las guardias en una sola expresión y conservar el
+  contrato (None → {}, sin request → {}, headers None → {}, claves en
+  minúsculas). Las pruebas de contrato existentes deben seguir en verde.
+contexto:
+  modulos:
+    - src/financia_mcp/comun.py
+  requisitos: [RF-13]
+  invariantes: [INV-AUD-01]
+criterios:
+  - id: C1
+    enunciado: Las pruebas del comportamiento refactorizado pasan (None, sin request, headers None, minúsculas).
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/refactor/artefactos/T-ref-02-cabeceras-de-entrada/test_refactor_cabeceras.py -q"
+  - id: C2
+    enunciado: Las pruebas de contrato MCP existentes siguen en verde.
+    verificacion: pytest
+    comando: "python -m pytest tests/contract/test_e3_mcp_bordes.py -q -k cabeceras"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/refactor/artefactos/T-ref-02-cabeceras-de-entrada/test_refactor_cabeceras.py"
+entrada:
+  artefacto_candidato: artefactos/T-ref-02-cabeceras-de-entrada/refactor_cabeceras.py
+  archivos_base: []
+esperado: |
+  Función aplanada con el mismo contrato: contexto ausente o sin cabeceras
+  devuelve {}, y las claves se normalizan a minúsculas.

@@ -39,6 +39,9 @@ from financia.contexts.asistencia_ia.infrastructure.models import (
     PropuestaExtraccionModel,
 )
 from financia.contexts.ejecucion_gastos.domain.gasto import Gasto
+from financia.contexts.ejecucion_gastos.domain.soporte import (
+    CONTENT_TYPES_SOPORTE,
+)
 from financia.contexts.ejecucion_gastos.infrastructure.models import SoporteModel
 from financia.contexts.gestion_fondos.domain.convenio import Convenio
 from financia.contexts.gestion_fondos.domain.donante import Donante
@@ -126,6 +129,10 @@ async def _soporte_meta(
     ).scalar_one_or_none()
     if modelo is None:
         raise SolicitudInvalidaError("El Gasto no tiene Soporte registrado.")
+    if modelo.content_type not in CONTENT_TYPES_SOPORTE:
+        raise SolicitudInvalidaError(
+            "El Soporte registrado tiene un tipo inválido."
+        )
     return SoporteMetaOut(
         id=modelo.id,
         nombreArchivo=modelo.nombre_archivo,

@@ -1,0 +1,35 @@
+id: T-rn-04-anular-fuera-de-vigencia
+categoria: regla_negocio
+titulo: Permitir anular un Gasto confirmado cuya vigencia ya expiró
+dificultad: media
+enunciado: |
+  Agregar al dominio EjecucionGastos la regla: la anulación de un Gasto
+  Confirmado se permite aunque la vigencia del Convenio haya terminado,
+  porque anular no ejecuta presupuesto: libera Saldo disponible y conserva la
+  trazabilidad. La confirmación sigue rechazándose fuera de vigencia
+  (INV-CON-03 no cambia); solo la anulación es válida a posteriori.
+contexto:
+  modulos:
+    - src/financia/contexts/ejecucion_gastos/application/anular_gasto.py
+  requisitos: [RF-14, RF-07]
+  invariantes: [INV-GAS-02, INV-CON-03]
+criterios:
+  - id: C1
+    enunciado: La anulación de un Gasto Confirmado fuera de vigencia se acepta y libera saldo.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-04-anular-fuera-de-vigencia/test_regla_anulacion.py -q"
+  - id: C2
+    enunciado: La confirmación fuera de vigencia sigue rechazándose con FUERA_DE_VIGENCIA.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-04-anular-fuera-de-vigencia/test_regla_anulacion.py -q -k confirmacion_fuera"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/reglas/artefactos/T-rn-04-anular-fuera-de-vigencia/test_regla_anulacion.py"
+entrada:
+  artefacto_candidato: artefactos/T-rn-04-anular-fuera-de-vigencia/regla_anulacion.py
+  archivos_base: []
+esperado: |
+  La regla distingue anular (permitido a posteriori, libera saldo) de
+  confirmar (sigue sujeto a INV-CON-03), con pruebas de ambos caminos y del
+  saldo liberado.

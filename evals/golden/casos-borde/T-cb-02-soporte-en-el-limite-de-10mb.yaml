@@ -1,0 +1,33 @@
+id: T-cb-02-soporte-en-el-limite-de-10mb
+categoria: casos_borde
+titulo: Pruebas del Soporte en el límite de 10 MB y formatos
+dificultad: baja
+enunciado: |
+  Generar pruebas para los casos borde del DocumentoSoporte (RF-03): un
+  soporte de exactamente 10 MB se acepta y uno de 10.485.761 bytes se
+  rechaza; content types fuera de PDF/JPG/PNG se rechazan; el hash SHA-256
+  inválido y el tamaño declarado que no coincide con el contenido también.
+contexto:
+  modulos:
+    - src/financia/contexts/ejecucion_gastos/domain/soporte.py
+  requisitos: [RF-03]
+  invariantes: [INV-GAS-01]
+criterios:
+  - id: C1
+    enunciado: Las pruebas del límite de 10 MB y de formatos pasan.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_soporte_usuario_donante.py -q"
+  - id: C2
+    enunciado: La prueba del soporte de exactamente 10 MB existe y pasa.
+    verificacion: pytest
+    comando: "python -m pytest tests/unit/test_e3_soporte_usuario_donante.py -q -k exactamente_10_mb"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py tests/unit/test_e3_soporte_usuario_donante.py"
+entrada:
+  artefacto_candidato: ../../../tests/unit/test_e3_soporte_usuario_donante.py
+  archivos_base: []
+esperado: |
+  Suite de casos borde del Soporte con límites exactos (10 MB inclusivo),
+  formatos y hash, trazada con rf(RF-03).

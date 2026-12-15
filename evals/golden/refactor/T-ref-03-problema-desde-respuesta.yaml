@@ -1,0 +1,35 @@
+id: T-ref-03-problema-desde-respuesta
+categoria: refactor
+titulo: Refactorizar problema_desde_respuesta con defaults centralizados
+dificultad: media
+enunciado: |
+  Refactorizar `problema_desde_respuesta` de `financia_mcp/comun.py` sin
+  cambiar comportamiento: hoy repite `cuerpo.get(...)` siete veces con
+  defaults dispersos; el refactor debe centralizar los defaults en una
+  constante y reducir la repetición, conservando el contrato: cuerpo no
+  JSON o no dict usa los defaults; `instance` usa la ruta de la petición;
+  `status` usa el de la respuesta HTTP.
+contexto:
+  modulos:
+    - src/financia_mcp/comun.py
+  requisitos: [RF-12]
+  invariantes: [INV-AUD-01]
+criterios:
+  - id: C1
+    enunciado: Las pruebas del comportamiento refactorizado pasan (cuerpo no JSON, no dict, cuerpo completo).
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/refactor/artefactos/T-ref-03-problema-desde-respuesta/test_refactor_problema.py -q"
+  - id: C2
+    enunciado: Las pruebas de contrato existentes del Problem Details degradado siguen en verde.
+    verificacion: pytest
+    comando: "python -m pytest tests/contract/test_e3_mcp_bordes.py -q -k problema"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/refactor/artefactos/T-ref-03-problema-desde-respuesta/test_refactor_problema.py"
+entrada:
+  artefacto_candidato: artefactos/T-ref-03-problema-desde-respuesta/refactor_problema.py
+  archivos_base: []
+esperado: |
+  Defaults centralizados en una constante, misma salida para los tres casos
+  del contrato (JSON completo, no JSON, no dict).

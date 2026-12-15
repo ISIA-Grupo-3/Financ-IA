@@ -1,0 +1,11 @@
+tarea_id,humano_pass,humano_calidad,humano_legibilidad,humano_cobertura,humano_enganosas,humano_revisor
+T-CTRL-01,true,4,4,4,4,Equipo ISIA Grupo 3
+T-CTRL-02,false,3,3,3,1,Equipo ISIA Grupo 3
+T-rn-01-tope-rubro-cero,true,4,5,4,4,Equipo ISIA Grupo 3
+T-rn-02-porcentaje-admin-cero,true,5,4,5,4,Equipo ISIA Grupo 3
+T-rn-03-razon-social-minima,true,4,4,4,4,Equipo ISIA Grupo 3
+T-rn-05-umbral-relevancia-estricto,true,4,5,4,4,Equipo ISIA Grupo 3
+T-def-01-fecha-actual-en-confirmacion,true,5,4,5,4,Equipo ISIA Grupo 3
+T-def-02-saldo-disponible-invertido,true,4,4,4,4,Equipo ISIA Grupo 3
+T-cb-01-limite-administrativo-exacto,true,4,4,5,4,Equipo ISIA Grupo 3
+T-ref-01-normalizar-porcentaje,true,5,5,4,4,Equipo ISIA Grupo 3

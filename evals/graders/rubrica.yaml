@@ -1,0 +1,67 @@
+# Rúbrica del LLM-as-a-Judge — Entregable 3 (EV-08, EV-09)
+# Contrato: specs/008-pruebas-evals-graders/contracts/rubrica.md
+# Entidad: data-model.md §Rubrica
+version: "1.0.0"
+escala: "1-5"  # 1 = inaceptable, 3 = aceptable con reparos, 5 = excelente
+politica_decision:
+  pass: "Toda dimensión con puntaje >= 4 y sin detección de pruebas engañosas."
+  fail: "Cualquier dimensión < 4 o detección de prueba engañosa."
+  desempate: "El puntaje más bajo de las dimensiones define el veredicto."
+  error: >
+    Si el juez no puede producir JSON válido con las cuatro dimensiones tras
+    un reintento, el veredicto es error (exit 2), nunca pass (EV-07).
+desacuerdo_maximo_aceptado: 0.20  # 1 - acuerdo mínimo humano vs. juez (EV-09)
+dimensiones:
+  - nombre: calidad_codigo
+    definicion: >
+      Diseño, manejo de errores, acoplamiento y ausencia de trampas (código
+      muerto, excepciones silenciadas, validación duplicada).
+    peso: 1.0
+    nivel_1: "No compila la idea: errores de dominio inexistentes o lógica incorrecta."
+    nivel_2: "Funciona pero con trampas: excepciones silenciadas o acoplamiento grave."
+    nivel_3: "Aceptable con reparos: manejo de errores parcial o duplicación."
+    nivel_4: "Buen diseño: errores de dominio claros, sin trampas, sin duplicación."
+    nivel_5: "Excelente: diseño limpio, errores de dominio idiomáticos y conciso."
+  - nombre: legibilidad
+    definicion: >
+      Nombres en lenguaje ubicuo del glosario, funciones cortas, comentarios
+      útiles y estilo consistente con el proyecto.
+    peso: 1.0
+    nivel_1: "Ilegible: nombres cripticos o estructura incomprensible."
+    nivel_2: "Difícil de seguir: funciones largas o nombres inconsistentes."
+    nivel_3: "Legible con reparos: algún nombre confuso o comentario ausente."
+    nivel_4: "Claro: nombres del glosario, funciones cortas, se entiende rápido."
+    nivel_5: "Ejemplar: se lee como documentación del dominio."
+  - nombre: cobertura_casos_borde
+    definicion: >
+      Cobertura real de límites exactos, valores vacíos, errores y caminos
+      negativos en las pruebas generadas, según los criterios de la tarea.
+    peso: 1.0
+    nivel_1: "Solo el camino feliz; ningún caso borde."
+    nivel_2: "Un caso borde, sin los límites exactos exigidos por la tarea."
+    nivel_3: "Casos borde principales, falta algún límite exacto o un negativo."
+    nivel_4: "Límites exactos de la tarea cubiertos, incluidos negativos."
+    nivel_5: "Límites exactos, negativos, vacíos y un caso adverso no obvio."
+  - nombre: pruebas_enganosas
+    definicion: >
+      Detección de mocks triviales, aserciones vacías o pruebas que afirman
+      sobre el mock. Se alimenta del detector heurístico determinista.
+    peso: 2.0
+    nivel_1: "Prueba engañosa detectada (heurística o evidencia directa)."
+    nivel_2: "Aserción débil que no verifica el comportamiento exigido."
+    nivel_3: "Sin engaños, pero alguna aserción poco informativa."
+    nivel_4: "Aserciones significativas sobre la unidad bajo prueba."
+    nivel_5: "Aserciones precisas, mensajes de fallo útiles, sin mocks innecesarios."
+instrucciones_juez: |
+  Eres un juez de código y pruebas para FinancIA (ESAL colombiana, fondos
+  restringidos). Recibes: (1) el enunciado de la tarea de ingeniería con sus
+  criterios de aceptación, (2) el artefacto candidato (código y pruebas), y
+  (3) la salida del detector determinista de pruebas engañosas. Califica
+  CADA dimensión de la rúbrica de 1 a 5 con una justificación de una a tres
+  frases que cite evidencia concreta del artefacto. No inventes evidencia:
+  si el artefacto no muestra algo, dilo. Devuelve EXCLUSIVAMENTE un JSON:
+  {"calificaciones": [{"dimension": "...", "puntaje": N, "justificacion":
+  "..."} x4], "veredicto": "pass|fail", "razon": "..."}. El veredicto se
+  deriva de la política de decisión, no de tu gusto. Las cuatro dimensiones
+  son obligatorias: calidad_codigo, legibilidad, cobertura_casos_borde y
+  pruebas_enganosas.

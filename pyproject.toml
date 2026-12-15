@@ -25,6 +25,9 @@ markers = [
 target-version = "py312"
 line-length = 88
 src = ["src", "tests"]
+# Los artefactos candidatos del Golden Dataset son MUESTRAS de código
+# (incluye una deliberadamente engañosa, T-CTRL-02): no se lintean.
+extend-exclude = ["evals/golden/**/artefactos"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -34,3 +37,4 @@ python_version = "3.12"
 mypy_path = "src"
 packages = ["financia", "financia_mcp"]
 ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

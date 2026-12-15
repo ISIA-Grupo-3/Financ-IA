@@ -7,9 +7,11 @@ Si la actualización afecta 0 filas, lanza `CONFLICTO_CONCURRENCIA`.
 
 from __future__ import annotations
 
+from typing import Any, cast
 from uuid import UUID
 
 from sqlalchemy import select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -195,7 +197,7 @@ class ConvenioSqlAlchemyRepository:
             )
             .execution_options(synchronize_session=False)
         )
-        if resultado.rowcount != 1:
+        if cast(CursorResult[Any], resultado).rowcount != 1:
             raise ConflictoConcurrenciaError(
                 "El Convenio fue modificado por otra transacción; "
                 "reintente la confirmación"
@@ -217,7 +219,7 @@ class ConvenioSqlAlchemyRepository:
                 )
                 .execution_options(synchronize_session=False)
             )
-            if actualizado.rowcount != 1:
+            if cast(CursorResult[Any], actualizado).rowcount != 1:
                 raise NoEncontradoError(
                     f"No existe el Rubro {rubro.codigo} del Convenio"
                 )

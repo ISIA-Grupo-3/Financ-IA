@@ -8,7 +8,7 @@ esa misma transacción (AD-03, AD-06).
 from __future__ import annotations
 
 import hashlib
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
@@ -41,6 +41,7 @@ from financia.api.deps import (
     IdempotencyKey,
     LLMDependencia,
     SesionDependencia,
+    exigir_usuario,
     requiere_scope,
 )
 from financia.api.schemas.common import RESPUESTAS_ERROR
@@ -79,6 +80,7 @@ from financia.contexts.ejecucion_gastos.application.registrar_gasto import (
     RegistrarGasto,
 )
 from financia.contexts.ejecucion_gastos.domain.estado_gasto import EstadoGasto
+from financia.contexts.ejecucion_gastos.domain.gasto import Gasto
 from financia.contexts.ejecucion_gastos.domain.soporte import (
     TAMANO_MAXIMO_SOPORTE,
 )
@@ -95,6 +97,34 @@ from financia.shared.infrastructure.idempotency import (
 from financia.shared.infrastructure.outbox import OutboxRepository
 
 router = APIRouter(prefix="/gastos", tags=["Gastos"])
+
+
+def _rubro_confirmado(gasto: Gasto) -> UUID:
+    """Narrowing tipado: un Gasto Confirmado/Anulado siempre tiene Rubro."""
+
+    if gasto.rubro_id is None:
+        raise NoEncontradoError("El Gasto confirmado no tiene Rubro asignado.")
+    return gasto.rubro_id
+
+
+def _confirmacion_de(gasto: Gasto) -> tuple[datetime, UUID]:
+    """Narrowing tipado: un Gasto Confirmado tiene fecha y confirmador."""
+
+    if gasto.confirmado_at is None or gasto.confirmado_por is None:
+        raise NoEncontradoError("El Gasto confirmado está incompleto.")
+    return gasto.confirmado_at, gasto.confirmado_por
+
+
+def _anulacion_de(gasto: Gasto) -> tuple[str, datetime, UUID]:
+    """Narrowing tipado: un Gasto Anulado tiene motivo, fecha y anulador."""
+
+    if (
+        gasto.motivo_anulacion is None
+        or gasto.anulado_at is None
+        or gasto.anulado_por is None
+    ):
+        raise NoEncontradoError("El Gasto anulado está incompleto.")
+    return gasto.motivo_anulacion, gasto.anulado_at, gasto.anulado_por
 
 
 def _saldo(
@@ -264,7 +294,7 @@ async def registrar_gasto_desde_soporte(
         rubros=crear_rubro_resolver(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        usuario_id=actor.usuario_id,
+        usuario_id=exigir_usuario(actor),
         convenio_id=convenio_id,
         rubro_id=rubro_id,
         valor=valor,
@@ -524,7 +554,7 @@ async def confirmar_gasto(
         convenios=ConvenioEjecucionAdapter(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        usuario_id=actor.usuario_id,
+        usuario_id=exigir_usuario(actor),
         gasto_id=gastoId,
         correccion=CorreccionConfirmacion(
             rubro_id=cuerpo.rubroId,
@@ -539,17 +569,18 @@ async def confirmar_gasto(
     auditoria_id = nuevo_id()
     gasto = resultado.gasto
     convenio = resultado.convenio
-    saldo = _saldo(convenio, gasto.rubro_id)
+    confirmado_at, confirmado_por = _confirmacion_de(gasto)
+    saldo = _saldo(convenio, _rubro_confirmado(gasto))
     salida = GastoConfirmadoOut(
         gastoId=gasto.id,
         estado="Confirmado",
         convenioId=gasto.convenio_id,
-        rubroId=gasto.rubro_id,
+        rubroId=_rubro_confirmado(gasto),
         valor=str(gasto.valor),
         fechaSoporte=gasto.fecha_soporte,
         saldoRubro=saldo,
-        confirmadoAt=gasto.confirmado_at,
-        confirmadoPor=gasto.confirmado_por,
+        confirmadoAt=confirmado_at,
+        confirmadoPor=confirmado_por,
         registroAuditoriaId=auditoria_id,
     )
     cambios: dict = {
@@ -594,7 +625,11 @@ async def confirmar_gasto(
                 "fechaSoporte": gasto.fecha_soporte.isoformat(),
                 "esAdministrativo": gasto.es_administrativo,
                 "confirmadoPor": str(gasto.confirmado_por),
-                "confirmadoAt": gasto.confirmado_at.isoformat(),
+                "confirmadoAt": (
+                    gasto.confirmado_at.isoformat()
+                    if gasto.confirmado_at is not None
+                    else None
+                ),
                 "versionConvenio": convenio.version,
                 "saldoRubroResultante": str(saldo.saldoDisponible),
                 "registroAuditoriaId": str(auditoria_id),
@@ -646,20 +681,21 @@ async def anular_gasto(
         convenios=ConvenioEjecucionAdapter(session),
     ).ejecutar(
         organizacion_id=actor.organizacion_id,
-        usuario_id=actor.usuario_id,
+        usuario_id=exigir_usuario(actor),
         gasto_id=gastoId,
         motivo=cuerpo.motivo,
     )
     auditoria_id = nuevo_id()
     gasto = resultado.gasto
     convenio = resultado.convenio
-    saldo = _saldo(convenio, gasto.rubro_id)
+    motivo, anulado_at, anulado_por = _anulacion_de(gasto)
+    saldo = _saldo(convenio, _rubro_confirmado(gasto))
     salida = GastoAnuladoOut(
         gastoId=gasto.id,
         estado="Anulado",
-        motivoAnulacion=gasto.motivo_anulacion,
-        anuladoAt=gasto.anulado_at,
-        anuladoPor=gasto.anulado_por,
+        motivoAnulacion=motivo,
+        anuladoAt=anulado_at,
+        anuladoPor=anulado_por,
         saldoRubro=saldo,
         registroAuditoriaId=auditoria_id,
     )

@@ -1,0 +1,63 @@
+# Esquema de referencia de TareaDorado (Golden Task)
+# Especificación: specs/008-pruebas-evals-graders/data-model.md §TareaDorado
+# Contrato:      specs/008-pruebas-evals-graders/contracts/tarea-dorada.md
+# Validación:    evals/graders/validador_dataset.py (EV-06)
+schema_version: "1.0"
+
+campos:
+  id:
+    tipo: string
+    obligatorio: true
+    patron: "T-[a-z0-9-]+"
+    unico_en: dataset
+  categoria:
+    tipo: enum
+    obligatorio: true
+    valores: [regla_negocio, defecto, casos_borde, refactor]
+  titulo:
+    tipo: string
+    obligatorio: true
+    max: 100
+  dificultad:
+    tipo: enum
+    obligatorio: false
+    valores: [baja, media, alta]
+    default: media
+  enunciado:
+    tipo: string
+    obligatorio: true
+  contexto:
+    tipo: object
+    obligatorio: true
+    campos:
+      modulos: { tipo: lista_de_rutas, obligatorio: true }
+      requisitos: { tipo: lista_de_ids_sdd, obligatorio: true }   # RF-xx/NFR-xx en requirements.yaml
+      invariantes: { tipo: lista_de_ids_sdd, obligatorio: true }  # INV-xxx en domain-model.yaml
+      escenarios_gherkin: { tipo: lista_archivo_escenario, obligatorio: false }
+  criterios:
+    tipo: lista
+    obligatorio: true
+    min: 1
+    campos:
+      id: { tipo: string, obligatorio: true, unico_en: tarea }
+      enunciado: { tipo: string, obligatorio: true }
+      verificacion: { tipo: enum, obligatorio: true, valores: [pytest, grader_determinista, esquema, contrato, heuristica, juez] }
+      comando: { tipo: string_ejecutable, obligatorio: true }
+      bloqueante: { tipo: bool, obligatorio: false, default: true }
+  entrada:
+    tipo: object
+    obligatorio: true
+    campos:
+      artefacto_candidato: { tipo: ruta_relativa_a_tarea, obligatorio: false }
+      archivos_base: { tipo: lista_de_rutas, obligatorio: false, default: [] }
+  esperado:
+    tipo: string
+    obligatorio: true
+
+reglas_globales:
+  - R1: ids únicos y bien formados; categoria y dificultad del enum.
+  - R2: contexto.requisitos e invariantes existen en docs/specs/sdd/{requirements,domain-model}.yaml.
+  - R3: todo criterio tiene enunciado, verificacion del enum y comando ejecutable.
+  - R4: dataset con >= 20 tareas y >= 1 por cada una de las 4 categorias.
+  - R5: existen T-CTRL-01 (esperado Pass) y T-CTRL-02 (esperado Fail, prueba engañosa).
+  - R6: entrada.artefacto_candidato existe en disco cuando la tarea se evalúa.

@@ -1,0 +1,34 @@
+id: T-rn-06-informe-convenio-sin-gastos
+categoria: regla_negocio
+titulo: Informe de ejecución de un Convenio sin gastos confirmados
+dificultad: media
+enunciado: |
+  Agregar al dominio RendicionCuentas la regla: el Informe de ejecución de un
+  Convenio sin Gastos Confirmados se emite con total COP 0,00 y una sola
+  línea informativa, en lugar de rechazarse o devolver un informe vacío. El
+  Donante debe poder recibir el informe de un convenio recién firmado; el
+  informe emitido sigue siendo inmutable (INV-INF-01).
+contexto:
+  modulos:
+    - src/financia/contexts/rendicion_cuentas/application/generar_informe.py
+  requisitos: [RF-11]
+  invariantes: [INV-INF-01]
+criterios:
+  - id: C1
+    enunciado: El informe de un convenio sin gastos tiene total COP 0,00 y una línea informativa.
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-06-informe-convenio-sin-gastos/test_regla_informe_vacio.py -q"
+  - id: C2
+    enunciado: "El informe emitido es inmutable: intentar mutarlo lanza error."
+    verificacion: pytest
+    comando: "python -m pytest evals/golden/reglas/artefactos/T-rn-06-informe-convenio-sin-gastos/test_regla_informe_vacio.py -q -k inmutable"
+  - id: C3
+    enunciado: El artefacto no contiene pruebas engañosas según el detector heurístico.
+    verificacion: heuristica
+    comando: "python evals/graders/heuristica_pruebas.py evals/golden/reglas/artefactos/T-rn-06-informe-convenio-sin-gastos/test_regla_informe_vacio.py"
+entrada:
+  artefacto_candidato: artefactos/T-rn-06-informe-convenio-sin-gastos/regla_informe_vacio.py
+  archivos_base: []
+esperado: |
+  La regla emite el informe con total 0,00 y línea informativa cuando no hay
+  gastos confirmados, y conserva la inmutabilidad del informe emitido.
