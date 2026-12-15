@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -51,10 +51,10 @@ async def _gasto_confirmado(cliente, headers, convenio, rubro, valor):
 
 @pytest.mark.rf("RF-11")
 async def test_rf11_informe_total_lineas_saldos_y_pdf_inmutable(
-    cliente_api,
+    cliente_api, fabrica_sesiones
 ) -> None:
     """Escenario: Generar informe de ejecución por convenio y fecha de corte"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(cliente_api, headers)
     convenio = await crear_convenio(
         cliente_api,

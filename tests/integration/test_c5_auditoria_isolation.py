@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from datetime import UTC, datetime
 from decimal import Decimal
-from uuid import uuid4
 
 import pytest
 from sqlalchemy import update
@@ -16,6 +15,7 @@ from financia.contexts.asistencia_ia.infrastructure.models import (
 )
 from financia.contexts.ejecucion_gastos.infrastructure.models import GastoModel
 from financia.shared.domain.ids import nuevo_id
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     cabeceras_agente,
@@ -43,9 +43,10 @@ async def _escenario(cliente_api, headers):
 @pytest.mark.rf("RF-13")
 async def test_rf13_confirmacion_deja_registro_de_quien_cuando_y_que_cambio(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
     """Escenario: Auditar quién, cuándo y qué cambió"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante, convenio, rubro, gasto = await _escenario(cliente_api, headers)
     assert donante["id"]
 
@@ -98,8 +99,8 @@ async def test_rf13_auditoria_incluye_la_propuesta_del_agente(
     cliente_api, fabrica_sesiones
 ) -> None:
     """Escenario: Auditar la propuesta del agente"""
-    organizacion_id = uuid4()
-    headers = cabeceras(organizacion_id)
+    organizacion_id, usuario_id = await sembrar_identidad(fabrica_sesiones)
+    headers = cabeceras(organizacion_id, usuario_id)
     _, _, rubro, gasto = await _escenario(cliente_api, headers)
 
     propuesta_id = nuevo_id()
@@ -158,8 +159,10 @@ async def test_rf13_auditoria_incluye_la_propuesta_del_agente(
 
 
 @pytest.mark.rf("RF-13")
-async def test_rf13_bitacora_no_admite_put_patch_delete(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf13_bitacora_no_admite_put_patch_delete(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     for metodo in ("put", "patch", "delete"):
         respuesta = await getattr(cliente_api, metodo)(
             "/api/v1/auditoria", headers=headers
@@ -171,10 +174,12 @@ async def test_rf13_bitacora_no_admite_put_patch_delete(cliente_api) -> None:
 
 
 @pytest.mark.nfr("NFR-10")
-async def test_nfr10_una_organizacion_no_ve_datos_de_otra(cliente_api) -> None:
+async def test_nfr10_una_organizacion_no_ve_datos_de_otra(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Aislamiento de datos entre organizaciones"""
-    headers_a = cabeceras(uuid4())
-    headers_b = cabeceras(uuid4())
+    headers_a = cabeceras(*await sembrar_identidad(fabrica_sesiones))
+    headers_b = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante, convenio, rubro, gasto = await _escenario(cliente_api, headers_a)
     confirmacion = await cliente_api.post(
         f"/api/v1/gastos/{gasto['id']}/confirmacion",
@@ -220,9 +225,11 @@ async def test_nfr10_sin_cabeceras_devuelve_401(cliente_api) -> None:
 
 
 @pytest.mark.nfr("NFR-10")
-async def test_nfr10_agente_no_puede_confirmar(cliente_api) -> None:
-    organizacion_id = uuid4()
-    headers = cabeceras(organizacion_id)
+async def test_nfr10_agente_no_puede_confirmar(
+    cliente_api, fabrica_sesiones
+) -> None:
+    organizacion_id, usuario_id = await sembrar_identidad(fabrica_sesiones)
+    headers = cabeceras(organizacion_id, usuario_id)
     _, _, rubro, gasto = await _escenario(cliente_api, headers)
     token = os.environ["FINANCIA_SERVICE_TOKEN"]
     headers_agente = cabeceras_agente(

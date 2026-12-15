@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
-
 import pytest
 
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -25,9 +24,10 @@ async def _convenio_y_rubro(cliente_api, headers, **kwargs):
 @pytest.mark.rf("RF-07")
 async def test_rf07_sobre_ejecucion_revierte_y_devuelve_409(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
     """Escenario: Bloquear la sobre-ejecución de un rubro"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(
         cliente_api, headers, monto="1000000.00", tope="1000000.00"
     )
@@ -67,9 +67,11 @@ async def test_rf07_sobre_ejecucion_revierte_y_devuelve_409(
 
 
 @pytest.mark.rf("RF-07")
-async def test_rf07_fecha_fuera_de_vigencia_devuelve_422(cliente_api) -> None:
+async def test_rf07_fecha_fuera_de_vigencia_devuelve_422(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Bloquear gasto cuya fecha del soporte está fuera de vigencia"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(cliente_api, headers)
     gasto = await crear_gasto(
         cliente_api,
@@ -89,8 +91,10 @@ async def test_rf07_fecha_fuera_de_vigencia_devuelve_422(cliente_api) -> None:
 
 
 @pytest.mark.rf("RF-07")
-async def test_rf07_borde_exacto_de_vigencia_es_aceptado(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf07_borde_exacto_de_vigencia_es_aceptado(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(cliente_api, headers)
     gasto = await crear_gasto(
         cliente_api,
@@ -111,9 +115,10 @@ async def test_rf07_borde_exacto_de_vigencia_es_aceptado(cliente_api) -> None:
 @pytest.mark.rf("RF-15")
 async def test_rf15_limite_administrativo_superado_devuelve_422(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
     """Escenario: Bloquear gasto administrativo que supera el porcentaje pactado"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(
         cliente_api, headers, monto="1000000.00", tope="1000000.00"
     )
@@ -138,8 +143,9 @@ async def test_rf15_limite_administrativo_superado_devuelve_422(
 @pytest.mark.rf("RF-15")
 async def test_rf15_borde_exacto_administrativo_es_aceptado(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(
         cliente_api, headers, monto="1000000.00", tope="1000000.00"
     )
@@ -162,8 +168,10 @@ async def test_rf15_borde_exacto_administrativo_es_aceptado(
 
 
 @pytest.mark.rf("RF-14")
-async def test_rf14_anulacion_con_motivo_libera_saldo(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf14_anulacion_con_motivo_libera_saldo(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(cliente_api, headers)
     gasto = await crear_gasto(
         cliente_api,
@@ -200,8 +208,10 @@ async def test_rf14_anulacion_con_motivo_libera_saldo(cliente_api) -> None:
 
 
 @pytest.mark.rf("RF-14")
-async def test_rf14_segunda_anulacion_devuelve_409(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf14_segunda_anulacion_devuelve_409(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(cliente_api, headers)
     gasto = await crear_gasto(
         cliente_api,
@@ -231,8 +241,10 @@ async def test_rf14_segunda_anulacion_devuelve_409(cliente_api) -> None:
 
 
 @pytest.mark.rf("RF-14")
-async def test_rf14_no_se_anula_un_gasto_propuesto(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf14_no_se_anula_un_gasto_propuesto(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio_y_rubro(cliente_api, headers)
     gasto = await crear_gasto(
         cliente_api,

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
@@ -25,6 +24,7 @@ from financia.contexts.asistencia_ia.infrastructure.llm_log import LLMCallLogger
 from financia.contexts.asistencia_ia.infrastructure.resilient_provider import (
     ResilientProvider,
 )
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -77,7 +77,9 @@ async def _convenio(cliente, headers, **kwargs):
 
 
 @pytest.mark.rf("RF-03")
-async def test_rf03_rf04_documenta_rutas_c6(cliente_api) -> None:
+async def test_rf03_rf04_documenta_rutas_c6(
+    cliente_api, fabrica_sesiones
+) -> None:
     esquema = await cliente_api.get("/openapi.json")
     assert esquema.status_code == 200
     rutas = esquema.json()["paths"]
@@ -86,9 +88,11 @@ async def test_rf03_rf04_documenta_rutas_c6(cliente_api) -> None:
 
 
 @pytest.mark.rf("RF-03")
-async def test_rf03_soporte_pdf_crea_gasto_propuesto(cliente_api) -> None:
+async def test_rf03_soporte_pdf_crea_gasto_propuesto(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Cargar soporte PDF y crear gasto Propuesto"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(cliente_api, headers)
 
     respuesta = await _crear_gasto_desde_soporte(
@@ -109,9 +113,9 @@ async def test_rf03_soporte_pdf_crea_gasto_propuesto(cliente_api) -> None:
 
 @pytest.mark.rf("RF-03")
 async def test_rf03_soporte_tipo_invalido_devuelve_soporte_invalido(
-    cliente_api,
+    cliente_api, fabrica_sesiones,
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(cliente_api, headers)
 
     respuesta = await cliente_api.post(
@@ -134,10 +138,10 @@ async def test_rf03_soporte_tipo_invalido_devuelve_soporte_invalido(
 
 @pytest.mark.rf("RF-03")
 async def test_rf03_soporte_mayor_a_10_mb_devuelve_soporte_invalido(
-    cliente_api,
+    cliente_api, fabrica_sesiones,
 ) -> None:
     """Escenario: Rechazar soporte que excede 10 MB o tiene formato no permitido"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(cliente_api, headers)
 
     respuesta = await cliente_api.post(
@@ -167,13 +171,13 @@ async def test_rf03_soporte_mayor_a_10_mb_devuelve_soporte_invalido(
 @pytest.mark.rf("RF-04")
 @pytest.mark.rf("RF-05")
 async def test_rf04_rf05_propuesta_con_saldo_resultante_sin_confirmar(
-    cliente_api,
+    cliente_api, fabrica_sesiones,
 ) -> None:
     """Escenario: Proponer convenio y rubro con saldo resultante
 
     Escenario: La propuesta no cambia el saldo hasta la confirmación
     """
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(
         cliente_api,
         headers,
@@ -245,8 +249,10 @@ async def test_rf04_rf05_propuesta_con_saldo_resultante_sin_confirmar(
 
 
 @pytest.mark.rf("RF-04")
-async def test_rf04_extraccion_aceptada_y_persistida(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf04_extraccion_aceptada_y_persistida(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(cliente_api, headers)
     alta = await _crear_gasto_desde_soporte(
         cliente_api,
@@ -294,10 +300,10 @@ class _ProveedorQueNoDebeLlamarse:
 
 @pytest.mark.nfr("NFR-06")
 async def test_nfr06_api_avisa_menos_de_1s_con_circuito_abierto(
-    cliente_api, app_api, tmp_path
+    cliente_api, fabrica_sesiones, app_api, tmp_path
 ) -> None:
     """Escenario: Degradación con aviso y registro manual disponible"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(cliente_api, headers)
     alta = await _crear_gasto_desde_soporte(
         cliente_api,
@@ -336,8 +342,10 @@ async def test_nfr06_api_avisa_menos_de_1s_con_circuito_abierto(
 
 
 @pytest.mark.rf("RF-05")
-async def test_rf05_segunda_propuesta_reutiliza_la_existente(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf05_segunda_propuesta_reutiliza_la_existente(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro = await _convenio(cliente_api, headers)
     alta = await _crear_gasto_desde_soporte(
         cliente_api,

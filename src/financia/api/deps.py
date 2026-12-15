@@ -1,9 +1,12 @@
 """Dependencias HTTP: autenticación de desarrollo, tenant y sesión.
 
 La autenticación real del Entregable 2 será JWT; para el prototipo se aceptan
-las cabeceras ``X-User-Id``, ``X-Organizacion-Id``, ``X-Rol`` y ``X-Scopes``.
-El servidor MCP se identifica con el token de servicio y recibe solo scopes de
-propuesta/lectura: nunca ``gastos:write`` (constitución III).
+las cabeceras ``X-User-Id``, ``X-Organizacion-Id``, ``X-Rol`` y ``X-Scopes``,
+**validadas contra el registro de usuarios** (SEG-08, specs/009): el usuario
+debe existir en la organización declarada, estar activo y el rol de la
+cabecera debe coincidir con el registrado. El servidor MCP se identifica con
+el token de servicio y recibe solo scopes de propuesta/lectura: nunca
+``gastos:write`` (constitución III).
 """
 
 from __future__ import annotations
@@ -26,6 +29,10 @@ from financia.contexts.asesoria_normativa.application.ports import (
 from financia.contexts.asistencia_ia.application.ports import LLMProvider
 from financia.contexts.identidad_auditoria.domain.registro_auditoria import (
     ActorTipo,
+)
+from financia.contexts.identidad_auditoria.domain.usuario import Usuario
+from financia.contexts.identidad_auditoria.infrastructure.repositories import (
+    UsuarioSqlAlchemyRepository,
 )
 from financia.shared.domain.errors import (
     NoAutenticadoError,
@@ -92,8 +99,34 @@ def _es_token_servicio(authorization: str | None, settings: Settings) -> bool:
     return secrets.compare_digest(recibido, esperado)
 
 
+async def _usuario_registrado(
+    request: Request, organizacion_id: UUID, usuario_id: UUID
+) -> Usuario | None:
+    """Usuario registrado y activo de la organización (SEG-08, specs/009).
+
+    La identidad de cabecera debe estar respaldada por ``identidad.usuarios``:
+    usa la sesión de la petición cuando el middleware ya la creó y, si no,
+    una consulta corta de solo lectura contra el ``sessionmaker`` de la app.
+    """
+
+    repositorio = UsuarioSqlAlchemyRepository
+    sesion = getattr(request.state, "db_session", None)
+    if sesion is not None:
+        return await repositorio(sesion).obtener(organizacion_id, usuario_id)
+    fabrica = request.app.state.sessionmaker
+    async with fabrica() as propia:
+        return await repositorio(propia).obtener(organizacion_id, usuario_id)
+
+
 async def obtener_actor(request: Request) -> Actor:
-    """Resuelve organización, usuario, rol, actor y scopes del request."""
+    """Resuelve organización, usuario, rol, actor y scopes del request.
+
+    SEG-08 (specs/009, threat-model V1): la organización y el rol declarados
+    por cabecera se validan contra el registro de usuarios — un usuario solo
+    actúa en su organización y con el rol que tiene registrado. La respuesta
+    de rechazo es genérica: no revela si falló la membresía, el estado o el
+    rol.
+    """
 
     settings = get_settings()
     organizacion_id = _uuid(
@@ -135,6 +168,17 @@ async def obtener_actor(request: Request) -> Actor:
     if rol not in _ROLES:
         raise NoAutenticadoError(
             "X-Rol debe ser tesorero, director o admin."
+        )
+
+    # SEG-08: la identidad debe estar respaldada por el registro. El usuario
+    # debe existir en la organización declarada, estar activo y el rol de la
+    # cabecera debe coincidir con el registrado (el agente MCP actúa en
+    # nombre de ese usuario y pasa por la misma validación).
+    usuario = await _usuario_registrado(request, organizacion_id, usuario_id)
+    if usuario is None or not usuario.activo or usuario.rol.value != rol:
+        raise NoAutenticadoError(
+            "La identidad no corresponde a un usuario activo de la "
+            "organización con ese rol."
         )
 
     scopes_texto = request.headers.get("X-Scopes")

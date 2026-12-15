@@ -27,3 +27,20 @@ aquí un archivo con:
 
 Los NFR medidos (NFR-01..04, NFR-08, NFR-09) se archivan aquí vía
 `scripts/medir_nfr_e3.py` (EV-04).
+
+## Contenido de la capa de seguridad (spec 009, punto 3)
+
+| Archivo | Qué evidencia | Tarea |
+| :--- | :--- | :--- |
+| `seguridad-antes.md` | Batería V1 contra `deps.py` sin membresía/rol: 6 ataques triunfan (rojo). | T006 |
+| `seguridad-despues.md` | 20/20 pruebas de seguridad en verde, lectura por vector y límites de medición («no medido»). | T015, T021 |
+| `dependencias-audit.md` | `auditar_dependencias.py` en modo `pip-audit` y `snapshot`; CVE de pytest corregido. | T019 |
+
+Los comandos oficiales son:
+
+```bash
+.venv/bin/python -m pytest tests/security -m seg -q
+.venv/bin/python scripts/auditar_dependencias.py
+.venv/bin/python scripts/auditar_dependencias.py --offline
+```
+

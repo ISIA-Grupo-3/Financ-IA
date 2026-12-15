@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
-
 import pytest
 
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -18,13 +17,14 @@ from tests.integration.api_helpers import (
 @pytest.mark.rf("RF-02")
 async def test_rf01_rf02_alta_y_consulta_de_donante_y_convenio(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
     """Escenario: Registrar donante con NIT válido
 
     Escenario: Registrar convenio con rubros dentro del monto
     """
-    organizacion_id = uuid4()
-    headers = cabeceras(organizacion_id)
+    organizacion_id, usuario_id = await sembrar_identidad(fabrica_sesiones)
+    headers = cabeceras(organizacion_id, usuario_id)
 
     donante = await crear_donante(
         cliente_api, headers, nit=nit_valido("900123456")
@@ -64,9 +64,11 @@ async def test_rf01_rf02_alta_y_consulta_de_donante_y_convenio(
 
 
 @pytest.mark.rf("RF-01")
-async def test_rf01_nit_duplicado_en_la_organizacion(cliente_api) -> None:
+async def test_rf01_nit_duplicado_en_la_organizacion(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Rechazar NIT duplicado dentro de la misma organización"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     nit = nit_valido("900123456")
     await crear_donante(cliente_api, headers, nit=nit)
 
@@ -87,9 +89,11 @@ async def test_rf01_nit_duplicado_en_la_organizacion(cliente_api) -> None:
 
 
 @pytest.mark.rf("RF-02")
-async def test_rf02_suma_de_topes_supera_monto(cliente_api) -> None:
+async def test_rf02_suma_de_topes_supera_monto(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Rechazar convenio cuya suma de topes supera el monto"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(cliente_api, headers)
 
     respuesta = await cliente_api.post(

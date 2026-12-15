@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
-
 import pytest
 
 from financia.contexts.asesoria_normativa.infrastructure.embeddings import (
@@ -13,13 +11,14 @@ from tests.fixtures.preguntas_normativas import (
     PREGUNTAS_DENTRO,
     PREGUNTAS_FUERA,
 )
+from tests.identidad import sembrar_identidad
 from tests.integration.c7_helpers import ingerir_corpus, limpiar_normativa
 
 
-def _cabeceras() -> dict[str, str]:
+def _cabeceras(organizacion_id, usuario_id) -> dict[str, str]:
     return {
-        "X-Organizacion-Id": str(uuid4()),
-        "X-User-Id": str(uuid4()),
+        "X-Organizacion-Id": str(organizacion_id),
+        "X-User-Id": str(usuario_id),
         "X-Scopes": "normativa:read",
     }
 
@@ -38,11 +37,11 @@ async def _preparar(app_api) -> None:
 
 @pytest.mark.rf("RF-08")
 async def test_c7_endpoint_json_por_defecto_con_cita(
-    app_api, cliente_api
+    app_api, cliente_api, fabrica_sesiones
 ) -> None:
     """Escenario: Responder consulta normativa con citas verificables"""
     await _preparar(app_api)
-    cabeceras = _cabeceras()
+    cabeceras = _cabeceras(*await sembrar_identidad(fabrica_sesiones))
 
     respuesta = await cliente_api.post(
         "/api/v1/consultas-normativas",
@@ -72,7 +71,7 @@ async def test_c7_endpoint_json_por_defecto_con_cita(
 
 @pytest.mark.rf("RF-09")
 async def test_c7_endpoint_sin_fundamento_no_cita(
-    app_api, cliente_api
+    app_api, cliente_api, fabrica_sesiones
 ) -> None:
     """Escenario: Declarar sin fundamento cuando el corpus no cubre la pregunta"""
     await _preparar(app_api)
@@ -80,7 +79,7 @@ async def test_c7_endpoint_sin_fundamento_no_cita(
     respuesta = await cliente_api.post(
         "/api/v1/consultas-normativas",
         json={"pregunta": PREGUNTAS_FUERA[0]},
-        headers=_cabeceras(),
+        headers=_cabeceras(*await sembrar_identidad(fabrica_sesiones)),
     )
 
     assert respuesta.status_code == 200
@@ -94,10 +93,10 @@ async def test_c7_endpoint_sin_fundamento_no_cita(
 
 @pytest.mark.rf("RF-08")
 async def test_c7_endpoint_streaming_opcional_apagado_por_defecto(
-    app_api, cliente_api
+    app_api, cliente_api, fabrica_sesiones
 ) -> None:
     await _preparar(app_api)
-    cabeceras = _cabeceras()
+    cabeceras = _cabeceras(*await sembrar_identidad(fabrica_sesiones))
 
     por_defecto = await cliente_api.post(
         "/api/v1/consultas-normativas",

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -47,9 +47,9 @@ async def _crear_gasto(cliente, headers, convenio, rubro, valor="500000.00"):
 @pytest.mark.rf("RF-04")
 @pytest.mark.rf("RF-05")
 async def test_rf04_rf05_flujo_termina_esperando_confirmacion_humana(
-    cliente_api,
+    cliente_api, fabrica_sesiones
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(cliente_api, headers)
     convenio = await crear_convenio(
         cliente_api,
@@ -109,9 +109,9 @@ async def test_rf04_rf05_flujo_termina_esperando_confirmacion_humana(
 
 @pytest.mark.rf("RF-07")
 async def test_rf07_flujo_bloquea_sobre_ejecucion_sin_confirmar(
-    cliente_api,
+    cliente_api, fabrica_sesiones
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(cliente_api, headers)
     convenio = await crear_convenio(
         cliente_api,
@@ -147,9 +147,9 @@ async def test_rf07_flujo_bloquea_sobre_ejecucion_sin_confirmar(
 
 @pytest.mark.rf("RF-06")
 async def test_rf06_flujo_no_acepta_un_gasto_ya_confirmado(
-    cliente_api,
+    cliente_api, fabrica_sesiones
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(cliente_api, headers)
     convenio = await crear_convenio(
         cliente_api,

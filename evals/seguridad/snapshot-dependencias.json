@@ -1,0 +1,15 @@
+{
+  "fecha_corte": "2026-12-15",
+  "fuente": "pip-audit 2.10.1 (OSV/PyPI Advisory)",
+  "comando": ".venv/bin/python -m pip_audit -r requirements.txt -r requirements-dev.txt --format json",
+  "hallazgos_previos": [
+    {
+      "paquete": "pytest",
+      "version_afectada": "<9.0.3",
+      "identificadores": ["PYSEC-2026-1845", "CVE-2025-71176", "GHSA-6w46-j5rx-g56g"],
+      "descripcion": "pytest through 9.0.2 on UNIX relies on directories with the /tmp/pytest-of-{user} name pattern, which allows local users to cause a denial of service or possibly gain privileges.",
+      "correccion": "requirements-dev.txt actualizado a pytest>=9.0.3,<10 (instalado 9.2.0) y pytest-asyncio>=1.5,<2 por compatibilidad"
+    }
+  ],
+  "vulnerabilidades": []
+}

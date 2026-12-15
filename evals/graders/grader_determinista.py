@@ -38,6 +38,7 @@ BDD_SYNC = (
     RAIZ / "skills" / "bdd-pytest-sync" / "scripts" / "bdd_pytest_sync.py"
 )
 VALIDADOR = Path(__file__).resolve().parent / "validador_dataset.py"
+AUDIT_DEPENDENCIAS = RAIZ / "scripts" / "auditar_dependencias.py"
 
 TIMEOUT_VERIFICACIONES = 900  # pytest completo puede tardar
 MAXIMO_SALIDA = 4000
@@ -121,6 +122,9 @@ def verificar_repo() -> dict:
         _ejecutar("tipos_mypy", _resolver_comando("tipos_mypy", [])),
         _ejecutar(
             "arquitectura_capas_arch_guard", [py, str(ARCH_GUARD)]
+        ),
+        _ejecutar(
+            "audit_dependencias", [py, str(AUDIT_DEPENDENCIAS)]
         ),
         _ejecutar(
             "pruebas_pytest_cobertura_80",

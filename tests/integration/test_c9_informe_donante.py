@@ -10,11 +10,11 @@ from __future__ import annotations
 import hashlib
 from io import BytesIO
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 from pypdf import PdfReader
 
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import cabeceras, crear_donante, nit_valido
 
 _FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "soportes"
@@ -82,9 +82,9 @@ async def _gasto_confirmado(
 
 @pytest.mark.rf("RF-11")
 async def test_c9_informe_total_saldo_inmutabilidad_y_pdf_abre(
-    cliente_api,
+    cliente_api, fabrica_sesiones
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(
         cliente_api,
         headers,

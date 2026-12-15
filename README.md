@@ -835,7 +835,7 @@ las pruebas de integración) y el venv del repositorio
 .venv/bin/python -m pytest -q --cov --cov-config=tests/coverage/.coveragerc
 ```
 
-**Esperado:** 169 pruebas en verde y cobertura de líneas **≥ 80 %** sobre la
+**Esperado:** 189 pruebas en verde y cobertura de líneas **≥ 80 %** sobre la
 lógica de negocio (capas `domain` + `application` de los seis contexts y
 `financia_mcp`); el comando falla si el umbral no se alcanza. Trazabilidad:
 
@@ -866,8 +866,9 @@ determinista):
 
 **Esperado en `--juego-control`:** `T-CTRL-01: PASS` en ambos graders,
 `T-CTRL-02: FAIL` (detecta la prueba engañosa) y exit 0. El grader
-determinista ejecuta compilación, `ruff`, `mypy`, `arch-guard`, `pytest` con
-cobertura, `bdd-pytest-sync --strict` y validación de contratos; el
+determinista ejecuta compilación, `ruff`, `mypy`, `arch-guard`,
+`audit_dependencias`, `pytest` con cobertura, `bdd-pytest-sync --strict` y
+validación de contratos; el
 LLM-as-a-Judge califica con la rúbrica de
 [`evals/graders/rubrica.yaml`](evals/graders/rubrica.yaml) (1 a 5 por
 dimensión: calidad, legibilidad, cobertura de casos borde, pruebas engañosas).
@@ -904,3 +905,81 @@ se declara cumplimiento).
 - Mediciones NFR: [`evidence/e3/nfr-e3-resumen.md`](evidence/e3/nfr-e3-resumen.md).
 - Corridas del pipeline: [`evals/reports/`](evals/reports/).
 - Calibración: [`evals/calibracion/calibracion.md`](evals/calibracion/calibracion.md).
+
+## 14. Entregable 3: seguridad del código generado por IA
+
+Especificación: [`specs/009-seguridad-codigo-ia/`](specs/009-seguridad-codigo-ia/).
+Modelado de amenazas y matriz de exposición por endpoint/contexto:
+[`threat-model.md`](specs/009-seguridad-codigo-ia/threat-model.md).
+
+### 14.1 Vectores cubiertos
+
+| Vector | Amenaza (OWASP / STRIDE) | Superficie | Control |
+| :--- | :--- | :--- | :--- |
+| V1 | Control de acceso roto / escalamiento (A01, Spoofing/Elevation) | `deps.py::obtener_actor`, MCP | membresía + estado + rol contra `identidad.usuarios`; 401 genérico |
+| V2 | Inyección SQL, prompt y logs (A03, Tampering) | rutas, filtros, RAG, cabeceras de correlación | ORM parametrizado, generación anclada a Fragmentos, `_id_seguro` |
+| V3 | Exposición de secretos y datos (A02/A09, Information Disclosure) | `.env*`, logs, errores, evidencia LLM | `SecretStr`, comparación en tiempo constante, logs solo con metadatos |
+| V4 | Dependencias alucinadas/vulnerables (A06, Supply Chain) | requirements | `scripts/auditar_dependencias.py` + snapshot con fecha de corte |
+
+### 14.2 Batería de pruebas negativas (20)
+
+```bash
+.venv/bin/python -m pytest tests/security -m seg -q
+```
+
+**Esperado:** `20 passed`. Cada prueba declara su vector y su requisito
+`SEG-xx` con el marcador `seg(...)`; la trazabilidad la consume
+`bdd-pytest-sync --strict` sin marcarlas como huérfanas.
+
+- V1: 9 pruebas (`test_seg_v1_control_acceso.py`), incluida la mutación de
+  regresión que retira el control de membresía y demuestra que la prueba
+  cross-tenant fallaría.
+- V2: 4 pruebas de inyección (`test_seg_v2_inyeccion.py`) + 2 de parámetros
+  (`test_seg_v5_parametros.py`), con dobles de «control relajado» declarados
+  en el docstring.
+- V3: 3 pruebas (`test_seg_v3_secretos.py`).
+- V4: 2 pruebas (`test_seg_v4_dependencias.py`).
+
+### 14.3 Auditoría de dependencias
+
+```bash
+.venv/bin/python scripts/auditar_dependencias.py            # pip-audit si hay red
+.venv/bin/python scripts/auditar_dependencias.py --offline  # snapshot versionado
+```
+
+**Esperado:** exit 0, 26 requirements resueltos y 0 CVEs. Si no hay red ni
+snapshot, el script declara `no_medido: true` con su motivo y sale 1 (nunca
+Pass por omisión). Un hallazgo bloquea el repo en el grader determinista
+(verificación `audit_dependencias`).
+
+### 14.4 Antes y después
+
+- Antes: [`evidence/e3/seguridad-antes.md`](evidence/e3/seguridad-antes.md) —
+  contra `deps.py` sin membresía/rol, 6 ataques V1 triunfan (lectura y
+  confirmación cross-tenant, rol por cabecera, usuario fantasma).
+- Después: [`evidence/e3/seguridad-despues.md`](evidence/e3/seguridad-despues.md)
+  — 20/20 en verde contra el código endurecido.
+- Dependencias: [`evidence/e3/dependencias-audit.md`](evidence/e3/dependencias-audit.md)
+  — CVE de pytest 8.4.2 corregido y corrida oficial sin hallazgos.
+
+**Límite declarado:** la inyección de prompt se mide con el adaptador
+simulado determinista y con un doble que obedece la instrucción; el modelo
+Gemini real no se invoca sin `GEMINI_API_KEY` y se declara «no medido» en la
+evidencia.
+
+### 14.5 Gates de commit
+
+```bash
+.venv/bin/python -m pytest -q --cov --cov-config=tests/coverage/.coveragerc
+ruff check src tests
+.venv/bin/python -m mypy --no-incremental
+.venv/bin/python skills/arch-guard/scripts/arch_guard.py
+.venv/bin/python skills/bdd-pytest-sync/scripts/bdd_pytest_sync.py --strict
+.venv/bin/python .claude/skills/rtm-audit/scripts/rtm_audit.py --write
+.venv/bin/python evals/graders/grader_determinista.py --repo
+```
+
+**Esperado:** suite en verde con cobertura ≥ 80 %, `ruff` limpio, 0 errores de
+`mypy` en 159 archivos, 0 violaciones de `arch-guard`, 24/24 Must y 0
+huérfanas, `rtm-audit` con 0 errores y `REPO: PASS` en el grader.
+

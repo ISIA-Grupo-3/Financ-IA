@@ -7,9 +7,10 @@ qué requisitos con escenarios no tienen ninguna prueba. Genera la matriz
 escenario -> prueba en ``evidence/e2/cobertura-bdd.md``.
 
 La Skill no genera pruebas: solo mide y exige. La trazabilidad de una prueba se
-declara con un marcador de requisito (``@pytest.mark.rf("RF-07")`` o el mismo
-texto en el docstring) y, para cubrir un escenario concreto, con una línea
-``Escenario: <título exacto>`` en el docstring de la prueba.
+declara con un marcador de requisito (``@pytest.mark.rf("RF-07")``, el mismo
+texto en el docstring, o ``@pytest.mark.seg("SEG-xx")`` para las pruebas de
+seguridad de ``tests/security/``) y, para cubrir un escenario concreto, con una
+línea ``Escenario: <título exacto>`` en el docstring de la prueba.
 
 Uso:
     bdd_pytest_sync.py [--root DIR] [--write] [--json] [--strict]
@@ -36,9 +37,13 @@ REQUISITO_TAG = re.compile(r"^@(RF|NFR)-\d{2}$")
 AGG_TAG = re.compile(r"^@agg:(\S+)$")
 BC_TAG = re.compile(r"^@bc:(\S+)$")
 REQ_ID = re.compile(r"^(?:RF|NFR)-\d{2}$")
+# Requisitos de seguridad del proceso (specs/009-seguridad-codigo-ia):
+# trazabilidad válida para las pruebas de tests/security (SEG-05).
+SEG_ID = re.compile(r"^SEG-\d{2}$")
+SEG_EN_SPEC = re.compile(r"^-\s+\*\*(SEG-\d{2})\*\*", re.MULTILINE)
 REQ_EN_DOCSTRING = re.compile(r"\b(?:RF|NFR)-\d{2}\b")
 MARCADOR_EN_DOCSTRING = re.compile(
-    r"""@?pytest\.mark\.(?:rf|nfr)\(\s*['"]([^'"]+)['"]\s*\)"""
+    r"""@?pytest\.mark\.(?:rf|nfr|seg)\(\s*['"]([^'"]+)['"]\s*\)"""
 )
 ESCENARIO_EN_DOCSTRING = re.compile(
     r"^\s*Escenario:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE
@@ -143,7 +148,11 @@ def _valores_del_marcador(decorador: ast.AST) -> list[str]:
     if not isinstance(decorador, ast.Call):
         return []
     objetivo = decorador.func
-    if not isinstance(objetivo, ast.Attribute) or objetivo.attr not in {"rf", "nfr"}:
+    if not isinstance(objetivo, ast.Attribute) or objetivo.attr not in {
+        "rf",
+        "nfr",
+        "seg",
+    }:
         return []
     valores: list[str] = []
     for argumento in decorador.args:
@@ -153,7 +162,11 @@ def _valores_del_marcador(decorador: ast.AST) -> list[str]:
         valor = palabra.value
         if isinstance(valor, ast.Constant) and isinstance(valor.value, str):
             valores.append(valor.value)
-    return [valor for valor in valores if REQ_ID.match(valor)]
+    return [
+        valor
+        for valor in valores
+        if REQ_ID.match(valor) or SEG_ID.match(valor)
+    ]
 
 
 def _requisitos_decoradores(decoradores: list[ast.expr]) -> list[str]:
@@ -319,8 +332,9 @@ def construir_reporte(
     requisitos: dict[str, dict],
     referencias_invalidas: list[dict],
     errores_sintaxis: list[dict],
+    ids_seg: set[str] | None = None,
 ) -> dict:
-    ids_validos = set(requisitos)
+    ids_validos = set(requisitos) | set(ids_seg or set())
 
     trazadas = [p for p in pruebas if ids_validos & set(p["requisitos"])]
     huerfanas = []
@@ -419,8 +433,11 @@ def markdown(reporte: dict, requisitos: dict[str, dict]) -> str:
         "",
         "## Regla de emparejamiento",
         "",
-        "Una prueba declara su requisito con `@pytest.mark.rf(\"RF-xx\")` o "
-        "`@pytest.mark.nfr(\"NFR-xx\")` (decorador o docstring). Para acreditar "
+        "Una prueba declara su requisito con `@pytest.mark.rf(\"RF-xx\")`, "
+        "`@pytest.mark.nfr(\"NFR-xx\")` (decorador o docstring) o, para las "
+        "pruebas de seguridad de `tests/security/`, "
+        "`@pytest.mark.seg(\"SEG-xx\")` con el id declarado en "
+        "`specs/009-seguridad-codigo-ia/spec.md`. Para acreditar "
         "un escenario concreto, el docstring de la prueba incluye "
         "`Escenario: <título exacto del .feature>`. Una prueba sin esa línea "
         "solo cuenta como cobertura *por requisito*, no como prueba directa "
@@ -516,6 +533,20 @@ def markdown(reporte: dict, requisitos: dict[str, dict]) -> str:
 # Main
 # ---------------------------------------------------------------------------
 
+def cargar_ids_seguridad(root: Path) -> set[str]:
+    """Ids SEG-xx válidos declarados en specs/009-seguridad-codigo-ia/spec.md.
+
+    Una prueba ``seg("SEG-xx")`` solo es trazabilidad válida si el id existe
+    en el spec de seguridad (SEG-05); si el spec no existe, el conjunto es
+    vacío y toda referencia SEG queda huérfana (fail-safe).
+    """
+
+    spec_seguridad = root / "specs" / "009-seguridad-codigo-ia" / "spec.md"
+    if not spec_seguridad.exists():
+        return set()
+    return set(SEG_EN_SPEC.findall(spec_seguridad.read_text(encoding="utf-8")))
+
+
 def ejecutar(root: Path) -> tuple[dict, dict[str, dict]]:
     specs = root / "docs" / "specs"
     features_dir = specs / "features"
@@ -551,6 +582,7 @@ def ejecutar(root: Path) -> tuple[dict, dict[str, dict]]:
         requisitos,
         referencias_invalidas,
         errores_sintaxis,
+        ids_seg=cargar_ids_seguridad(root),
     )
     return reporte, requisitos
 

@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
-
 import pytest
 
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -35,10 +34,11 @@ async def _escenario(cliente_api, headers):
 
 
 @pytest.mark.rf("RF-06")
-async def test_rf06_flujo_feliz_de_confirmacion(cliente_api) -> None:
+async def test_rf06_flujo_feliz_de_confirmacion(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Confirmar gasto aceptando la imputación propuesta"""
-    organizacion_id = uuid4()
-    headers = cabeceras(organizacion_id)
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     convenio, rubro, gasto = await _escenario(cliente_api, headers)
 
     respuesta = await cliente_api.post(
@@ -73,8 +73,10 @@ async def test_rf06_flujo_feliz_de_confirmacion(cliente_api) -> None:
 
 
 @pytest.mark.rf("RF-06")
-async def test_rf06_confirmacion_admite_correccion_de_valor(cliente_api) -> None:
-    headers = cabeceras(uuid4())
+async def test_rf06_confirmacion_admite_correccion_de_valor(
+    cliente_api, fabrica_sesiones
+) -> None:
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     _, rubro, gasto = await _escenario(cliente_api, headers)
 
     respuesta = await cliente_api.post(
@@ -88,9 +90,11 @@ async def test_rf06_confirmacion_admite_correccion_de_valor(cliente_api) -> None
 
 
 @pytest.mark.rf("RF-06")
-async def test_rf06_confirmacion_corrige_convenio_y_rubro(cliente_api) -> None:
+async def test_rf06_confirmacion_corrige_convenio_y_rubro(
+    cliente_api, fabrica_sesiones
+) -> None:
     """Escenario: Corregir la imputación propuesta y confirmar"""
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     donante = await crear_donante(cliente_api, headers)
     convenio_uno = await crear_convenio(
         cliente_api,
@@ -147,8 +151,9 @@ async def test_rf06_confirmacion_corrige_convenio_y_rubro(cliente_api) -> None:
 @pytest.mark.rf("RF-06")
 async def test_rf06_confirmacion_repetida_con_misma_clave_es_idempotente(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     _, rubro, gasto = await _escenario(cliente_api, headers)
     cabeceras_confirmacion = {**headers, "Idempotency-Key": "conf-repetida"}
 
@@ -178,8 +183,9 @@ async def test_rf06_confirmacion_repetida_con_misma_clave_es_idempotente(
 @pytest.mark.rf("RF-06")
 async def test_rf06_idempotencia_con_cuerpo_distinto_devuelve_409(
     cliente_api,
+    fabrica_sesiones,
 ) -> None:
-    headers = cabeceras(uuid4())
+    headers = cabeceras(*await sembrar_identidad(fabrica_sesiones))
     _, rubro, gasto = await _escenario(cliente_api, headers)
     clave = "conf-cuerpo-distinto"
 

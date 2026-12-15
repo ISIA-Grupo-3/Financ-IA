@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
 
 from financia.shared.infrastructure.models import OutboxEventoModel
+from tests.identidad import sembrar_identidad
 from tests.integration.api_helpers import (
     cabeceras,
     crear_convenio,
@@ -24,8 +24,8 @@ async def test_nfr11_50_confirmaciones_dejan_exactamente_10_aceptadas(
     cliente_api, fabrica_sesiones
 ) -> None:
     """Escenario: Confirmaciones concurrentes no sobre-ejecutan un rubro"""
-    organizacion_id = uuid4()
-    headers = cabeceras(organizacion_id)
+    organizacion_id, usuario_id = await sembrar_identidad(fabrica_sesiones)
+    headers = cabeceras(organizacion_id, usuario_id)
     donante = await crear_donante(cliente_api, headers)
     convenio = await crear_convenio(
         cliente_api,

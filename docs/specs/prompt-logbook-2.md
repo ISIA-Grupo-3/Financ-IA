@@ -905,6 +905,58 @@ con un verificador determinista externo y el resultado real se guarda en
    `infra/postgres/init.sql` y `scripts/`. No hizo falta un commit adicional por
    archivos sin versionar.
 
+### Sesión IA — Entregable 3, punto 3: seguridad del código generado por IA (spec 009)
+
+**PL-16 — Seguridad del código generado por IA y análisis de vulnerabilidades**
+
+- **Fecha:** 2026-12-15
+- **Autor:** Orquestador de agentes (OpenCode + DeepSeek V4.1 Flash), revisión
+  del equipo
+- **Técnica:** contexto anclado + flujo spec-kit
+  `specify → plan → tasks → implement` con auto-revisión en cada gate.
+- **Prompt:**
+  > "Puedes continuar con el spec 008, luego haremos 009 y 010, puedes
+  > iniciar como orquestador" (punto 3 del Entregable 3: seguridad del código
+  > generado por IA y análisis de vulnerabilidades).
+- **Qué falló o quedó ambiguo:** (1) **H-1**: `deps.py::obtener_actor`
+  aceptaba `X-Organizacion-Id`/`X-User-Id` sin consultar
+  `identidad.usuarios`: cualquier usuario registrado leía y confirmaba gastos
+  de otra organización; (2) **H-2**: el rol se tomaba de `X-Rol` sin
+  contrastarlo con el registro, así que un tesorero podía declararse `admin`
+  y falsificar la autoría de la bitácora; (3) el endurecimiento rompió 36
+  pruebas de integración que usaban identidades no sembradas; (4) `pip-audit`
+  encontró **pytest 8.4.2** vulnerable (PYSEC-2026-1845 / CVE-2025-71176 /
+  GHSA-6w46-j5rx-g56g); (5) V2/V3 estaban mitigados por diseño pero sin
+  pruebas negativas que lo acreditaran, y el modo Gemini real no es medible
+  sin `GEMINI_API_KEY`.
+- **Refinamiento:** (1) `_usuario_registrado` valida membresía, estado activo
+  y rol registrado en `obtener_actor`, con **401 genérico** que no revela la
+  condición fallida; (2) los helpers de pruebas siembran
+  organización+usuario reales (`tests/identidad.py`, `sembrar_identidad`) y la
+  suite vuelve a verde; (3) se creó `tests/security/` con 20 pruebas negativas
+  y el marcador `seg(SEG-xx)` (extensión de `bdd-pytest-sync`); (4) se
+  actualizó pytest a 9.2.0 y pytest-asyncio a 1.5.0; (5) se agregó
+  `scripts/auditar_dependencias.py` (anti-alucinación + pip-audit/snapshot) y
+  su verificación `audit_dependencias` al grader determinista.
+- **Verificación:** `pytest tests/security -m seg -q` → **20 passed**;
+  `pytest -q --cov` → **189 passed, 92,54 % ≥ 80 %**;
+  `ruff check src tests` → limpio; `mypy --no-incremental` → **0 errores en
+  159 archivos**; `arch_guard` → 0 violaciones; `bdd_pytest_sync --strict` →
+  24/24 Must, 0 huérfanas; `auditar_dependencias.py` → 26 paquetes, 0 CVEs
+  (modo `pip-audit` y modo `snapshot` con fecha de corte 2026-12-15);
+  `grader_determinista.py --repo` → **REPO: PASS**.
+  Evidencia: `evidence/e3/seguridad-antes.md`,
+  `evidence/e3/seguridad-despues.md`,
+  `evidence/e3/dependencias-audit.md`.
+- **Artefacto:** `specs/009-seguridad-codigo-ia/` (spec, plan, research,
+  data-model, threat-model, contracts, tasks, quickstart), `tests/security/`
+  (5 archivos, 20 pruebas), `tests/identidad.py`, `src/financia/api/deps.py`
+  (membresía/rol), `scripts/auditar_dependencias.py`,
+  `evals/seguridad/snapshot-dependencias.json`,
+  `evals/graders/grader_determinista.py` (verificación
+  `audit_dependencias`), `requirements-dev.txt`, `README.md` §14 y esta
+  entrada.
+
 ---
 
 ## 3. Plantilla de sesión
