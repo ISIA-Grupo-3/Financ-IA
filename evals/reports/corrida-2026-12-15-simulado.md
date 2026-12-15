@@ -9,7 +9,7 @@
 | T-CTRL-01 | pass | pass |
 | T-CTRL-02 | fail | fail |
 
-- Cobertura de lógica de negocio: 0.9235 (umbral 0.8)
+- Cobertura de lógica de negocio: 0.9254 (umbral 0.8)
 
 ## Verificación de repositorio (grader determinista)
 
@@ -19,6 +19,9 @@
 | linter_ruff | pass |
 | tipos_mypy | pass |
 | arquitectura_capas_arch_guard | pass |
+| audit_dependencias | pass |
+| calidad_pruebas_test_quality_guard | pass |
+| auditoria_seguridad_seg_code_audit | pass |
 | pruebas_pytest_cobertura_80 | pass |
 | cobertura_must_bdd_sync | pass |
 | contratos_dataset_esquema | pass |
