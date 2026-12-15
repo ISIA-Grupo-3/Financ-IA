@@ -1,19 +1,19 @@
 **FinancIA — Informe Técnico Consolidado, Entregable 3**
 
-**Curso:** ISIA 2026-II · **Grupo:** [PENDIENTE: número de grupo] · **Rama:** `entregable-3`
-**Integrantes:** [PENDIENTE: nombres completos] · **Correos:** [PENDIENTE: correos institucionales]
+**Curso:** ISIA 2026-II · **Grupo:** 3 (ISIA-Grupo-3) · **Rama:** `entregable-3`
+**Integrantes:** Sebastian Ortiz Gonzalez, Juan David Vásquez Pinzón,
+Jonathan David Moncaleano Angel, Diego Fernando Betancourt Cruz
 
 ---
 
 # 1. Equipo y roles
 
-| Integrante | Correo institucional | Componente liderado | Roles en el Entregable 3 |
+| Integrante | Correo | Componente liderado | Roles en el Entregable 3 |
 | :--- | :--- | :--- | :--- |
-| [PENDIENTE] | [PENDIENTE] | [PENDIENTE: p. ej. Dominio GestionFondos/EjecucionGastos] | [PENDIENTE] |
-| [PENDIENTE] | [PENDIENTE] | [PENDIENTE: p. ej. API + AsistenciaIA] | [PENDIENTE] |
-| [PENDIENTE] | [PENDIENTE] | [PENDIENTE: p. ej. MCP + web] | [PENDIENTE] |
-| [PENDIENTE] | [PENDIENTE] | [PENDIENTE: p. ej. Pruebas y evals] | [PENDIENTE] |
-| [PENDIENTE] | [PENDIENTE] | [PENDIENTE: p. ej. Seguridad] | [PENDIENTE] |
+| Sebastian Ortiz Gonzalez | seortizg@unal.edu.co | Dominio GestionFondos/EjecucionGastos (invariantes, agregados) | Verificador de pruebas: suite, cobertura y trazabilidad BDD (spec 008). |
+| Juan David Vásquez Pinzón | jvasquezp@unal.edu.co | API + AsistenciaIA (routers, casos de uso, LLM) | Diseñador del Golden Dataset y operador del pipeline de graders. |
+| Jonathan David Moncaleano Angel | jomoncaleanoa@unal.edu.co | MCP + web (servidor de 5 herramientas, SPA React) | Calibrador humano del LLM-as-a-Judge y revisor de Skills (spec 010). |
+| Diego Fernando Betancourt Cruz | betancourtdiego2001@gmail.com | Pruebas, evals y seguridad | Auditor de seguridad: modelado de amenazas, batería negativa y endurecimiento (spec 009). |
 
 **Modo de trabajo.** El 100 % del código y las configuraciones de este
 entregable se generó con agentes de IA y fue revisado por una persona antes
