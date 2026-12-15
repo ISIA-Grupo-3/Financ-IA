@@ -41,10 +41,11 @@ verificable en el repositorio.
 | 10 | **Regresión inducida por el endurecimiento**: el fix de H-1/H-2 rompió **36 pruebas de integración** que usaban identidades no sembradas (usuarios/organizaciones aleatorios que la membresía ahora rechaza). | Corrida de la suite completa tras aplicar el endurecimiento (spec 009). | El equipo creó `tests/identidad.py` (`sembrar_identidad`) para que los helpers siembren organización+usuario reales; la suite volvió a 189 en verde sin debilitar el control. | PL-16; `tests/identidad.py` |
 | 11 | **Defecto de ruta en la Skill `test-quality-guard`** (spec 010): la primera versión resolvía la raíz del repo con `parents[2]` (apuntaba a `skills/`) y no encontraba los módulos que reutiliza. | Primera ejecución real de la Skill: `ModuleNotFoundError` inmediato. | Corregido a `parents[3]`; la corrida oficial quedó en verde. | `skills/test-quality-guard/REVISION.md` §2 (defecto 1) |
 | 12 | **Falso positivo por diseño evitado en `test-quality-guard`**: auditar artefactos del Golden Dataset con la política E2-04 los habría marcado todos como «huérfanos» (no declaran requisito por diseño). | Revisión humana del alcance antes de la corrida contra T-CTRL-02. | La dimensión `trazabilidad_requisitos` declara `no_aplica` fuera de `tests/`; lo mismo con `casos_borde` en muestras < 10 funciones. | `skills/test-quality-guard/REVISION.md` §1-2 |
+| 13 | **La IA versionó un token con formato de credencial real**: al documentar la mutación M1 de `seg-code-audit`, el orquestador escribió el literal de ejemplo (clave de acceso AWS) en `REVISION.md` y en el contrato del spec 010. La regresión `test_v3_sin_secretos_en_el_arbol_versionado` lo detectó en cuanto los archivos pasaron a estar rastreados por git (el barrido escanea `git ls-files`), y el grader `--repo` quedó en FAIL. | Gate de commit del punto 5: `pytest` con cobertura y `seg-code-audit` en rojo; causa raíz: el detector solo ve archivos rastreados, por lo que el commit 1 lo dejó pasar sin darse cuenta. | El equipo reescribió la documentación sin el literal (descripción del formato, no del token) y re-ejecutó los gates en verde. El propio control de secretos atrapó al orquestador que lo construyó. | `tests/security/test_seg_v3_secretos.py`; commit de corrección del punto 5; PL-18 |
 
 ## 3. Lectura del patrón
 
-Los 12 casos muestran tres lecciones que se repiten:
+Los 13 casos muestran tres lecciones que se repiten:
 
 1. **La IA genera código que aparenta correcto.** Los defectos más graves
    (H-1/H-2) vivían en código funcional, revisado y con 116 pruebas en

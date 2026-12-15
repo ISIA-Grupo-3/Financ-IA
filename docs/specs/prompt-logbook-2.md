@@ -1004,6 +1004,55 @@ con un verificador determinista externo y el resultado real se guarda en
   `evals/graders/grader_determinista.py` (2 verificaciones nuevas),
   `README.md` §15, `skills/README.md`, `evidence/e3/README.md` y esta entrada.
 
+### Sesión IA — Entregable 3, punto 5: cierre de entrega e informe técnico consolidado
+
+**PL-18 — Cierre del Entregable 3: checklist 5.2, informe consolidado y build del Word**
+
+- **Fecha:** 2026-12-15
+- **Autor:** Orquestador de agentes (OpenCode + GLM 5.3), revisión del equipo
+- **Técnica:** contexto anclado + verificación de checklist contra el estado
+  real del repositorio + consolidación con evidencia citada.
+- **Prompt:**
+  > "TAREA B — punto 5: verifica el checklist 5.2 del curso (rama, /tests,
+  > /evals, /skills, README), genera el borrador del informe técnico
+  > consolidado en docs/e3/grupo-X-e3.md con las 6 secciones EXACTAS del 5.1
+  > (máximo 25 páginas al convertirlo a PDF), con placeholders para los
+  > datos del equipo. Sin tag v1.0.0 y sin subir a Classroom."
+- **Qué falló o quedó ambiguo:** (1) `docs/e2/reference.docx` no existe en la
+  rama (los archivos del informe E2 se retiraron en `3b1a62b`), así que el
+  build del Word no podía usar la plantilla del E2; (2) el título del
+  informe como H1 rompía la verificación de «6 secciones exactas»; (3) el
+  borrador inicial quedó en ~3.000 palabras (7 páginas), demasiado breve
+  para un consolidado de tres puntos; (4) **la IA versionó un token con
+  formato de credencial real** al documentar la mutación M1 de
+  `seg-code-audit` (literal de ejemplo en `REVISION.md` y en el contrato):
+  la regresión `test_v3_sin_secretos_en_el_arbol_versionado` lo detectó en
+  cuanto los archivos pasaron a estar rastreados por git y el grader
+  `--repo` quedó en FAIL — el detector solo ve archivos rastreados, por lo
+  que el commit del punto 4 lo dejó pasar.
+- **Refinamiento:** (1) la plantilla es opcional en `build_reporte_e3.py`:
+  sin ella usa el estilo por defecto de pandoc y el equipo aplica su
+  plantilla en Word (el `.docx` no se versiona, en `.gitignore`); (2) el
+  título pasó a párrafo en negrita y los H1 son exactamente las 6 secciones
+  + «Fuentes»; (3) se amplió a 3.845 palabras (~9 páginas estimadas) con la
+  evidencia real de `evidence/e3/` y las bitácoras; (4) la documentación se
+  reescribió describiendo el formato del token sin el literal, el caso se
+  registró como #13 en `docs/e3/informe-revision-humana.md` y los gates se
+  re-ejecutaron en verde.
+- **Verificación:** checklist 5.2 contra el estado real: rama
+  `entregable-3` ✓, `tests/` (unit+integration+contract+security) ✓,
+  `evals/` (golden 4 categorías, graders, `rubrica.yaml`, reports,
+  calibración) ✓, `skills/` (2 nuevas con `REVISION.md`) ✓, README §6/§13/
+  §14/§15 paso a paso ✓. `build_reporte_e3.py --verificar` → CORRECTO
+  (3.845 palabras, 9,2 páginas estimadas ≤ 25, 7 títulos H1 en orden,
+  23 `[PENDIENTE]` reportados); `build_reporte_e3.py` → `grupo-3-e3.docx`
+  generado; `ruff check` limpio en los scripts nuevos; gates de commit en
+  verde.
+- **Artefacto:** `docs/e3/grupo-3-e3.md`, `scripts/build_reporte_e3.py`,
+  `README.md` §15.4, `.gitignore` (`grupo-3-e3.docx`) y esta entrada. Sin
+  tag `v1.0.0` (pendiente de la confirmación del PDF por el equipo) y sin
+  subida a Classroom (acción manual).
+
 ---
 
 ## 3. Plantilla de sesión

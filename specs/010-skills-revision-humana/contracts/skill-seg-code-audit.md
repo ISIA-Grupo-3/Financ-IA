@@ -84,8 +84,9 @@ excluir por conveniencia.
 
 ## Mutaciones de regresión (REVISION.md)
 
-- **M1**: inyectar en una copia un archivo versionado con un token real
-  (p. ej. `API_KEY = "AKIAIOSFODNN7EXAMPLE"` en `src/`) → verificación
+- **M1**: inyectar en una copia un archivo versionado con un token de
+  formato real (clave de acceso AWS: `AKIA` + 16 caracteres `[0-9A-Z]`; el
+  literal no se versiona) en `src/` → verificación
   `secretos` Fail, exit 1.
 - **M2 (control)**: la batería debe estar en verde contra el repo real
   (20/20) y las dependencias sin hallazgos en modo snapshot.

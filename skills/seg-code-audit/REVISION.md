@@ -84,7 +84,9 @@ versionados vía `git archive HEAD` + `.env` local + `git init`) en
 ### M1 — secreto versionado inyectado: `secretos` debe fallar
 
 Mutación: `src/financia/token_mutacion.py` con
-`API_KEY = "AKIAIOSFODNN7EXAMPLE"` (formato AWS real).
+`API_KEY = "AKIA" + 16 caracteres [0-9A-Z]` (clave de acceso con formato
+AWS real; el literal exacto no se versiona para no disparar el propio
+barrido).
 
 Salida real (exit 1):
 

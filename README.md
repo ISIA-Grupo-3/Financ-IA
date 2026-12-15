@@ -1034,7 +1034,24 @@ falsos positivos del detector y del juez (calibración 0,80 → 1,00), el
 shellHook que depuraba el venv, y las brechas H-1/H-2 + CVE de pytest de
 PL-16. Es el insumo de la sección 5 del informe final del curso.
 
-### 15.4 Gates de commit (actualizados)
+### 15.4 Informe técnico consolidado (punto 5)
+
+[`docs/e3/grupo-3-e3.md`](docs/e3/grupo-3-e3.md) — borrador con las 6
+secciones exactas del punto 5.1 del curso (equipo y roles; resumen de
+evolución y estado final; estrategia de pruebas y pipeline de evals;
+modelado de amenazas y seguridad; construcción asistida por IA y revisión
+humana; balance final, limitaciones y lecciones). Los datos del equipo
+quedan como `[PENDIENTE]`. Verificación y Word:
+
+```bash
+.venv/bin/python scripts/build_reporte_e3.py --verificar   # títulos, palabras, páginas
+.venv/bin/python scripts/build_reporte_e3.py               # genera grupo-3-e3.docx
+```
+
+El PDF lo exporta el equipo (límite del curso: 25 páginas; el borrador
+estima ~9). El `.docx` generado no se versiona (`.gitignore`).
+
+### 15.5 Gates de commit (actualizados)
 
 ```bash
 .venv/bin/python -m pytest -q --cov --cov-config=tests/coverage/.coveragerc

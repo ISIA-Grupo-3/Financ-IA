@@ -28,3 +28,7 @@ npm-debug.log*
 # opencode settings
 .opencode/opencode.json
 *.pdf
+
+# Informe generado por scripts/build_reporte_e3.py: se regenera tras
+# rellenar los [PENDIENTE] de docs/e3/grupo-3-e3.md
+grupo-3-e3.docx
