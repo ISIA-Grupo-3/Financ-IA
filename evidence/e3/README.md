@@ -44,3 +44,22 @@ Los comandos oficiales son:
 .venv/bin/python scripts/auditar_dependencias.py --offline
 ```
 
+## Contenido de la capa de control sobre la IA (spec 010, punto 4)
+
+| Archivo | Qué evidencia |
+| :--- | :--- |
+| `test-quality-guard.md` | Corrida oficial de la Skill de calidad de pruebas IA (3 dimensiones Pass) + control positivo T-CTRL-02. |
+| `seg-code-audit.md` | Corrida oficial offline de la Skill de auditoría de seguridad (batería, dependencias snapshot, secretos). |
+
+Los comandos oficiales son:
+
+```bash
+.venv/bin/python skills/test-quality-guard/scripts/test_quality_guard.py
+.venv/bin/python skills/seg-code-audit/scripts/seg_code_audit.py
+```
+
+La revisión humana de cada Skill (defectos de la primera versión y mutaciones
+de regresión) vive en `skills/{test-quality-guard,seg-code-audit}/REVISION.md`,
+y el informe consolidado de revisión humana del Entregable 3 en
+`docs/e3/informe-revision-humana.md`.
+

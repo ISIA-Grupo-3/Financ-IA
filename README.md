@@ -983,3 +983,70 @@ ruff check src tests
 `mypy` en 159 archivos, 0 violaciones de `arch-guard`, 24/24 Must y 0
 huérfanas, `rtm-audit` con 0 errores y `REPO: PASS` en el grader.
 
+## 15. Entregable 3: Skills de control sobre la IA y revisión humana
+
+Especificación: [`specs/010-skills-revision-humana/`](specs/010-skills-revision-humana/).
+Dos Skills nuevas (distintas a las de E1/E2) que reutilizan la infraestructura
+de los specs 008/009 y se integran al grader determinista como verificaciones
+del repo (SK-11).
+
+### 15.1 Skill `test-quality-guard` — calidad de pruebas IA con rúbrica
+
+```bash
+.venv/bin/python skills/test-quality-guard/scripts/test_quality_guard.py
+```
+
+**Esperado:** tres dimensiones en `PASS` sobre `tests/` —
+`pruebas_enganosas` (reutiliza el detector
+[`evals/graders/heuristica_pruebas.py`](evals/graders/heuristica_pruebas.py),
+calificación 4/5), `trazabilidad_requisitos` (0 huérfanas, política E2-04) y
+`casos_borde` (≥ 10 % de pruebas con camino negativo; el árbol real tiene
+36,4 %, calificación 5/5). Exit 0, < 10 s. Contra el artefacto engañoso
+del Golden Dataset:
+
+```bash
+.venv/bin/python skills/test-quality-guard/scripts/test_quality_guard.py \
+  evals/golden/defectos/artefactos/T-CTRL-02/test_control_enganoso.py
+```
+
+**Esperado:** `pruebas_enganosas: FAIL` (los cuatro engaños detectados) y
+exit 1. Las dimensiones `calidad_codigo` y `legibilidad` de la rúbrica siguen
+siendo del LLM-as-a-Judge (EV-08).
+
+### 15.2 Skill `seg-code-audit` — auditoría de seguridad del código IA
+
+```bash
+.venv/bin/python skills/seg-code-audit/scripts/seg_code_audit.py
+```
+
+**Esperado:** `bateria_seguridad: PASS` (20 pruebas negativas, requiere el
+stack de la sección 2), `dependencias: PASS` (modo `snapshot`, offline,
+determinista) y `secretos: PASS` (0 credenciales con formato real en los
+archivos versionados). Exit 0, ~1 min. Con `--online` usa pip-audit para CVEs.
+
+### 15.3 Informe de revisión humana
+
+[`docs/e3/informe-revision-humana.md`](docs/e3/informe-revision-humana.md) —
+tabla defecto → dónde se detectó → quién/cómo se corrigió → evidencia, con
+los casos reales del Entregable 3: los 19→45 errores ocultos de `mypy`, los
+falsos positivos del detector y del juez (calibración 0,80 → 1,00), el
+`-k diez_mb` sin matches, la evidencia E2 sobrescrita y restaurada, el
+shellHook que depuraba el venv, y las brechas H-1/H-2 + CVE de pytest de
+PL-16. Es el insumo de la sección 5 del informe final del curso.
+
+### 15.4 Gates de commit (actualizados)
+
+```bash
+.venv/bin/python -m pytest -q --cov --cov-config=tests/coverage/.coveragerc
+ruff check src tests
+.venv/bin/python -m mypy --no-incremental
+.venv/bin/python skills/arch-guard/scripts/arch_guard.py
+.venv/bin/python skills/bdd-pytest-sync/scripts/bdd_pytest_sync.py --strict
+.venv/bin/python .claude/skills/rtm-audit/scripts/rtm_audit.py --write
+.venv/bin/python evals/graders/grader_determinista.py --repo
+```
+
+**Esperado:** además de los gates de §14.5, el grader incluye
+`calidad_pruebas_test_quality_guard [pass]` y
+`auditoria_seguridad_seg_code_audit [pass]` (10 verificaciones en total).
+

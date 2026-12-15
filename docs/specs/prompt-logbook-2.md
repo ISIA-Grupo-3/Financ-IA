@@ -957,6 +957,53 @@ con un verificador determinista externo y el resultado real se guarda en
   `audit_dependencias`), `requirements-dev.txt`, `README.md` §14 y esta
   entrada.
 
+### Sesión IA — Entregable 3, punto 4: Skills de control sobre la IA y revisión humana (spec 010)
+
+**PL-17 — Skills test-quality-guard y seg-code-audit, e informe de revisión humana**
+
+- **Fecha:** 2026-12-15
+- **Autor:** Orquestador de agentes (OpenCode + GLM 5.3), revisión del equipo
+- **Técnica:** contexto anclado + flujo spec-kit
+  `specify → plan → tasks → implement` con auto-revisión en cada gate.
+- **Prompt:**
+  > "TAREA A — punto 4 del Entregable 3: dos Skills nuevas (test-quality-guard
+  > que envuelva heurística + rúbrica + trazabilidad, y seg-code-audit que
+  > envuelva tests/security + auditoría de dependencias + secretos), informe
+  > de revisión humana con ejemplos reales de PL-15/PL-16, integradas al
+  > grader determinista. TAREA B — cierre del punto 5."
+- **Qué falló o quedó ambiguo:** (1) la primera versión de
+  `test-quality-guard` resolvía la raíz con `parents[2]` (apuntaba a
+  `skills/`) y no encontraba los módulos que reutiliza; (2) auditar artefactos
+  del Golden Dataset con la política E2-04 habría marcado como huérfanas
+  todas sus pruebas (no declaran requisito por diseño); (3) calificar
+  `casos_borde` en muestras de 2-3 funciones era ruido estadístico; (4) el
+  contrato de `seg-code-audit` preveía un chequeo estático de "logs sin eco"
+  no verificable estáticamente y exclusiones de ruta por conveniencia.
+- **Refinamiento:** (1) `parents[3]`; (2) `trazabilidad_requisitos` declara
+  `no_aplica` fuera de `tests/`; (3) muestra mínima de 10 funciones para
+  `casos_borde`; (4) el chequeo de logs quedó en la V-batería
+  (`test_v3_logs_sin_token_ni_contenido_personal`) y el barrido de secretos
+  quedó sin exclusiones de ruta (patrones inequívocos, mismo criterio que la
+  regresión `test_seg_v3`). Mutaciones: prueba engañosa y prueba sin
+  trazabilidad inyectadas → `test-quality-guard` Fail; token AWS inyectado
+  → detectado por el barrido de la Skill Y por la regresión `test_seg_v3`
+  (doble detección).
+- **Verificación:** `test_quality_guard.py` → 3 dimensiones PASS sobre
+  `tests/` (44 archivos, 184 funciones, 36,4 % con camino negativo) y FAIL
+  contra T-CTRL-02 (4 engaños); `seg_code_audit.py` offline → 3
+  verificaciones PASS (batería 20/20, dependencias snapshot 26 paquetes,
+  secretos 535 archivos); `grader_determinista.py --repo` → REPO: PASS con
+  las 2 verificaciones nuevas; `rtm-audit --write` → 0 errores; `arch_guard`
+  → 0 violaciones. Evidencia: `evidence/e3/test-quality-guard.md`,
+  `evidence/e3/seg-code-audit.md`.
+- **Artefacto:** `specs/010-skills-revision-humana/` (spec, plan, research,
+  data-model, contracts, tasks, quickstart, checklist),
+  `skills/test-quality-guard/` (SKILL.md, script, REVISION.md),
+  `skills/seg-code-audit/` (SKILL.md, script, REVISION.md),
+  `docs/e3/informe-revision-humana.md`,
+  `evals/graders/grader_determinista.py` (2 verificaciones nuevas),
+  `README.md` §15, `skills/README.md`, `evidence/e3/README.md` y esta entrada.
+
 ---
 
 ## 3. Plantilla de sesión

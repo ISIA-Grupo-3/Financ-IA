@@ -6,8 +6,10 @@ adjunta:
 - **Repo** (una vez por corrida): compilación, linters (ruff, mypy),
   arquitectura por capas (``arch-guard``, reglas B1–B6), suite completa de
   pruebas (``pytest``), cobertura de escenarios Must
-  (``bdd-pytest-sync --strict``) y cumplimiento de esquemas/contratos
-  (OpenAPI/MCP vía arch-guard B5 + validador del dataset).
+  (``bdd-pytest-sync --strict``), cumplimiento de esquemas/contratos
+  (OpenAPI/MCP vía arch-guard B5 + validador del dataset), auditoría de
+  dependencias y las Skills del spec 010 (``test-quality-guard`` sobre
+  ``tests/`` y ``seg-code-audit`` offline) — SK-11.
 - **Tarea**: ejecuta los criterios de aceptación de la tarea dorada cuyo
   ``verificacion`` es automatizable (todo excepto ``juez``).
 
@@ -39,6 +41,14 @@ BDD_SYNC = (
 )
 VALIDADOR = Path(__file__).resolve().parent / "validador_dataset.py"
 AUDIT_DEPENDENCIAS = RAIZ / "scripts" / "auditar_dependencias.py"
+# Skills del spec 010 (punto 4): calidad de pruebas IA y auditoría de
+# seguridad del código IA (SK-11). Orquestan verificadores existentes.
+TEST_QUALITY_GUARD = (
+    RAIZ / "skills" / "test-quality-guard" / "scripts" / "test_quality_guard.py"
+)
+SEG_CODE_AUDIT = (
+    RAIZ / "skills" / "seg-code-audit" / "scripts" / "seg_code_audit.py"
+)
 
 TIMEOUT_VERIFICACIONES = 900  # pytest completo puede tardar
 MAXIMO_SALIDA = 4000
@@ -125,6 +135,14 @@ def verificar_repo() -> dict:
         ),
         _ejecutar(
             "audit_dependencias", [py, str(AUDIT_DEPENDENCIAS)]
+        ),
+        _ejecutar(
+            "calidad_pruebas_test_quality_guard",
+            [py, str(TEST_QUALITY_GUARD)],
+        ),
+        _ejecutar(
+            "auditoria_seguridad_seg_code_audit",
+            [py, str(SEG_CODE_AUDIT)],
         ),
         _ejecutar(
             "pruebas_pytest_cobertura_80",
