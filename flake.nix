@@ -13,7 +13,7 @@
 					pkgs = import nixpkgs { inherit system; };
 				in {
 					default = pkgs.mkShell {
-						packages = [ pkgs.python3 pkgs.uv pkgs.ruff pkgs.opencode];
+						packages = [ pkgs.python3 pkgs.uv pkgs.ruff pkgs.opencode pkgs.gh];
 						shellHook = ''
 							uv venv --allow-existing
 							uv pip install -r requirements.txt -r requirements-dev.txt

@@ -1,0 +1,79 @@
+# CI — Grader determinista del Entregable 3 (EV-12: evaluar antes de integrar)
+#
+# Cada push a `entregable-3` y cada pull request pasa por el grader
+# determinista completo: compilación, ruff, mypy, arquitectura por capas
+# (arch-guard), suite con cobertura >= 80 %, cobertura de escenarios Must
+# (bdd-pytest-sync --strict), validación de contratos/dataset y el juego de
+# control del pipeline de evals (T-CTRL-01 Pass / T-CTRL-02 Fail). Todo en
+# modo simulado: sin claves externas (EV-11).
+#
+# La base es un PostgreSQL 16 con pgvector fresco por corrida: las pruebas
+# de integración crean su propio esquema (verificado en
+# evidence/e3/ci-github-actions.md).
+
+name: CI — grader determinista
+
+on:
+  push:
+    branches: [entregable-3, main]
+  pull_request:
+    branches: [entregable-3, main]
+
+jobs:
+  grader-determinista:
+    name: Grader determinista + pipeline de evals
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: financia
+          POSTGRES_PASSWORD: change-me-local
+          POSTGRES_DB: financia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U financia -d financia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://financia:change-me-local@localhost:5432/financia
+      FINANCIA_SERVICE_TOKEN: test-service-token
+      LLM_MODE: simulated
+      EMBEDDING_MODE: simulated
+      EMBEDDING_DIMENSIONS: "768"
+      RAG_UMBRAL: "0.75"
+      LOG_LEVEL: WARNING
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias (uv)
+        run: |
+          python -m pip install --upgrade pip uv
+          uv venv .venv
+          uv pip install -p .venv -r requirements.txt -r requirements-dev.txt
+
+      - name: Trazabilidad de pruebas (EV-02, EV-03)
+        run: .venv/bin/python scripts/verificar_trazabilidad_pruebas.py
+
+      - name: Pipeline de evals — verificación de repositorio + juego de control
+        run: .venv/bin/python evals/run_pipeline.py --juego-control
+
+      - name: Publicar reporte de la corrida
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-evals-ci
+          path: |
+            evals/reports/
+          retention-days: 30

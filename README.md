@@ -1,4 +1,6 @@
-# FinancIA — prototipo funcional (Entregable 2)
+# FinancIA — prototipo funcional (Entregable 3)
+
+[![CI — grader determinista](https://github.com/ISIA-Grupo-3/Financ-IA/actions/workflows/ci.yml/badge.svg?branch=entregable-3)](https://github.com/ISIA-Grupo-3/Financ-IA/actions/workflows/ci.yml)
 
 FinancIA es una plataforma para que una ESAL ejecute fondos restringidos con
 trazabilidad: registra Donantes y Convenios con Rubros y Topes, recibe Soportes,
@@ -823,6 +825,18 @@ bitácora.
 ---
 
 ## 13. Entregable 3: pruebas, evals y graders
+
+### 13.0 CI — el grader determinista en cada push (EV-12)
+
+El pipeline de GitHub Actions [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+ejecuta el grader determinista completo en cada push a `entregable-3` y en
+cada pull request, contra un PostgreSQL 16 con pgvector fresco:
+compilación, `ruff`, `mypy`, `arch-guard`, auditoría de dependencias,
+`test-quality-guard`, `seg-code-audit`, suite con cobertura ≥ 80 %,
+`bdd-pytest-sync --strict`, trazabilidad `rf()/nfr()/seg()` y el juego de
+control del pipeline de evals (todo en modo simulado, sin claves). Es la
+implementación de "evaluar los artefactos antes de integrarlos al
+repositoritorio" (EV-12): un push rojo no se integra.
 
 Especificación: [`specs/008-pruebas-evals-graders/`](specs/008-pruebas-evals-graders/).
 Todo lo siguiente corre sobre el stack de la sección 2 (la base de datos para
