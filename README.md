@@ -836,7 +836,7 @@ compilación, `ruff`, `mypy`, `arch-guard`, auditoría de dependencias,
 `bdd-pytest-sync --strict`, trazabilidad `rf()/nfr()/seg()` y el juego de
 control del pipeline de evals (todo en modo simulado, sin claves). Es la
 implementación de "evaluar los artefactos antes de integrarlos al
-repositoritorio" (EV-12): un push rojo no se integra.
+repositorio" (EV-12): un push rojo no se integra.
 
 Especificación: [`specs/008-pruebas-evals-graders/`](specs/008-pruebas-evals-graders/).
 Todo lo siguiente corre sobre el stack de la sección 2 (la base de datos para
